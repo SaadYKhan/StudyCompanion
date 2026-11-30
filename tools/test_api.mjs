@@ -249,6 +249,30 @@ try {
   check("essay feedback: an unknown draft is refused", (await post("/api/chat", parent, { studentId: "s1", essay: "nope", message: "hi" })).body.error === "essay_not_found");
   check("essay feedback: a child cannot open a sibling's essay", (await post("/api/chat", kid, { studentId: "s1", essay: "e1", message: "hi" })).status === 404);
 
+  // ---- puzzle help: the smaller model, its own switch, and the puzzle passed in by the page ----
+  check("puzzle help is on for both children by default", (await call("/api/me", parent)).body.students.every((s) => s.puzzleHelp === true));
+  await setChat(parent, { studentId: "s2", enabled: false, monthly_cap_cents: 500, daily_limit: 100 });
+  const puz = { ref: "kn:3:wu:b:2026-11-30:0", title: "Logic · Truth-tellers and liars", text: "Ana says: Ben is a liar.\nAnswer: Ana truth-teller, Ben liar\nWorked answer: PUZZLE-SOLUTION-TEXT", done: false };
+  r = await ask(kid, { studentId: "s2", puzzle: puz, message: "How do I start?" });
+  const pc = claudeCalls.filter((c) => c.kind === "tutor").pop(), psys = JSON.stringify(pc.body.system);
+  check("puzzle help works while the question tutor is off", r.status === 200 && r.body.messages[1].role === "tutor" && (await ask(kid, { studentId: "s2", paper: "zk1", q: zq.q, message: "hi" })).body.error === "chat_off", JSON.stringify(r.body));
+  check("puzzle help uses the smaller model, sees the answer, and is told not to give it away", pc.body.model === "claude-haiku-5-5" && pc.body.max_tokens <= 300 && psys.includes("PUZZLE-SOLUTION-TEXT") && psys.includes("Do not give the final answer") && psys.includes("puzzle coach"));
+  const pthr = r.body.threadId, pth = await call("/api/chat/threads?studentId=s2", parent);
+  check("the puzzle chat is filed for the parent to read", (pth.body.threads || []).some((t) => t.id === pthr && t.context_kind === "puzzle" && t.context_ref === puz.ref && /^Puzzle · Logic/.test(t.title)));
+  r = await ask(kid, { threadId: pthr, message: "I have finished it now, can you explain?", puzzleDone: true });
+  const pc2 = claudeCalls.filter((c) => c.kind === "tutor").pop();
+  check("after the puzzle is finished, the tutor may explain it fully", r.status === 200 && JSON.stringify(pc2.body.system).includes("already finished this puzzle") && pc2.body.messages.length === 3);
+  check("a malformed puzzle is refused", (await ask(kid, { studentId: "s2", puzzle: { ref: "bad ref!", title: "x", text: "y" }, message: "hi" })).body.error === "bad_puzzle" &&
+    (await ask(kid, { studentId: "s2", puzzle: { ...puz, text: "x".repeat(4000) }, message: "hi" })).body.error === "bad_puzzle");
+  check("a child cannot ask about a puzzle for a sibling", (await ask(kid, { studentId: "s1", puzzle: puz, message: "hi" })).status === 404);
+  await setChat(parent, { studentId: "s2", puzzle_help: false });
+  check("a parent can switch puzzle help off", (await ask(kid, { studentId: "s2", puzzle: puz, message: "hint please" })).body.error === "puzzle_help_off" &&
+    (await call("/api/chat/settings?studentId=s2", parent)).body.settings.puzzle_help === false && (await call("/api/me", kid)).body.students[0].puzzleHelp === false);
+  check("a parent can still try puzzle help when it is off", (await ask(parent, { studentId: "s2", puzzle: puz, message: "testing" })).status === 200);
+  await setChat(parent, { studentId: "s2", puzzle_help: true });
+  check("puzzle progress (kind 'brain') is saved", (await put("/api/progress/s2/brain", kid, { "b:lv": { pat: [2, 1] }, "b:n": { s: 3 } })).status === 200 &&
+    (await call("/api/progress", kid)).body.students.s2.values.brain["b:lv"].pat[0] === 2);
+
   // ---- reminders: Web Push, encrypted for each device ----
   const pk = await call("/api/push/key", parent);
   check("push: the worker makes and shares its public key", pk.status === 200 && Buffer.from(pk.body.key || "", "base64url").length === 65, JSON.stringify(pk.body));

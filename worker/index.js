@@ -11,7 +11,7 @@
 //   POST /api/family/link             parents: link an email to a child as a student sign-in
 //   POST /api/family/unlink           parents: remove a child's linked sign-in
 //   POST /api/import-legacy           parents: one-time copy of the original question log
-//   POST /api/chat                    tutor chat about one marked question (see chat.js)
+//   POST /api/chat                    tutor chat about a marked question, an essay or a puzzle (see chat.js)
 //   GET  /api/chat/threads            a child's chats;  GET /api/chat/thread/:id  one chat
 //   GET  /api/chat/settings           tutor settings and usage for a child;  PUT: parents change them
 //   GET  /api/push/key, POST /api/push/subscribe | unsubscribe | test   reminders on a device (see push.js)
@@ -25,7 +25,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 
 // Progress the site keeps per child. Anything else is refused.
 export const PROGRESS_KINDS = ["route", "papers", "sat", "cards", "topics", "bprac", "road", "log", "myq", "fdone", "redo", "goals", "profile", "pathdone",
-  "days", "badges", "spaced", "skills", "reading", "reports", "apps", "remind"];
+  "days", "badges", "spaced", "skills", "reading", "reports", "apps", "remind", "brain"];
 const MAX_PROGRESS_BYTES = 300_000;
 
 export default {
@@ -185,8 +185,8 @@ async function me(env, ident) {
   }
   const byStudent = Object.fromEntries(counts.map((c) => [c.student_id, c]));
   const isParent = students.some((s) => s.role === "parent");
-  const chatOn = {};
-  for (const s of students) chatOn[s.id] = !!(await chat.settingsFor(env, s.id)).enabled;
+  const chatOn = {}, puzzleOn = {};
+  for (const s of students) { const set = await chat.settingsFor(env, s.id); chatOn[s.id] = !!set.enabled; puzzleOn[s.id] = !!set.puzzle_help; }
   const online = students.reduce((n, s) => n + ((byStudent[s.id] || {}).questions || 0), 0);
 
   return {
@@ -200,6 +200,7 @@ async function me(env, ident) {
       questions: (byStudent[s.id] || {}).questions || 0,
       updated: (byStudent[s.id] || {}).updated || null,
       chat: chatOn[s.id],
+      puzzleHelp: puzzleOn[s.id],
     })),
     chatConfigured: !!env.ANTHROPIC_API_KEY,
     legacy: { questions: legacy.q.length, updated: legacy.updated, needed: isParent && online < legacy.q.length },

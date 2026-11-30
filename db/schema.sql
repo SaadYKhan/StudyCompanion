@@ -122,6 +122,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_family ON audit_log(family_id, at);
 CREATE TABLE IF NOT EXISTS chat_settings (
   student_id        TEXT PRIMARY KEY REFERENCES students(id) ON DELETE CASCADE,
   enabled           INTEGER NOT NULL DEFAULT 0,
+  puzzle_help       INTEGER NOT NULL DEFAULT 1,       -- puzzle help on the Puzzles page (smaller model); v5
   daily_limit       INTEGER NOT NULL DEFAULT 100,     -- messages a day
   quiet_from        TEXT NOT NULL DEFAULT '22:00',    -- Dubai time; no chat between these
   quiet_to          TEXT NOT NULL DEFAULT '06:00',
@@ -138,6 +139,7 @@ CREATE TABLE IF NOT EXISTS chat_threads (
   context_ref  TEXT,                                  -- question_results.id
   title        TEXT,
   flagged      INTEGER NOT NULL DEFAULT 0,            -- a safety message was shown
+  context_json TEXT,                                  -- for a puzzle: the puzzle and its answer, as the page sent it; v5
   created_at   TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -185,3 +187,4 @@ CREATE TABLE IF NOT EXISTS app_keys (
 );
 INSERT INTO schema_version (version) SELECT 4 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 4);
 
+INSERT INTO schema_version (version) SELECT 5 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 5);

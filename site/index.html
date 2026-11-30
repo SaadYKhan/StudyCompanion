@@ -546,6 +546,105 @@ details.sc-add[open] summary::after { content: " −"; }
 .po-res b { color: var(--pf-ivory); }
 .po-hints { margin-top: 12px; font-size: 13.5px; color: var(--pf-steel-2); }
 .po-hints p { margin: 0 0 6px; }
+/* puzzles */
+.pz-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pz-card + .pz-card { margin-top: 14px; }
+.pz-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--pf-steel); }
+.pz-hd b { color: var(--pf-gold-hi); font-weight: 500; letter-spacing: .04em; }
+.pz-hd .pz-ic { color: var(--pf-gold); }
+.pz-lv { margin-left: auto; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-pill); padding: 1px 8px; }
+.pz-big { font-family: var(--font-serif); font-size: 24px; color: var(--pf-ivory); letter-spacing: .02em; margin: 4px 0 12px; word-spacing: .1em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pz-lines { list-style: none; margin: 0 0 12px; padding: 0; }
+.pz-lines li { padding: 7px 10px; border-left: 2px solid var(--pf-gold-lo); background: var(--pf-gold-wash); margin-bottom: 5px; font-size: 14px; color: var(--pf-ivory); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.pz-fig { margin: 4px 0 14px; overflow-x: auto; }
+.pz-svg { color: var(--pf-ivory); display: block; max-width: 100%; height: auto; }
+.pz-cbg { fill: var(--pf-ink); stroke: var(--pf-line-2); }
+.pz-cbg.miss { stroke: var(--pf-gold); stroke-dasharray: 4 3; }
+.pz-qm { fill: var(--pf-gold-hi); font: 400 26px var(--font-serif); }
+.pz-poly rect { fill: var(--pf-gold); stroke: var(--pf-ink); stroke-width: 1.5; }
+.pz-poly.net rect { fill: var(--pf-card-2); stroke: var(--pf-gold); }
+.pz-poly text { fill: var(--pf-ivory); font: 600 15px var(--font-sans); }
+.pz-ofigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.pz-ofigs .po-opt { flex-direction: column; justify-content: center; align-items: center; min-height: 96px; gap: 6px; }
+.pz-ofigs .po-opt b { width: auto; }
+.po-opts.pz-short { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.pz-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 8px; }
+.pz-tile { min-width: 40px; padding: 7px 10px; border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius); background: var(--pf-ink); color: var(--pf-ivory); font-size: 15px; cursor: pointer; }
+.pz-tile:hover { border-color: var(--pf-gold); }
+.pz-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.pz-gwrap { overflow-x: auto; margin-bottom: 4px; }
+.pz-gt td, .pz-gt th { vertical-align: middle; }
+.pz-gt .pf-select { min-width: 7.5rem; }
+.pz-kn { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.pz-kn label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius); font-size: 14px; color: var(--pf-ivory); }
+.pz-kk { border-collapse: collapse; margin: 4px 0 8px; }
+.pz-kk td { position: relative; width: 52px; height: 52px; padding: 0; text-align: center; background: var(--pf-ink); }
+.kk-l { position: absolute; top: 2px; left: 4px; font-size: 11px; color: var(--pf-gold-hi); pointer-events: none; }
+.kk-in, .kk-g { display: block; box-sizing: border-box; width: 100%; height: 100%; border: 0; background: transparent; color: var(--pf-ivory); font: 500 20px var(--font-sans); text-align: center; padding: 12px 0 0; }
+.kk-g { color: var(--pf-steel-2); line-height: 40px; padding-top: 8px; }
+.kk-in:focus { outline: 2px solid var(--pf-gold); outline-offset: -3px; }
+.kk-in:disabled { color: var(--pf-ok); }
+.pz-wu .pf-ch { align-items: flex-start; }
+.pz-dots { display: flex; gap: 6px; }
+.pz-dots button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--pf-line-2); background: none; color: var(--pf-steel-2); font-size: 13px; cursor: pointer; }
+.pz-dots button.cur { border-color: var(--pf-gold); color: var(--pf-gold-hi); box-shadow: var(--pf-focus-glow); }
+.pz-dots button.ok { background: var(--pf-ok); border-color: var(--pf-ok); color: var(--pf-ink); }
+.pz-dots button.seen { background: var(--pf-card-2); }
+.pz-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 8px; }
+.pz-area { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 3px; align-content: start; text-align: left; padding: 12px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius); background: var(--pf-card); color: var(--pf-ivory); cursor: pointer; box-shadow: var(--pf-shadow-card); font: inherit; }
+.pz-area .pz-ic { color: var(--pf-gold); grid-row: span 2; width: 22px; height: 22px; margin-top: 1px; }
+.pz-area b { font-weight: 500; font-size: 14px; }
+.pz-area span { font-size: 12px; color: var(--pf-steel); line-height: 1.4; }
+.pz-area small { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--pf-steel-2); margin-top: 6px; }
+.pz-area:hover, .pz-area.on { border-color: var(--pf-gold); }
+.pz-area.on { background: var(--pf-gold-wash); }
+.pz-meter { display: inline-flex; gap: 3px; }
+.pz-meter i { width: 14px; height: 6px; border-radius: 2px; background: var(--pf-line-2); }
+.pz-meter i.on { background: var(--pf-gold); }
+.pz-panel h2 { display: flex; align-items: center; gap: 8px; }
+.pz-panel h2 .pz-ic { color: var(--pf-gold); }
+.pz-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.pz-chips button { font-size: 12px; padding: 4px 11px; border-radius: var(--pf-radius-pill); border: 1px solid var(--pf-line-2); background: none; color: var(--pf-steel-2); cursor: pointer; }
+.pz-chips button[aria-pressed="true"] { border-color: var(--pf-gold); color: var(--pf-gold-hi); background: var(--pf-gold-tint); }
+.pz-famwho { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--pf-ivory); margin: 0 0 10px; }
+.pz-famwho span { display: inline-flex; gap: 6px; align-items: center; }
+.pz-lvls { list-style: none; margin: 4px 0 8px; padding: 0; }
+.pz-lvls li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--pf-line); font-size: 13px; color: var(--pf-ivory); }
+.pz-lvls li:first-child { border-top: 0; }
+.pz-lvls .pz-ic { color: var(--pf-gold); }
+.pz-lvls .t { flex: 1 1 auto; }
+.pz-lvls .n { width: 7rem; text-align: right; color: var(--pf-steel-2); font-size: 12px; }
+.pz-lvls em { display: block; font-style: normal; color: var(--pf-ok); font-size: 11px; }
+.pz-sphd { display: flex; align-items: center; gap: 12px; }
+.pz-sphd #spScore { margin-left: auto; color: var(--pf-ivory); }
+.pz-spq { font-family: var(--font-serif); font-size: 40px; color: var(--pf-ivory); text-align: center; margin: 14px 0 6px; font-variant-numeric: tabular-nums; }
+.pz-sprint .sc-form { justify-content: center; }
+.pz-spfb { text-align: center; min-height: 1.4em; font-size: 13px; color: var(--pf-steel); }
+.pz-spfb.ok { color: var(--pf-ok); }
+.pz-spfb.bad { color: var(--pf-warn); }
+.pz-mm { list-style: none; margin: 6px 0 10px; padding: 0; }
+.pz-mm li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--pf-line); }
+.pz-peg { display: inline-flex; gap: 4px; }
+.pz-peg i { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-weight: 600; font-size: 13px; color: var(--pf-ink); background: var(--pf-gold-hi); }
+.pz-fb { font-size: 16px; letter-spacing: 2px; color: var(--pf-gold-hi); min-width: 5em; }
+.pz-mm small { color: var(--pf-steel); font-size: 11.5px; }
+.pz-nim { display: grid; gap: 12px; margin: 6px 0; }
+.pz-pile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pz-ctrs { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%; }
+.pz-ctrs i { width: 16px; height: 16px; border-radius: 50%; background: var(--pf-gold); }
+.pz-ctrs em { color: var(--pf-steel); font-size: 12px; }
+.pz-pile small { color: var(--pf-steel); font-size: 12px; }
+.pz-take { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.pz-take .pf-btn { padding: 4px 10px; }
+.pz-nimlog { font-size: 12px; color: var(--pf-steel-2); min-height: 1.2em; }
+.pz-nimstart { display: grid; gap: 2px; }
+.pz-nimstart > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--pf-line); font-size: 13px; color: var(--pf-ivory); }
+.pz-nimstart small { color: var(--pf-steel); flex: 1 1 12rem; }
+.pz-nimstart span { display: inline-flex; gap: 6px; }
+.pz-tip { margin-top: 10px; font-size: 12.5px; color: var(--pf-steel-2); }
+.pz-tip summary { cursor: pointer; color: var(--pf-gold-hi); }
+.pz-tip p { margin: 6px 0 0; line-height: 1.55; }
+@media (max-width: 600px) { .pz-kk td { width: 44px; height: 44px; } .pz-big { font-size: 20px; } .pz-spq { font-size: 32px; } .kk-in { padding-top: 10px; } }
 .mk-left { font-family: var(--font-serif); font-size: 22px; color: var(--pf-gold-hi); }
 .mk-qs { margin: 8px 0 0; padding-left: 1.4em; }
 .mk-qs li { margin-bottom: 14px; color: var(--pf-ivory); font-size: 14px; }
@@ -702,6 +801,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-badges" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-mock" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-potd" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-puzzles" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-ks3" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-formulas" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-reading" role="tabpanel" hidden></section>
@@ -719,6 +819,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
 <script src="data/study.js"></script>
 <script src="data/pathways.js"></script>
 <script src="data/practice.js"></script>
+<script src="data/puzzles.js"></script>
 <script src="data/questions.js"></script>
 <script src="data/cards.js"></script>
 <script>
@@ -957,11 +1058,11 @@ function rHead() {
 }
 
 /* ---------- tabs ---------- */
-var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
+var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
   ['goals', 'Goals'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
   ['report', 'Weekly report'], ['family', 'Family']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
-var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
+var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'Progress', ['goals', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
@@ -1805,7 +1906,7 @@ R.sources = function () {
    each child's own view; a child only ever has their own view. Progress (cards, ratings,
    logs, ticks) is saved per child in the database and kept in this browser as a copy. */
 var ACCT = null, IS_PARENT = false, VIEW = null, STU = {}, SYNC_ON = false, DATA_UPD = null, DATA_SIG = '';
-var SYNC_KINDS = ['route', 'papers', 'sat', 'cards', 'topics', 'bprac', 'road', 'log', 'myq', 'fdone', 'redo', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'remind'];
+var SYNC_KINDS = ['route', 'papers', 'sat', 'cards', 'topics', 'bprac', 'road', 'log', 'myq', 'fdone', 'redo', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'remind', 'brain'];
 var OWNER = { route: 'a', papers: 'a', sat: 'a', cards: 'a', topics: 'a', bprac: 'b', road: 'b' };   // whole value belongs to one child
 var ARR = { papers: 1, sat: 1, bprac: 1, log: 1, myq: 1, reading: 1, reports: 1 };                                          // lists; log and myq carry .who
 var SERVER = {}, DIRTY = {}, FIRST = {}, SYNCST = { state: 'ok', at: null, err: '', checked: null, checkErr: false }, FLUSH_T = null;
@@ -1841,7 +1942,7 @@ function isEmpty(v) { return v == null || (Array.isArray(v) ? !v.length : typeof
 function ownerOf(k, key, item) {
   if (OWNER[k]) return OWNER[k];
   if (ARR[k]) return (item && item.who) || 'a';
-  if (['fdone', 'goals', 'profile', 'pathdone', 'days', 'badges', 'skills', 'apps', 'remind'].indexOf(k) >= 0) return String(key).split(':')[0];
+  if (['fdone', 'goals', 'profile', 'pathdone', 'days', 'badges', 'skills', 'apps', 'remind', 'brain'].indexOf(k) >= 0) return String(key).split(':')[0];
   if (k === 'redo' || k === 'spaced') {
     var p = String(key).split(':')[0];
     if (p === 'mine') { var mq = (sget('myq', []) || []).filter(function (q) { return qid(q) === key; })[0]; return mq ? (mq.who || 'a') : 'a'; }
@@ -2072,6 +2173,8 @@ var CHIPS = ['Why did I lose marks here?', 'Give me a hint', 'Explain the idea w
 var CHAT_ERR = {
   essay_not_found: 'Save the draft first, then ask again.',
   chat_off: 'The tutor is not switched on for you yet. Ask a parent to turn it on.',
+  puzzle_help_off: 'Puzzle help is switched off. Ask a parent to turn it on.',
+  bad_puzzle: 'The tutor could not read this puzzle. Try a new chat.',
   chat_not_configured: 'The tutor is not set up yet.',
   quiet_hours: function (e) { return 'The tutor is resting until ' + (e.to || 'the morning') + ' (Dubai time). Try again then.'; },
   daily_limit: function (e) { return 'You have used today\'s ' + (e.limit || '') + ' messages. The tutor is back tomorrow.'; },
@@ -2123,6 +2226,7 @@ function focusChat() { var t = document.getElementById('chatIn'); if (t && windo
 function renderChat() {
   var el = document.getElementById('chat'); if (!CHAT) { el.hidden = true; return; }
   if (CHAT.kind === 'essay') return renderEssayChat();
+  if (CHAT.kind === 'puzzle') return renderPuzzleChat();
   var c = CHAT, q = c.q, P = qPaper(q), s = STU[c.w];
   var h = '<div class="ch-hd"><h2>' + TUTOR_ICON + '<span>AI tutor</span><button type="button" class="ch-x" data-act="chatclose" aria-label="Close the tutor">✕</button></h2>' +
     '<div class="ch-sub"><b>' + esc(q.q) + '</b> · ' + esc(P.label) + (q.x != null ? ' · ' + q.m + ' / ' + q.x : '') + '</div>' +
@@ -2147,7 +2251,8 @@ function sendChat(text) {
   if (text.length > 1200) { c.err = CHAT_ERR.bad_message; return renderChat(); }
   c.err = ''; c.draft = ''; c.busy = true;
   c.msgs.push({ role: 'student', content: text, mine: true, pending: true }); renderChat();
-  var body = c.threadId ? { threadId: c.threadId, message: text } : c.kind === 'essay' ? { studentId: c.sid, essay: c.essay.id, message: text } : { studentId: c.sid, paper: c.q.p, q: c.q.q, message: text, topic: qTopic(c.q.t).n };
+  var body = c.kind === 'puzzle' ? (c.threadId ? { threadId: c.threadId, message: text, puzzleDone: pzDoneNow(c) } : { studentId: c.sid, puzzle: { ref: c.p.id, title: PZ_AREA[c.p.ar].n + ' · ' + c.p.t, text: c.p.tx, done: pzDoneNow(c) }, message: text })
+    : c.threadId ? { threadId: c.threadId, message: text } : c.kind === 'essay' ? { studentId: c.sid, essay: c.essay.id, message: text } : { studentId: c.sid, paper: c.q.p, q: c.q.q, message: text, topic: qTopic(c.q.t).n };
   api('POST', '/api/chat', body).then(function (r) {
     if (CHAT !== c) return;
     c.msgs = c.msgs.filter(function (m) { return !m.pending; }).concat(r.messages || []);
@@ -2175,10 +2280,11 @@ function tutorFamilyHtml(sid, name) {
   if (!cs || cs === 'loading') return h + '<p class="pf-empty">Loading…</p></div>';
   if (cs === 'error') return h + '<p class="pf-empty">Could not load the tutor settings.</p></div>';
   var st = cs.settings, sel = function (name, opts, v) { return '<select class="pf-select" name="' + name + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
-  h += '<p class="pf-note">' + (st.enabled ? '<span class="pf-badge ok">On</span>' : '<span class="pf-badge">Off</span>') + ' Today ' + cs.usage.today + ' of ' + st.daily_limit + ' messages · this month ' + money(cs.usage.monthCents) + ' of ' + money(st.monthly_cap_cents) + '</p>' +
+  h += '<p class="pf-note">' + (st.enabled ? '<span class="pf-badge ok">On</span>' : '<span class="pf-badge">Off</span>') + ' Puzzle help ' + (st.puzzle_help ? 'on' : 'off') + ' · today ' + cs.usage.today + ' of ' + st.daily_limit + ' messages · this month ' + money(cs.usage.monthCents) + ' of ' + money(st.monthly_cap_cents) + '</p>' +
     (cs.configured ? '' : '<p class="pf-note sc-fammsg bad">The tutor needs a Claude API key added in Cloudflare before it can answer. You can save settings now.</p>') +
     '<form class="sc-form" data-form="chatset"><input type="hidden" name="sid" value="' + esc(sid) + '">' +
-    '<label>Tutor' + sel('enabled', [[1, 'On'], [0, 'Off']], st.enabled ? 1 : 0) + '</label>' +
+    '<label>Tutor for marked questions' + sel('enabled', [[1, 'On'], [0, 'Off']], st.enabled ? 1 : 0) + '</label>' +
+    '<label>Puzzle help (smaller model)' + sel('puzzle_help', [[1, 'On'], [0, 'Off']], st.puzzle_help ? 1 : 0) + '</label>' +
     '<label>Messages a day' + sel('daily_limit', [[20, '20'], [50, '50'], [100, '100'], [150, '150'], [200, '200']].concat([20, 50, 100, 150, 200].indexOf(st.daily_limit) < 0 ? [[st.daily_limit, String(st.daily_limit)]] : []), st.daily_limit) + '</label>' +
     '<label>No chat from<input class="pf-input" type="time" name="quiet_from" value="' + esc(st.quiet_from) + '"></label>' +
     '<label>until<input class="pf-input" type="time" name="quiet_to" value="' + esc(st.quiet_to) + '"></label>' +
@@ -2799,7 +2905,7 @@ function readFor(w) { return (sget('reading', []) || []).filter(function (r) { r
 function dBetween(a, b) { return Math.round((utc(b) - utc(a)) / 86400000); }
 function activeSet(w) {
   var S = {}, all = dayAll(), pre = w + ':';
-  Object.keys(all).forEach(function (k) { if (k.indexOf(pre) === 0) { var x = all[k]; if (x.c || x.r || x.p || x.x || x.q) S[k.slice(pre.length)] = 1; } });
+  Object.keys(all).forEach(function (k) { if (k.indexOf(pre) === 0) { var x = all[k]; if (x.c || x.r || x.p || x.x || x.q || x.z) S[k.slice(pre.length)] = 1; } });
   logFor(w).forEach(function (r) { if (r.min > 0) S[r.date] = 1; });
   readFor(w).forEach(function (r) { if (r.min > 0) S[r.date] = 1; });
   return S;
@@ -2863,6 +2969,7 @@ function todayExtras(w) {
   var ex = [], dow0 = new Date(utc(TODAY)).getUTCDay(), P = pathFor(w);
   if (dow0 === 6) ex.push({ k: 'mock', t: 'Saturday: one timed past paper', s: 'Sit it on the Mock exams page; the score feeds Goals.', go: 'Open' });
   if (w === 'a' && dow0 === 5) ex.push({ k: 'sat', t: 'Friday: 45 minutes of SAT practice', s: 'One Reading and Writing set and one Math set in Bluebook.', go: '' });
+  if (PZ) { var wp = wuPlan(w), wn = wuCount(w); ex.push({ k: 'brain', t: 'Brain warm-up: 3 puzzles', s: (wn ? wn + ' of 3 done · ' : 'About 5 minutes · ') + listAnd(wp.k.map(function (k) { return PZ_AREA[PZ.KINDS[k].ar].n; })), done: wuDoneOn(w), go: wn ? 'Continue' : 'Start' }); }
   if (w === 'b') ex.push({ k: 'read', t: 'Read for 15 minutes', s: 'Any book you enjoy. Log it on Reading & reports.', done: readFor(w).some(function (x) { return x.date === TODAY && x.min > 0; }), go: 'Log it' });
   if (P && P.stages[0]) {
     var dn = pathDone(), soon = P.stages[0].items.filter(function (it) { return it.d && !dn[w + ':' + it.id] && !isPast(it) && daysTo(first(it)) <= 21; })[0];
@@ -2892,7 +2999,17 @@ var BADGES = [
   { g: 'Practice', w: 'b', k: 'potd7', n: '7 daily problems', m: 'potd', t: 7 }, { g: 'Practice', w: 'b', k: 'potd30', n: '30 daily problems', m: 'potd', t: 30 },
   { g: 'Practice', w: 'b', k: 'potd100', n: '100 daily problems', m: 'potd', t: 100 }, { g: 'Practice', w: 'b', k: 'set10', n: 'Perfect quick set', d: '10 out of 10', m: 'perfect', t: 1 },
   { g: 'Reading', k: 'book1', n: 'First book logged', m: 'books', t: 1 }, { g: 'Reading', k: 'book5', n: '5 books', m: 'books', t: 5 }, { g: 'Reading', k: 'book10', n: '10 books', m: 'books', t: 10 },
-  { g: 'Roadmap', k: 'road5', n: '5 roadmap steps', m: 'road', t: 5 }, { g: 'Roadmap', k: 'road15', n: '15 roadmap steps', m: 'road', t: 15 }
+  { g: 'Roadmap', k: 'road5', n: '5 roadmap steps', m: 'road', t: 5 }, { g: 'Roadmap', k: 'road15', n: '15 roadmap steps', m: 'road', t: 15 },
+  { g: 'Puzzles', k: 'puz1', n: 'First puzzle solved', m: 'pzs', t: 1 }, { g: 'Puzzles', k: 'puz25', n: '25 puzzles solved', m: 'pzs', t: 25 },
+  { g: 'Puzzles', k: 'puz100', n: '100 puzzles solved', m: 'pzs', t: 100 }, { g: 'Puzzles', k: 'puz300', n: '300 puzzles solved', m: 'pzs', t: 300 },
+  { g: 'Puzzles', k: 'wu7', n: '7 warm-ups', d: 'all three puzzles done', m: 'wu', t: 7 }, { g: 'Puzzles', k: 'wu30', n: '30 warm-ups', m: 'wu', t: 30 },
+  { g: 'Puzzles', k: 'areas7', n: 'All-rounder', d: 'a puzzle solved in all 7 areas', m: 'pza', t: 7 },
+  { g: 'Puzzles', k: 'lv4', n: 'Level 4', d: 'in any area', m: 'pzmax', t: 4 }, { g: 'Puzzles', k: 'lv5', n: 'Top level', d: 'level 5 in any area', m: 'pzmax', t: 5 },
+  { g: 'Puzzles', k: 'nohint25', n: 'Sharp mind', d: '25 solved first time, no hints', m: 'pznh', t: 25 },
+  { g: 'Puzzles', k: 'sprint20', n: 'Lightning', d: '20 right in a 60-second sprint', m: 'sprint', t: 20 },
+  { g: 'Puzzles', k: 'crack6', n: 'Code breaker', d: 'the code game in 6 guesses or fewer, level 2 or above', m: 'mm6', t: 1 },
+  { g: 'Puzzles', k: 'nim', n: 'Beat the computer', d: 'win the take-away game at level 3 or above', m: 'nimw', t: 1 },
+  { g: 'Puzzles', k: 'fam1', n: 'Family puzzle', d: 'solve a family puzzle of the week', m: 'fam', t: 1 }, { g: 'Puzzles', k: 'fam10', n: '10 family puzzles', m: 'fam', t: 10 }
 ];
 function badgeTarget(b) { return typeof b.t === 'function' ? b.t() : b.t; }
 function metrics(w) {
@@ -2906,6 +3023,15 @@ function metrics(w) {
   if (w === 'a') { var nc = ntCounts(CD, ntState()); M.known = nc.known + nc.mastered; }
   M.books = readFor(w).filter(function (r) { return r.kind === 'book'; }).length;
   var ps = pathStats(w); M.road = ps ? ps.done : 0;
+  if (PZ) {
+    var pn = pzGet(w, 'n', {}), pa = pn.a || {}, lv = pzGet(w, 'lv', {}), mmb = pn.mm || {}, nw = pn.nim || {}, sp = pn.sp || {};
+    M.pzs = pn.s || 0; M.wu = pn.wu || 0; M.pznh = pn.nh || 0; M.fam = pn.fam || 0;
+    M.pza = Object.keys(pa).filter(function (k) { return pa[k] > 0; }).length;
+    M.pzmax = Object.keys(lv).reduce(function (m, k) { return Math.max(m, lv[k][0] || 0); }, 0);
+    M.sprint = Object.keys(sp).reduce(function (m, k) { return Math.max(m, sp[k]); }, 0);
+    M.mm6 = Object.keys(mmb).some(function (l) { return +l >= 2 && mmb[l] <= 6; }) ? 1 : 0;
+    M.nimw = Object.keys(nw).reduce(function (m, l) { return m + (+l >= 3 ? nw[l] : 0); }, 0);
+  }
   return M;
 }
 function badgesFor(w) { return BADGES.filter(function (b) { return !b.w || b.w === w; }); }
@@ -3322,6 +3448,8 @@ R.report = function () {
       ['Study time', '<b>' + h1(mins / 60) + ' h</b>' + (tgt ? ' of about ' + h1(tgt) + ' h planned' : '') + '<div class="bd-bar"><i style="width:' + Math.min(100, Math.round(100 * mins / 60 / Math.max(1, tgt))) + '%"></i></div>'],
       ['Practice', [w === 'a' ? sumDays(w, ws, end, 'c') + ' flashcards' : sumDays(w, ws, end, 'p') + ' daily problems solved', sumDays(w, ws, end, 'r') + ' questions redone', papers.length + ' timed paper' + (papers.length === 1 ? '' : 's')].join(' · ') +
         (papers.length ? '<small>' + papers.map(function (r) { return esc(r.n) + (r.label ? ' (' + esc(r.label) + ')' : '') + ': ' + (r.score != null ? r.score + '/' + r.max : r.pct + '%') + (r.pb ? ', personal best' : ''); }).join(' · ') + '</small>' : '')],
+      ['Puzzles', PZ ? (function () { var ph = pzGet(w, 'hist', []).filter(function (x) { return x[0] >= ws && x[0] <= we; }), wud = weekDays(ws).filter(function (d) { return d <= end && wuDoneOn(w, d); }).length;
+        return ph.filter(function (x) { return x[3]; }).length + ' solved of ' + ph.length + ' tried · warm-up on ' + wud + ' day' + (wud === 1 ? '' : 's') + '<small>Levels: ' + PZ.AREAS.map(function (A) { return esc(A.n) + ' ' + pzLevel(w, A.k); }).join(' · ') + '</small>'; })() : '—'],
       ['Reading', readMin + ' min' + (books.length ? ' · finished ' + books.map(function (b) { return esc(b.title); }).join(', ') : '')],
       ['Roadmap', steps + ' step' + (steps === 1 ? '' : 's') + ' ticked off'],
       ['Badges', bd.length ? bd.map(function (b) { return esc(b.n); }).join(', ') : 'none new'],
@@ -3504,6 +3632,554 @@ function openEssayChat(w, id) {
   }).then(function () { if (CHAT === c) { c.busy = false; renderChat(); focusChat(); } }, function (er) { if (CHAT === c) { c.busy = false; c.err = 'Could not load earlier chats (' + er.message + ').'; renderChat(); } });
 }
 
+/* ---------- Puzzles: a daily brain warm-up and puzzles to pick, for both children ----------
+   The puzzles come from data/puzzles.js. Saved per child as progress kind 'brain' (keys start with the child):
+     'a:lv'    level and run for each area, { pat: [3, 1], … }: three solved first time in a row lifts a level,
+               two given up (or estimates far out) in a row drops one. Levels only, never IQ scores.
+     'a:n'     counts: s solved, t finished, nh solved first try with no hints, a { area: solved }, wu warm-ups
+               finished, fam family puzzles solved, sp { level: best sprint }, mm { level: fewest guesses },
+               nim { level: wins }, fp { area: puzzles started } (which puzzle comes next in each area)
+     'a:wu:2026-11-30'  that day's warm-up: the three kinds, their levels and each puzzle's state
+     'a:cur'   the puzzle open under "More puzzles"
+     'a:f:2026-11-30'   the family puzzle of the week that starts that Monday ('pf:…' under the first child: a parent's go)
+     'a:hist'  the last 400 results: [date, area, level, 1 solved | 0 not, hints]
+   A puzzle's state: { h hints shown, n wrong tries, wr wrong answers, g answer, done, r 1 solved | 0 shown, grade, inp }.
+   A parent looking at both children can try any puzzle; that is kept in this browser only and counts for no one. */
+var PZ = window.PUZZLES || null, PZ_AREA = {}, PZUI = { ar: null, k: 'mix', wu: null }, PZMSG = {}, PZTMP = {}, PZSVG = 0, SP = null;
+if (PZ) PZ.AREAS.forEach(function (a) { PZ_AREA[a.k] = a; });
+var PZ_ICON = {
+  pat: '<circle cx="6" cy="6.5" r="2.3"/><circle cx="12" cy="6.5" r="2.3"/><circle cx="18" cy="6.5" r="2.3"/><rect x="3.8" y="14" width="4.4" height="4.4"/><rect x="9.8" y="14" width="4.4" height="4.4"/><path d="M18 13.8v4.8M15.6 16.2h4.8"/>',
+  log: '<path d="M4 6h15M4 12h9M4 18h6"/><path d="m14.5 17 2.2 2.2L21 14"/>',
+  spa: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>',
+  num: '<path d="M8 4 6.5 20M17.5 4 16 20M4 9h16.5M3.5 15H20"/>',
+  est: '<path d="M4 9.5c2.7-2.2 5.3-2.2 8 0s5.3 2.2 8 0M4 15.5c2.7-2.2 5.3-2.2 8 0s5.3 2.2 8 0"/>',
+  code: '<rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/>',
+  trick: '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4 2.5c-.9.5-1.3 1.1-1.3 2.1v.4"/><circle cx="12" cy="17.4" r=".6"/>'
+};
+function pzIcon(ar) { return '<svg class="pz-ic" viewBox="0 0 24 24" aria-hidden="true">' + (PZ_ICON[ar] || '') + '</svg>'; }
+function seqN(n) { var o = []; for (var i = 1; i <= n; i++) o.push(i); return o; }
+function cp(o) { return JSON.parse(JSON.stringify(o == null ? {} : o)); }
+
+/* storage */
+function pzW() { return VIEW || (kids().length === 1 ? kids()[0] : null); }
+function pzYear(w) { var p = profOf(w); if (p) return yearNow(p); var m = /(\d+)/.exec((D.students[w] || {}).yr || ''); return m ? +m[1] : 9; }
+function pzStart(w) { if (!w) return 3; var y = pzYear(w); return y >= 11 ? 3 : y >= 9 ? 2 : 1; }
+function bAll() { return sget('brain', {}) || {}; }
+function pzGet(w, k, def) { var v = w ? bAll()[w + ':' + k] : (rawLocal('pzguest') || {})[k]; return v === undefined || v === null ? def : v; }
+function pzSet(w, k, v) {
+  if (!w) { var g = rawLocal('pzguest') || {}, ng = {}; Object.keys(g).forEach(function (x) { ng[x] = g[x]; }); if (v == null) delete ng[k]; else ng[k] = v; setLocal('pzguest', ng); return; }
+  var all = bAll(), na = {}, oldW = addDays(TODAY, -45), oldF = addDays(TODAY, -120);
+  Object.keys(all).forEach(function (x) { var m = /^\w+:(wu|f|pf):(\d{4}-\d{2}-\d{2})$/.exec(x); if (m && m[2] < (m[1] === 'wu' ? oldW : oldF)) return; na[x] = all[x]; });
+  if (v == null) delete na[w + ':' + k]; else na[w + ':' + k] = v;
+  sset('brain', na);
+}
+function pzLevel(w, ar) { var x = pzGet(w, 'lv', {})[ar]; return x ? x[0] : pzStart(w); }
+// Moves the run on: d = +1 solved first time, 0 solved with help, −1 given up. Returns the new level if it changed (negative if down).
+function pzStepLevel(w, ar, d) {
+  var lv = cp(pzGet(w, 'lv', {})), x = lv[ar] ? lv[ar].slice() : [pzStart(w), 0], res = 0;
+  if (d > 0) x[1] = Math.max(0, x[1]) + 1; else if (d < 0) x[1] = Math.min(0, x[1]) - 1;
+  if (x[1] >= 3) { if (x[0] < 5) { x[0]++; res = x[0]; } x[1] = 0; }
+  else if (x[1] <= -2) { if (x[0] > 1) { x[0]--; res = -x[0]; } x[1] = 0; }
+  lv[ar] = x; pzSet(w, 'lv', lv); return res;
+}
+function pzKinds(ar, l, quick) {
+  return Object.keys(PZ.KINDS).filter(function (k) { var K = PZ.KINDS[k]; return K.ar === ar && (!K.min || l >= K.min) && (!quick || K.quick === 1 || (K.quick === 2 && l <= 2)); });
+}
+
+/* the daily warm-up: three areas in turn, so a week covers all seven */
+function pzDayN(d) { return dBetween('2026-01-05', d || TODAY); }
+function wuPlan(w) {
+  var cur = pzGet(w, 'wu:' + TODAY, null); if (cur && cur.k) return cur;
+  var di = pzDayN(), r = PZ.Rng('wu:' + (w || 'g') + ':' + TODAY), ars = [0, 1, 2].map(function (i) { return PZ.AREAS[((di * 3 + i) % 7 + 7) % 7].k; });
+  var lv = ars.map(function (a) { return pzLevel(w, a); });
+  return { k: ars.map(function (a, i) { return r.pick(pzKinds(a, lv[i], true)); }), lv: lv, s: [null, null, null] };
+}
+function wuSeed(w, i) { return 'wu:' + (w || 'g') + ':' + TODAY + ':' + i; }
+function wuDoneOn(w, d) { var pl = pzGet(w, 'wu:' + (d || TODAY), null); return !!(pl && pl.s && pl.s.every(function (s) { return s && s.done; })); }
+function wuCount(w) { var pl = pzGet(w, 'wu:' + TODAY, null); return pl && pl.s ? pl.s.filter(function (s) { return s && s.done; }).length : 0; }
+
+/* the family puzzle of the week: the same puzzle for everyone, a new kind each Monday */
+var FAM_KINDS = ['grid', 'kk', 'lock', 'kn', 'm24', 'mat', 'opp', 'syl'];
+function famWeek() { return weekStart(TODAY); }
+function famPuzzle() { var wk = famWeek(), i = Math.floor(pzDayN(wk) / 7), k = FAM_KINDS[((i % 8) + 8) % 8]; return PZ.make(k, k === 'm24' || k === 'syl' ? 4 : 3, 'fam:' + wk); }
+function famOwner() { return Object.keys(STU).sort()[0] || null; }
+function famRef() { var w = pzW(); if (w) return { w: w, key: 'f:' + famWeek(), count: true }; return { w: IS_PARENT && famOwner() && writable(STU[famOwner()]) ? famOwner() : null, key: 'pf:' + famWeek(), count: false }; }
+
+/* one puzzle on the page, wherever it is: 'wu0'–'wu2' (warm-up), 'fp' (more puzzles) or 'fam' */
+function pzCtx(where) {
+  var w = pzW(), p;
+  if (/^wu\d$/.test(where)) {
+    var i = +where.charAt(2), pl = wuPlan(w); p = PZ.make(pl.k[i], pl.lv[i], wuSeed(w, i));
+    return { w: w, p: p, st: pl.s[i] || {}, where: where, save: function (s) { var p2 = cp(wuPlan(w)); p2.s[i] = s; pzSet(w, 'wu:' + TODAY, p2); } };
+  }
+  if (where === 'fp') {
+    var cur = pzGet(w, 'cur', null); if (!cur || !PZ.KINDS[cur.k]) return null; p = PZ.make(cur.k, cur.l, cur.sd);
+    return { w: w, p: p, st: cur.st || {}, where: where, save: function (s) { var c2 = cp(cur); c2.st = s; pzSet(w, 'cur', c2); } };
+  }
+  if (where === 'fam') {
+    var f = famRef(); p = famPuzzle();
+    return { w: f.count ? f.w : null, fam: f, p: p, st: pzGet(f.w, f.key, {}), where: where, save: function (s) { pzSet(f.w, f.key, s); } };
+  }
+  return null;
+}
+function fpNew(w, ar, kind) {
+  var n = cp(pzGet(w, 'n', {})), fp = n.fp || {}, c = (fp[ar] || 0) + 1, l = pzLevel(w, ar);
+  var ks = kind && PZ.KINDS[kind] ? [kind] : pzKinds(ar, l, false), k = PZ.Rng('fpk:' + (w || 'g') + ':' + ar + ':' + c).pick(ks);
+  fp[ar] = c; n.fp = fp; pzSet(w, 'n', n);
+  pzSet(w, 'cur', { ar: ar, k: k, l: l, sd: 'fp:' + (w || 'g') + ':' + ar + '#' + c, st: {} });
+  delete PZMSG.fp; delete PZTMP.fp;
+}
+
+/* finishing a puzzle: levels, counts, history, the streak and celebrations */
+function pzFinish(c, st, solved, grade) {
+  var w = c.w, p = c.p, out = { lv: 0 };
+  st.done = 1; st.r = solved ? 1 : 0; if (grade) st.grade = grade;
+  c.save(st);
+  if (c.where === 'fam' && !c.fam.count) return out;
+  var d = p.in === 'est' ? (solved ? 1 : grade === 'ball' ? 0 : -1) : solved ? (!st.h && !st.n ? 1 : 0) : -1;
+  if (c.where !== 'fam') out.lv = pzStepLevel(w, p.ar, d);
+  var n = cp(pzGet(w, 'n', {})); n.t = (n.t || 0) + 1;
+  if (solved) { n.s = (n.s || 0) + 1; n.a = n.a || {}; n.a[p.ar] = (n.a[p.ar] || 0) + 1; if (!st.h && !st.n) n.nh = (n.nh || 0) + 1; if (c.where === 'fam') n.fam = (n.fam || 0) + 1; }
+  var wuNow = /^wu/.test(c.where) && wuDoneOn(w);
+  if (wuNow) n.wu = (n.wu || 0) + 1;
+  pzSet(w, 'n', n);
+  var hist = pzGet(w, 'hist', []).slice(-399); hist.push([TODAY, p.ar, p.l, st.r, st.h || 0]); pzSet(w, 'hist', hist);
+  if (w) dayBump(w, 'z');
+  if (out.lv > 0) CELEB.push(PZ_AREA[p.ar].n + ': up to level ' + out.lv + '!');
+  if (wuNow) CELEB.push('Warm-up done. See you tomorrow!');
+  if (w) checkBadges();
+  return out;
+}
+function downNote(o) { return o && o.lv < 0 ? ' The next ones in this area will be a little easier.' : ''; }
+var PZ_RIGHT = ['Correct, first time!', 'Spot on: no hints needed.', 'Brilliant. First try!'];
+function pzKeep(where) { if (/^wu\d$/.test(where)) PZUI.wu = +where.charAt(2); }   // an answered warm-up puzzle stays on screen until Next
+function pzAnswer(where, inp) {
+  var c = pzCtx(where); if (!c || c.st.done) return; pzKeep(where);
+  var p = c.p, st = cp(c.st), res = PZ.check(p, inp), o;
+  if (res.err) { PZMSG[where] = { t: res.err }; return pzRender(where, true); }
+  if (p.in === 'est') {
+    st.g = String(inp); o = pzFinish(c, st, res.ok, res.grade);
+    PZMSG[where] = { ok: res.ok, t: { spot: 'Spot on!', great: 'Great estimate: within 3 times the answer.', ball: 'Right ballpark: within 10 times.', far: 'A long way off this time.' }[res.grade] + ' You said ' + PZ.num(res.v) + (p.u ? ' ' + p.u : '') + '.' + downNote(o) };
+  } else if (res.ok) {
+    if (typeof inp !== 'object') st.g = String(inp);
+    var first = !st.h && !st.n; o = pzFinish(c, st, true);
+    PZMSG[where] = { ok: true, t: first ? PZ_RIGHT[(st.r + (p.id.length % 3)) % 3] : 'Correct!' };
+  } else {
+    st.n = (st.n || 0) + 1; st.wr = (st.wr || []).concat([typeof inp === 'object' ? '' : String(inp)]).slice(-6);
+    if (typeof inp === 'object') st.inp = inp;
+    if (st.n > (p.tries || 0)) { o = pzFinish(c, st, false); PZMSG[where] = { t: (res.tempt ? 'That\'s the answer most people\'s first thought gives. ' : 'Not this time. ') + 'Here is how it works.' + downNote(o) }; }
+    else {
+      c.save(st);
+      var left = (p.tries || 0) - st.n + 1;
+      PZMSG[where] = { t: (res.tempt ? 'That\'s the answer most people\'s first thought gives. Check it carefully.' : p.in === 'grid' || p.in === 'kn' ? res.right + ' of ' + res.of + ' are right.' : p.in === 'kk' ? res.wrong + ' square' + (res.wrong === 1 ? ' is' : 's are') + ' wrong.' : p.in === 'expr' ? 'That makes ' + res.got + ', not ' + p.x.target + '.' : 'Not quite.') +
+        ' ' + (left === 1 ? 'One more try' : left + ' more tries') + ((st.h || 0) < 2 ? ', or take a hint.' : '.') };
+    }
+  }
+  pzRender(where, !(PZMSG[where] && PZMSG[where].ok) && !(c.st.done || st.done));
+}
+function pzHint(where) { var c = pzCtx(where); if (!c || c.st.done) return; pzKeep(where); var st = cp(c.st); st.h = Math.min(2, (st.h || 0) + 1); c.save(st); delete PZMSG[where]; pzRender(where); }
+function pzShow(where) { var c = pzCtx(where); if (!c || c.st.done) return; pzKeep(where); var st = cp(c.st); if (PZTMP[where]) st.inp = PZTMP[where]; var o = pzFinish(c, st, false); PZMSG[where] = { t: 'Here is how it works. Read it through, then try another.' + downNote(o) }; pzRender(where); }
+function pzRender(where, focus) {
+  if (sget('tab', '') !== 'puzzles') return;
+  var y = window.scrollY; R.puzzles(); window.scrollTo(0, y); if (CELEB.length) celebrate();
+  if (focus && where && window.innerWidth > 600) { var el = document.querySelector('.pz-card[data-where="' + where + '"] input[name="v"]'); if (el) el.focus(); }
+}
+function pzCollect(where, p) {
+  var root = document.querySelector('.pz-card[data-where="' + where + '"]'); if (!root) return null;
+  if (p.in === 'grid') { var g = p.x.cats.map(function () { return p.x.people.map(function () { return -1; }); }); Array.prototype.forEach.call(root.querySelectorAll('select[data-c]'), function (s) { g[+s.getAttribute('data-c')][+s.getAttribute('data-p')] = s.value === '' ? -1 : +s.value; }); return g; }
+  if (p.in === 'kn') return p.x.people.map(function (x, i) { var s = root.querySelector('select[data-i="' + i + '"]'); return s && s.value ? s.value === 'T' : null; });
+  if (p.in === 'kk') { var o = []; for (var i = 0; i < p.x.n * p.x.n; i++) { var el = root.querySelector('input[data-kk="' + i + '"]'); o.push(el ? (parseInt(el.value, 10) || 0) : p.a[i]); } return o; }
+  return null;
+}
+function pzCheckGrid(where) {
+  var c = pzCtx(where); if (!c || c.st.done) return;
+  var v = pzCollect(where, c.p); if (!v) return;
+  if (c.p.in === 'grid' && v.some(function (row) { return row.indexOf(-1) >= 0; })) { PZMSG[where] = { t: 'Fill in every box first.' }; PZTMP[where] = v; return pzRender(where); }
+  if (c.p.in === 'kn' && v.indexOf(null) >= 0) { PZMSG[where] = { t: 'Choose truth-teller or liar for everyone first.' }; PZTMP[where] = v; return pzRender(where); }
+  PZTMP[where] = v; pzAnswer(where, v);
+}
+
+/* pictures: shape grids, cells, and shapes made of squares (with numbers for nets) */
+function pzPat(id) { return '<defs><pattern id="' + id + '" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.5" height="4" fill="currentColor"/></pattern></defs>'; }
+function pzShapes(cell, ox, oy, pid) {
+  var xs = [[32], [20, 44], [12, 32, 52]][cell.c - 1] || [32], fill = cell.f === 'solid' ? 'currentColor' : cell.f === 'striped' ? 'url(#' + pid + ')' : 'none';
+  return xs.map(function (x) {
+    var cx = ox + x, cy = oy + 32, a = ' fill="' + fill + '" stroke="currentColor" stroke-width="1.6"';
+    if (cell.s === 'circle') return '<circle cx="' + cx + '" cy="' + cy + '" r="7.5"' + a + '/>';
+    if (cell.s === 'square') return '<rect x="' + (cx - 7) + '" y="' + (cy - 7) + '" width="14" height="14"' + a + '/>';
+    if (cell.s === 'triangle') return '<polygon points="' + cx + ',' + (cy - 8.5) + ' ' + (cx + 8.5) + ',' + (cy + 6.5) + ' ' + (cx - 8.5) + ',' + (cy + 6.5) + '"' + a + '/>';
+    return '<polygon points="' + cx + ',' + (cy - 9) + ' ' + (cx + 9) + ',' + cy + ' ' + cx + ',' + (cy + 9) + ' ' + (cx - 9) + ',' + cy + '"' + a + '/>';
+  }).join('');
+}
+function cellAlt(x) { return x.c + ' ' + x.f + ' ' + x.s + (x.c > 1 ? 's' : ''); }
+function pzFig(fig, big) {
+  var pid = 'pzh' + (++PZSVG), h = '';
+  if (fig.type === 'cell') return '<svg class="pz-svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="' + esc(cellAlt(fig.cell)) + '">' + pzPat(pid) + pzShapes(fig.cell, 0, 0, pid) + '</svg>';
+  if (fig.type === 'mat') {
+    var S = 64, g = 6, W = 3 * S + 2 * g;
+    for (var i = 0; i < 9; i++) {
+      var x = (i % 3) * (S + g), y = Math.floor(i / 3) * (S + g);
+      h += '<rect class="pz-cbg' + (i === 8 ? ' miss' : '') + '" x="' + x + '" y="' + y + '" width="' + S + '" height="' + S + '" rx="3"/>';
+      h += i < 8 ? pzShapes(fig.cells[i], x, y, pid) : '<text x="' + (x + 32) + '" y="' + (y + 42) + '" text-anchor="middle" class="pz-qm">?</text>';
+    }
+    return '<svg class="pz-svg" viewBox="-1 -1 ' + (W + 2) + ' ' + (W + 2) + '" width="' + (W + 2) + '" height="' + (W + 2) + '" role="img" aria-label="' + esc('A 3 by 3 grid, row by row: ' + fig.cells.map(cellAlt).join('; ') + '; the last square is missing') + '">' + pzPat(pid) + h + '</svg>';
+  }
+  var cs = fig.cells, z = fig.labels ? 34 : big ? 26 : 15, mx = 0, my = 0;
+  cs.forEach(function (c) { mx = Math.max(mx, c[0]); my = Math.max(my, c[1]); });
+  cs.forEach(function (c, i) { h += '<rect x="' + c[0] * z + '" y="' + c[1] * z + '" width="' + z + '" height="' + z + '"/>' + (fig.labels ? '<text x="' + (c[0] * z + z / 2) + '" y="' + (c[1] * z + z / 2 + 6) + '" text-anchor="middle">' + fig.labels[i] + '</text>' : ''); });
+  var w = (mx + 1) * z, hh = (my + 1) * z;
+  return '<svg class="pz-svg pz-poly' + (fig.labels ? ' net' : '') + '" viewBox="-1.5 -1.5 ' + (w + 3) + ' ' + (hh + 3) + '" width="' + (w + 3) + '" height="' + (hh + 3) + '" role="img" aria-label="' + esc((fig.labels ? 'A net of six squares numbered ' + fig.labels.join(', ') : 'A shape made of ' + cs.length + ' squares')) + '">' + h + '</svg>';
+}
+
+/* one puzzle card */
+function pzInput(c) {
+  var p = c.p, st = c.st, where = c.where, done = !!st.done, h = '', wr = st.wr || [];
+  if (p.in === 'mc') {
+    var figs = p.o.some(function (o) { return typeof o !== 'string'; }), short = !figs && p.o.every(function (o) { return o.length <= 4; });
+    return '<div class="' + (figs ? 'pz-ofigs' : short ? 'po-opts pz-short' : 'po-opts') + '">' + p.o.map(function (o, i) {
+      var cls = done && i === p.a ? ' right' : wr.indexOf(String(i)) >= 0 ? ' wrong' : '';
+      return '<button class="po-opt' + cls + '" data-act="pzans" data-where="' + where + '" data-v="' + i + '"' + (done || wr.indexOf(String(i)) >= 0 ? ' disabled' : '') + (figs ? ' aria-label="Option ' + 'ABCDE'.charAt(i) + ': ' + esc(o.alt) + '"' : '') + '><b>' + 'ABCDE'.charAt(i) + '</b>' + (figs ? pzFig(o.fig) : esc(o)) + '</button>';
+    }).join('') + '</div>';
+  }
+  if (p.in === 'grid') {
+    var cur = done ? p.a.map(function (perm) { return perm; }) : PZTMP[where] || st.inp || null;
+    h = '<div class="pz-gwrap"><table class="pf-table pz-gt"><thead><tr><th></th>' + p.x.cats.map(function (cat) { return '<th>' + esc(cat.n) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      p.x.people.map(function (nm, pi) {
+        return '<tr><td class="strong">' + esc(nm) + '</td>' + p.x.cats.map(function (cat, ci) {
+          var v = cur && cur[ci] ? cur[ci][pi] : -1;
+          return '<td><select class="pf-select" data-act="pzsel" data-where="' + where + '" data-c="' + ci + '" data-p="' + pi + '" aria-label="' + esc(nm + ', ' + cat.n) + '"' + (done ? ' disabled' : '') + '><option value="">—</option>' +
+            cat.v.map(function (x, vi) { return '<option value="' + vi + '"' + (v === vi ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+    return h + (done ? '' : '<div class="sc-form"><button class="pf-btn" data-act="pzcheck" data-where="' + where + '">Check</button></div>');
+  }
+  if (p.in === 'kn') {
+    var kc = done ? p.a : PZTMP[where] || st.inp || [];
+    return '<div class="pz-kn">' + p.x.people.map(function (nm, i) {
+      var v = kc[i] === true ? 'T' : kc[i] === false ? 'L' : '';
+      return '<label><span>' + esc(nm) + '</span><select class="pf-select" data-act="pzsel" data-where="' + where + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '><option value="">?</option><option value="T"' + (v === 'T' ? ' selected' : '') + '>Truth-teller</option><option value="L"' + (v === 'L' ? ' selected' : '') + '>Liar</option></select></label>';
+    }).join('') + '</div>' + (done ? '' : '<div class="sc-form"><button class="pf-btn" data-act="pzcheck" data-where="' + where + '">Check</button></div>');
+  }
+  if (p.in === 'kk') {
+    var n = p.x.n, cageOf = [], lab = {}, kv = PZTMP[where] || st.inp || [], line = function (thick) { return thick ? '3px solid var(--pf-gold)' : '1px solid var(--pf-line-2)'; };
+    p.x.cages.forEach(function (cg, ci) { cg.cells.forEach(function (x) { cageOf[x] = ci; }); lab[cg.cells[0]] = cg.t + cg.op; });
+    h = '<table class="pz-kk"><tbody>';
+    for (var r = 0; r < n; r++) {
+      h += '<tr>';
+      for (var col = 0; col < n; col++) {
+        var i = r * n + col, me = cageOf[i], given = p.x.given.indexOf(i) >= 0, v = done || given ? p.a[i] : (kv[i] || '');
+        h += '<td style="border-top:' + line(r === 0 || cageOf[i - n] !== me) + ';border-left:' + line(col === 0 || cageOf[i - 1] !== me) + ';border-right:' + line(col === n - 1 || cageOf[i + 1] !== me) + ';border-bottom:' + line(r === n - 1 || cageOf[i + n] !== me) + '">' +
+          (lab[i] ? '<span class="kk-l">' + esc(lab[i]) + '</span>' : '') +
+          (given ? '<b class="kk-g">' + v + '</b>' : '<input class="kk-in" data-kk="' + i + '" data-where="' + where + '" inputmode="numeric" maxlength="1" autocomplete="off" value="' + v + '" aria-label="Row ' + (r + 1) + ', column ' + (col + 1) + '"' + (done ? ' disabled' : '') + '>') + '</td>';
+      }
+      h += '</tr>';
+    }
+    h += '</tbody></table>';
+    return h + (done ? '' : '<div class="sc-form"><button class="pf-btn" data-act="pzcheck" data-where="' + where + '">Check</button><button class="pf-btn ghost" data-act="pzclear" data-where="' + where + '">Clear</button></div>');
+  }
+  if (done) return st.g ? '<p class="pf-note">Your answer: <b>' + esc(st.g) + '</b></p>' : '';
+  var im = p.in === 'digits' ? 'numeric' : 'text', ph = p.in === 'est' ? 'e.g. 5000, 2.5 million or 3e6' : p.in === 'expr' ? 'e.g. (8 − 2) × 4' : p.in === 'digits' ? p.x.m + ' digits' : p.in === 'text' ? 'a letter' : 'a number';
+  h = '<form class="sc-form pz-form" data-form="pzin" data-where="' + where + '"><label class="grow">Your answer' + (p.u ? ' (' + esc(p.u) + ')' : '') + '<input class="pf-input" name="v" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="' + im + '" placeholder="' + esc(ph) + '" maxlength="60"></label><button class="pf-btn" type="submit">' + (p.in === 'est' ? 'Lock it in' : 'Check') + '</button></form>';
+  if (p.in === 'expr') h += '<div class="pz-tiles">' + p.x.nums.map(String).concat(['+', '−', '×', '÷', '(', ')']).map(function (t) { return '<button type="button" class="pz-tile" data-act="pzins" data-where="' + where + '" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') +
+    '<button type="button" class="pz-tile" data-act="pzdel" data-where="' + where + '" aria-label="Delete the last character">⌫</button></div>';
+  if (p.in === 'est') h += '<p class="pf-note">One go only: there is no single right answer, so the aim is to be within a few times of a careful estimate.</p>';
+  return h;
+}
+function pzCard(c, opts) {
+  opts = opts || {};
+  if (!c) return '';
+  var p = c.p, st = c.st, where = c.where, done = !!st.done, msg = PZMSG[where], tutor = puzzleTutorOn(c.w), h = '';
+  h += '<div class="pz-card' + (done ? ' done' : '') + '" data-where="' + where + '" data-pid="' + esc(p.id) + '"><div class="pz-hd">' + pzIcon(p.ar) + '<b>' + esc(PZ_AREA[p.ar].n) + '</b><span>' + esc(p.t) + '</span><span class="pz-lv">Level ' + p.l + '</span></div>';
+  h += '<p class="po-q">' + esc(p.q) + '</p>';
+  if (p.big) h += '<div class="pz-big">' + esc(p.big) + '</div>';
+  if (p.lines) h += '<ul class="pz-lines">' + p.lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  if (p.ask) h += '<p class="po-q"><b>' + esc(p.ask) + '</b></p>';
+  if (p.fig) h += '<div class="pz-fig">' + pzFig(p.fig, true) + '</div>';
+  h += pzInput(c);
+  if (!done && msg) h += '<div class="po-res" role="status">' + esc(msg.t) + '</div>';
+  if (done) h += '<div class="po-res' + (st.r ? ' ok' : '') + '" role="status"><b>' + esc(msg ? msg.t : st.r ? 'Solved.' : st.grade ? 'Estimate locked in.' : 'Answer shown.') + '</b> ' + esc(p.s) + '</div>';
+  if (!done && st.h) h += '<div class="po-hints">' + p.h.slice(0, st.h).map(function (x, i) { return '<p><b>Hint ' + (i + 1) + '.</b> ' + esc(x) + '</p>'; }).join('') + '</div>';
+  var b = [];
+  if (!done) {
+    if ((st.h || 0) < 2) b.push('<button class="pf-btn ghost" data-act="pzhint" data-where="' + where + '">' + (st.h ? 'Another hint' : 'Hint') + '</button>');
+    if (tutor && (st.h || 0) >= 2) b.push('<button class="sc-tutor" data-act="pztutor" data-where="' + where + '">' + TUTOR_ICON + 'Ask the tutor</button>');
+    if (p.in !== 'est' && ((st.h || 0) >= 1 || (st.n || 0) >= 1)) b.push('<button class="sc-qlink" data-act="pzshow" data-where="' + where + '">Show the answer</button>');
+  } else {
+    if (opts.next) b.push('<button class="pf-btn" data-act="pznext" data-where="' + where + '">' + esc(opts.next) + '</button>');
+    if (tutor) b.push('<button class="sc-tutor" data-act="pztutor" data-where="' + where + '">' + TUTOR_ICON + 'Talk it through with the tutor</button>');
+  }
+  if (b.length) h += '<div class="pz-btns">' + b.join('') + '</div>';
+  return h + '</div>';
+}
+function pzMeter(l) { return '<span class="pz-meter" aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (i) { return '<i' + (i <= l ? ' class="on"' : '') + '></i>'; }).join('') + '</span>'; }
+
+/* sections of the page */
+function wuHtml(w) {
+  var pl = wuPlan(w);
+  if (w && !pzGet(w, 'wu:' + TODAY, null) && (!STU[w] || writable(STU[w]))) pzSet(w, 'wu:' + TODAY, pl);   // today's three stay fixed
+  var done = pl.s.map(function (s) { return !!(s && s.done); }), nd = done.filter(Boolean).length, first = done.indexOf(false);
+  var cur = PZUI.wu != null ? PZUI.wu : first >= 0 ? first : null;
+  var h = '<div class="pf-card pz-wu"><div class="pf-ch"><div><h2>Brain warm-up</h2><p class="pf-note">Three puzzles, about five minutes. ' + esc(listAnd(pl.k.map(function (k) { return PZ_AREA[PZ.KINDS[k].ar].n; }))) + ' today; a new set tomorrow.</p></div>' +
+    '<div class="pz-dots" role="group" aria-label="Today\'s three puzzles">' + [0, 1, 2].map(function (i) {
+      var s = pl.s[i];
+      return '<button data-act="pzwu" data-v="' + i + '" class="' + (done[i] ? (s.r ? 'ok' : 'seen') : '') + (i === cur ? ' cur' : '') + '" aria-label="Puzzle ' + (i + 1) + (done[i] ? (s.r ? ', solved' : ', done') : '') + '" aria-current="' + (i === cur) + '">' + (done[i] && s.r ? '✓' : i + 1) + '</button>';
+    }).join('') + '</div></div>';
+  if (cur === null) {
+    var solved = pl.s.filter(function (s) { return s && s.r; }).length, si = streakInfo(w);
+    h += '<div class="po-res ok"><b>All three done today.</b> ' + solved + ' of 3 solved' + (si.cur > 1 ? ' · ' + si.cur + '-day streak' : '') + '. Tap a number to look back at one, or try more puzzles below.</div>';
+  } else {
+    var nextI = [0, 1, 2].filter(function (i) { return i !== cur && !done[i]; })[0];
+    h += pzCard(pzCtx('wu' + cur), { next: nextI != null ? 'Next puzzle' : 'Finish' });
+  }
+  return h + '</div>';
+}
+function areaTiles(w) {
+  var a = pzGet(w, 'n', {}).a || {};
+  return '<div class="pz-areas">' + PZ.AREAS.map(function (A) {
+    var l = pzLevel(w, A.k), on = PZUI.ar === A.k;
+    return '<button class="pz-area' + (on ? ' on' : '') + '" data-act="pzarea" data-v="' + A.k + '" aria-pressed="' + on + '">' + pzIcon(A.k) + '<b>' + esc(A.n) + '</b><span>' + esc(A.d) + '</span><small>' + pzMeter(l) + 'Level ' + l + (a[A.k] ? ' · ' + a[A.k] + ' solved' : '') + '</small></button>';
+  }).join('') + '</div>';
+}
+function fpPanel(w) {
+  var A = PZ_AREA[PZUI.ar]; if (!A) return '';
+  var kinds = pzKinds(A.k, 5, false), games = Object.keys(PZ.GAMES).filter(function (g) { return PZ.GAMES[g].ar === A.k; }), chips = (kinds.length > 1 ? [['mix', 'Mixed']] : []).concat(kinds.map(function (k) { return [k, PZ.KINDS[k].n]; }), games.map(function (g) { return [g, PZ.GAMES[g].n]; }));
+  if (!chips.some(function (c) { return c[0] === PZUI.k; })) PZUI.k = chips[0][0];
+  var h = '<div class="pf-card pz-panel" id="pzPanel"><div class="pf-ch"><div><h2>' + pzIcon(A.k) + esc(A.n) + '</h2><p class="pf-note">Helps with: ' + esc(A.why.charAt(0).toLowerCase() + A.why.slice(1)) + '</p></div><button class="sc-qlink" data-act="pzarea" data-v="">Close</button></div>';
+  if (chips.length > 1) h += '<div class="pz-chips" role="group" aria-label="Kind of puzzle">' + chips.map(function (c) { return '<button data-act="pzkind" data-v="' + c[0] + '" aria-pressed="' + (PZUI.k === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>';
+  if (PZ.GAMES[PZUI.k]) h += PZUI.k === 'sprint' ? sprintHtml(w) : PZUI.k === 'mm' ? mmHtml(w) : nimHtml(w);
+  else {
+    var c = pzCtx('fp');
+    if (!c || c.p.ar !== A.k || (PZUI.k !== 'mix' && c.p.k !== PZUI.k)) { fpNew(w, A.k, PZUI.k === 'mix' ? null : PZUI.k); c = pzCtx('fp'); }
+    h += pzCard(c, { next: 'Another puzzle' });
+  }
+  return h + '</div>';
+}
+function famStatus(st) { return st && st.done ? (st.r ? '<span class="pf-badge ok">Solved</span>' : '<span class="pf-badge">Answer seen</span>') : '<span class="pf-badge">Not yet</span>'; }
+function famCard() {
+  var wk = famWeek(), c = pzCtx('fam'), w = pzW(), who = '';
+  if (!w) who = '<div class="pz-famwho">' + kids().map(function (k) { return '<span>' + esc(kidName(k)) + ' ' + famStatus(pzGet(k, 'f:' + wk, null)) + '</span>'; }).join('') + '<span>You ' + famStatus(c.st) + '</span></div>';
+  return '<div class="pf-card pz-fam"><div class="pf-ch"><div><h2>Family puzzle of the week</h2><p class="pf-note">The same puzzle for everyone in the family, ' + esc(fmt(wk)) + ' to ' + esc(fmt(addDays(wk, 6))) + '. A new one every Monday. Talk about how you each solved it.</p></div></div>' + who + pzCard(c) + '</div>';
+}
+function pzProgress(w, title) {
+  var n = pzGet(w, 'n', {}), hist = pzGet(w, 'hist', []), ws = weekStart(TODAY), cut = addDays(TODAY, -28);
+  var wk = hist.filter(function (x) { return x[0] >= ws; }), wud = weekDays(ws).filter(function (d) { return d <= TODAY && wuDoneOn(w, d); }).length;
+  var rows = PZ.AREAS.map(function (A) {
+    var l = pzLevel(w, A.k), mine = hist.filter(function (x) { return x[1] === A.k; }), before = mine.filter(function (x) { return x[0] < cut; }).pop() || mine[0], was = before ? before[2] : null;
+    var tr = was != null && l > was ? '<em class="up">up from ' + was + '</em>' : '';
+    return '<li>' + pzIcon(A.k) + '<span class="t">' + esc(A.n) + '</span>' + pzMeter(l) + '<span class="n">Level ' + l + tr + '</span></li>';
+  }).join('');
+  var bests = [], sp = n.sp || {}, mm = n.mm || {}, nim = n.nim || {};
+  Object.keys(sp).forEach(function (l) { bests.push('sprint level ' + l + ': ' + sp[l]); });
+  Object.keys(mm).forEach(function (l) { bests.push('code game level ' + l + ': ' + mm[l] + ' guesses'); });
+  var nw = Object.keys(nim).reduce(function (s, l) { return s + nim[l]; }, 0); if (nw) bests.push(nw + ' take-away win' + (nw === 1 ? '' : 's'));
+  return '<div class="pf-card pz-prog"><div class="pf-ch"><h2>' + esc(title) + '</h2>' + (w ? whoBadges([w]) : '') + '</div>' +
+    '<p class="pf-note">' + wk.filter(function (x) { return x[3]; }).length + ' solved this week · ' + (n.s || 0) + ' in all · warm-up finished on ' + wud + ' day' + (wud === 1 ? '' : 's') + ' this week</p>' +
+    '<ul class="pz-lvls">' + rows + '</ul>' + (bests.length ? '<p class="pf-note">Personal bests: ' + esc(bests.join(' · ')) + '</p>' : '') +
+    '<p class="pf-note" style="margin-bottom:0">Levels show how hard the puzzles are right now, 1 to 5. Three solved first time in a row moves up a level; two given up in a row moves down one. Everyone goes at their own pace.</p></div>';
+}
+R.puzzles = function () {
+  var el = document.getElementById('t-puzzles');
+  if (!PZ) { el.innerHTML = '<div class="pf-empty">The puzzles could not load. Reload the page to try again.</div>'; return; }
+  var w = pzW(), h = '';
+  if (PZUI.who !== (w || 'g')) { PZUI = { who: w || 'g', ar: null, k: 'mix', wu: null }; PZMSG = {}; PZTMP = {}; }   // a different viewer starts fresh
+  if (w) {
+    h += wuHtml(w) + '<div class="pf-over">More puzzles</div>' + areaTiles(w) + fpPanel(w) + '<div class="pf-over">Family</div>' + famCard() + '<div class="pf-over">Your levels</div>' + pzProgress(w, 'Your levels');
+  } else {
+    h += '<div class="pf-over">This week</div>' + famCard() + '<div class="pf-over">How they are doing</div><div class="pf-grid">' + kids().map(function (k) { return pzProgress(k, kidName(k)); }).join('') + '</div>' +
+      '<div class="pf-over">Try them yourself</div><p class="pf-note">Pick an area to try the puzzles the children see. Your goes are kept on this device only and don\'t count for either child.</p>' + areaTiles(null) + fpPanel(null);
+  }
+  el.innerHTML = h;
+  if (SP && !SP.done) { var i = document.getElementById('spIn'); if (i) i.focus(); }
+};
+
+/* 60-second sprint (kept in memory; the best score per level is saved) */
+function sprintHtml(w) {
+  var best = pzGet(w, 'n', {}).sp || {}, l0 = SP ? SP.l : pzLevel(w, 'num');
+  if (SP && !SP.done && SP.w === w) return '<div class="pz-sprint"><div class="pz-sphd"><span class="mk-left" id="spLeft">' + tmFmt(Math.max(0, (SP.end - Date.now()) / 1000)) + '</span><span class="pf-badge gold">Level ' + SP.l + '</span><span id="spScore">' + SP.right + ' right</span></div>' +
+    '<div class="pz-spq" id="spQ">' + esc(SP.q.q) + ' =</div><form class="sc-form" data-form="spans"><input class="pf-input" id="spIn" name="v" autocomplete="off" inputmode="text" aria-label="Your answer"><button class="pf-btn" type="submit">Enter</button><button class="sc-qlink" type="button" data-act="spstop">Stop</button></form><div class="pz-spfb" id="spFb" aria-live="polite"></div></div>';
+  var h = '';
+  if (SP && SP.done && SP.w === w) h += '<div class="po-res ok"><b>' + SP.right + ' right' + (SP.wrong ? ', ' + SP.wrong + ' wrong' : '') + '.</b> ' + (SP.pb ? 'A new personal best for level ' + SP.l + '!' : 'Your best at level ' + SP.l + ' is ' + (best[SP.l] || SP.right) + '.') + '</div>';
+  return h + '<p class="pf-note">' + esc(PZ.GAMES.sprint.d) + ' Type each answer and press Enter; a wrong answer just moves you on. Pick a level:</p><div class="pz-btns">' +
+    [1, 2, 3, 4, 5].map(function (l) { return '<button class="pf-btn' + (l === l0 ? '' : ' ghost') + '" data-act="spstart" data-v="' + l + '">Level ' + l + (best[l] ? ' · best ' + best[l] : '') + '</button>'; }).join('') + '</div>';
+}
+function spStart(w, l) { SP = { w: w, l: l, end: Date.now() + 60000, r: PZ.Rng('sp:' + Date.now() + Math.random()), right: 0, wrong: 0 }; SP.q = PZ.sprintQ(SP.r, l); pzRender(); }
+function spAnswer(v) {
+  if (!SP || SP.done) return;
+  var x = PZ.parseAmount(v), fb = document.getElementById('spFb'), inp = document.getElementById('spIn'); if (x === null) { if (inp) inp.focus(); return; }
+  var ok = Math.abs(x - SP.q.a) < 1e-6; if (ok) SP.right++; else SP.wrong++;
+  if (fb) fb.textContent = ok ? '✓ ' + SP.q.q + ' = ' + PZ.num(SP.q.a) : '✗ ' + SP.q.q + ' = ' + PZ.num(SP.q.a);
+  if (fb) fb.className = 'pz-spfb ' + (ok ? 'ok' : 'bad');
+  SP.q = PZ.sprintQ(SP.r, SP.l);
+  var q = document.getElementById('spQ'), sc = document.getElementById('spScore'); if (q) q.textContent = SP.q.q + ' ='; if (sc) sc.textContent = SP.right + ' right';
+  if (inp) { inp.value = ''; inp.focus(); }
+}
+function spEnd() {
+  if (!SP || SP.done) return; SP.done = true;
+  var w = SP.w, n = cp(pzGet(w, 'n', {})); n.sp = n.sp || {};
+  SP.pb = SP.right > 0 && SP.right > (n.sp[SP.l] || 0);
+  if (SP.pb) { n.sp[SP.l] = SP.right; pzSet(w, 'n', n); if (w) CELEB.push('Sprint personal best: ' + SP.right + ' right!'); }
+  if (w && SP.right) { dayBump(w, 'z'); checkBadges(); }
+  pzRender();
+}
+setInterval(function () {
+  if (!SP || SP.done) return;
+  var left = Math.max(0, (SP.end - Date.now()) / 1000), el = document.getElementById('spLeft'); if (el) el.textContent = tmFmt(left);
+  if (left <= 0) spEnd();
+}, 250);
+
+/* the code game: find the hidden code from the clues each guess gives */
+var MM_DESC = function (l) { var c = PZ.MM[l - 1]; return c.m + ' digits from 1 to ' + c.d.slice(-1) + (c.rep ? ', repeats allowed' : ', no repeats'); };
+function mmHtml(w) {
+  var s = rawLocal('pzmm'), best = pzGet(w, 'n', {}).mm || {}, h = '';
+  if (s && s.w === (w || 'g')) {
+    var c = PZ.MM[s.l - 1];
+    h += '<p class="pf-note">Level ' + s.l + ': ' + esc(MM_DESC(s.l)) + '. After each guess, ● means a right digit in the right place and ○ a right digit in the wrong place. You have 10 guesses.</p>';
+    h += '<ol class="pz-mm">' + s.hist.map(function (x) { return '<li><span class="pz-peg">' + x.g.split('').map(function (d) { return '<i class="d' + d + '">' + d + '</i>'; }).join('') + '</span><span class="pz-fb" aria-label="' + x.f[0] + ' in the right place, ' + x.f[1] + ' in the wrong place">' + '●'.repeat(x.f[0]) + '○'.repeat(x.f[1]) + (x.f[0] + x.f[1] ? '' : '–') + '</span><small>' + x.f[0] + ' right place · ' + x.f[1] + ' wrong place</small></li>'; }).join('') + '</ol>';
+    if (s.done) h += '<div class="po-res' + (s.won ? ' ok' : '') + '"><b>' + (s.won ? 'Cracked in ' + s.hist.length + ' guess' + (s.hist.length === 1 ? '' : 'es') + '!' : 'Out of guesses.') + '</b> The code was ' + s.secret.split('').join(' ') + '.' + (s.won && best[s.l] === s.hist.length ? ' That is your best at this level.' : '') + '</div>';
+    else h += '<form class="sc-form" data-form="mmguess"><label>Guess ' + (s.hist.length + 1) + ' of 10<input class="pf-input" name="v" inputmode="numeric" autocomplete="off" maxlength="' + c.m + '" placeholder="' + c.m + ' digits" style="width:9rem"></label><button class="pf-btn" type="submit">Guess</button>' + (s.hist.length ? '<button class="sc-qlink" type="button" data-act="mmleft">How many codes still fit?</button>' : '') + '</form>' +
+      (s.err ? '<div class="sc-msg">' + esc(s.err) + '</div>' : '') + (s.left != null ? '<p class="pf-note">' + s.left + ' possible code' + (s.left === 1 ? '' : 's') + ' still fit every clue so far.</p>' : '');
+  }
+  if (!s || s.w !== (w || 'g') || s.done) h += '<p class="pf-note">' + esc(PZ.GAMES.mm.d) + ' Pick a level to start a new game:</p><div class="pz-btns">' + [1, 2, 3, 4, 5].map(function (l) { return '<button class="pf-btn ghost" data-act="mmnew" data-v="' + l + '" title="' + esc(MM_DESC(l)) + '">Level ' + l + (best[l] ? ' · best ' + best[l] : '') + '</button>'; }).join('') + '</div>';
+  return h + '<details class="pz-tip"><summary>Stuck? A tip</summary><p>Use a first guess with different digits, then change one or two at a time so each clue tells you something new. Ask yourself which codes still fit every clue.</p></details>';
+}
+function mmGuess(w, v) {
+  var s = rawLocal('pzmm'); if (!s || s.done) return;
+  var c = PZ.MM[s.l - 1], g = String(v || '').replace(/\D/g, '');
+  s.err = ''; s.left = null;
+  if (g.length !== c.m || g.split('').some(function (d) { return c.d.indexOf(d) < 0; })) s.err = 'Type ' + c.m + ' digits, each from 1 to ' + c.d.slice(-1) + '.';
+  else if (!c.rep && g.split('').some(function (d, i) { return g.indexOf(d) !== i; })) s.err = 'No repeats at this level: use ' + c.m + ' different digits.';
+  else {
+    var f = PZ.score(g, s.secret); s.hist.push({ g: g, f: f });
+    if (f[0] === c.m) { s.done = 1; s.won = 1; var n = cp(pzGet(w, 'n', {})); n.mm = n.mm || {}; if (!n.mm[s.l] || s.hist.length < n.mm[s.l]) n.mm[s.l] = s.hist.length; pzSet(w, 'n', n); CELEB.push('Code cracked in ' + s.hist.length + '!'); if (w) { dayBump(w, 'z'); checkBadges(); } }
+    else if (s.hist.length >= 10) s.done = 1;
+  }
+  setLocal('pzmm', s); pzRender(); var el = document.querySelector('[data-form="mmguess"] input'); if (el) el.focus();
+}
+
+/* the take-away game: take counters in turn; whoever takes the last one wins */
+var NIMCFG = [{ p: [15], m: 3, rnd: 0.5 }, { p: [21], m: 3, rnd: 0.25 }, { p: [25], m: 4, rnd: 0 }, { p: [3, 5], m: 0, rnd: 0 }, { p: [3, 5, 7], m: 0, rnd: 0 }], NIMT = null;
+function nimDesc(l) { var c = NIMCFG[l - 1]; return c.m ? c.p[0] + ' counters; take 1 to ' + c.m + ' each turn' : c.p.length + ' piles (' + c.p.join(', ') + '); take any number from one pile'; }
+function nimHtml(w) {
+  var s = rawLocal('pznim'), wins = pzGet(w, 'n', {}).nim || {}, h = '';
+  if (s && s.w === (w || 'g')) {
+    var c = NIMCFG[s.l - 1];
+    h += '<p class="pf-note">Level ' + s.l + ': ' + esc(nimDesc(s.l)) + '. Whoever takes the last counter wins.</p><div class="pz-nim">' + s.piles.map(function (n, pi) {
+      var take = s.done || s.turn !== 'me' || !n ? [] : seqN(Math.min(n, c.m || n));
+      return '<div class="pz-pile"><span class="pz-ctrs" aria-label="' + n + ' counters">' + (n ? new Array(n + 1).join('<i></i>') : '<em>empty</em>') + '</span>' + (s.piles.length > 1 ? '<small>Pile ' + (pi + 1) + ' · ' + n + '</small>' : '<small>' + n + ' left</small>') +
+        (take.length ? '<span class="pz-take">' + take.map(function (k) { return '<button class="pf-btn ghost" data-act="nimtake" data-p="' + pi + '" data-v="' + k + '">Take ' + k + '</button>'; }).join('') + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
+    h += '<p class="pz-nimlog">' + esc(s.log.slice(-3).join(' · ')) + '</p>';
+    if (s.done) h += '<div class="po-res' + (s.won ? ' ok' : '') + '"><b>' + (s.won ? 'You win!' : 'The computer took the last counter.') + '</b> ' + (s.won ? 'Can you do it again? If you can win every time, you have found the strategy.' : 'Try again: there is a way to win every time from the right start.') + '</div>';
+    else if (s.turn === 'cpu') h += '<p class="pf-note">The computer is thinking…</p>';
+  }
+  if (!s || s.w !== (w || 'g') || s.done) h += '<p class="pf-note">' + esc(PZ.GAMES.nim.d) + ' Pick a level, and who goes first:</p><div class="pz-nimstart">' + [1, 2, 3, 4, 5].map(function (l) { return '<div><b>Level ' + l + '</b> <small>' + esc(nimDesc(l)) + (wins[l] ? ' · ' + wins[l] + ' win' + (wins[l] === 1 ? '' : 's') : '') + '</small><span><button class="pf-btn ghost" data-act="nimnew" data-v="' + l + '" data-first="me">I go first</button><button class="pf-btn ghost" data-act="nimnew" data-v="' + l + '" data-first="cpu">Computer first</button></span></div>'; }).join('') + '</div>';
+  var single = !s || NIMCFG[(s.l || 1) - 1].m;
+  return h + '<details class="pz-tip"><summary>Stuck? A hint</summary><p>' + (single ? 'Work backwards. If it is the computer\'s turn with ' + ((s && NIMCFG[s.l - 1].m) || 3) + ' + 1 counters left, can it win? So which numbers do you want to leave it?' : 'With two equal piles, copy the computer\'s move on the other pile and you always take the last counter. With more piles, think about pairs that cancel out.') + '</p></details>' +
+    '<details class="pz-tip"><summary>The full strategy</summary><p>' + (single ? 'Always leave a multiple of (most you can take + 1): with 1 to 3, leave 4, 8, 12 …; with 1 to 4, leave 5, 10, 15 …. If you start on a multiple, go second.' : 'Write each pile in binary (4s, 2s and 1s). After your move, each column should have an even number of 1s. Then whatever the computer does, you can do it again.') + '</p></details>';
+}
+function nimMove(s, pi, k, who) { s.piles[pi] -= k; s.log.push((who === 'me' ? 'You took ' : 'Computer took ') + k + (s.piles.length > 1 ? ' from pile ' + (pi + 1) : '')); if (s.piles.every(function (n) { return !n; })) { s.done = 1; s.won = who === 'me' ? 1 : 0; } else s.turn = who === 'me' ? 'cpu' : 'me'; }
+function nimCpu() {
+  var s = rawLocal('pznim'); if (!s || s.done || s.turn !== 'cpu') return;
+  var c = NIMCFG[s.l - 1], pi = 0, k = 1;
+  if (c.m) { var n = s.piles[0], best = n % (c.m + 1); k = best && Math.random() >= c.rnd ? best : 1 + Math.floor(Math.random() * Math.min(c.m, n)); }
+  else {
+    var x = s.piles.reduce(function (a, b) { return a ^ b; }, 0), found = false;
+    if (x && Math.random() >= c.rnd) s.piles.forEach(function (p, i) { if (!found && (p ^ x) < p) { pi = i; k = p - (p ^ x); found = true; } });
+    if (!found) { pi = s.piles.indexOf(Math.max.apply(null, s.piles)); k = 1; }
+  }
+  nimMove(s, pi, k, 'cpu'); setLocal('pznim', s); nimEnd(s); pzRender();
+}
+function nimEnd(s) {
+  if (!s.done || !s.won) return;
+  var w = s.w === 'g' ? null : s.w, n = cp(pzGet(w, 'n', {})); n.nim = n.nim || {}; n.nim[s.l] = (n.nim[s.l] || 0) + 1; pzSet(w, 'n', n);
+  CELEB.push('You beat the computer!'); if (w) { dayBump(w, 'z'); checkBadges(); }
+}
+function nimNew(w, l, first) { var s = { w: w || 'g', l: l, piles: NIMCFG[l - 1].p.slice(), turn: first === 'cpu' ? 'cpu' : 'me', log: [first === 'cpu' ? 'The computer goes first.' : 'You go first.'] }; setLocal('pznim', s); pzRender(); if (s.turn === 'cpu') { clearTimeout(NIMT); NIMT = setTimeout(nimCpu, 700); } }
+
+/* clicks and forms on the Puzzles page; true when handled */
+function pzClick(a, b, v) {
+  if (!/^(pz|sp|mm|nim)/.test(a)) return false;
+  var where = b.getAttribute('data-where'), w = pzW(), el;
+  if (a === 'pzans') { pzAnswer(where, v); return true; }
+  if (a === 'pzhint') { pzHint(where); return true; }
+  if (a === 'pzshow') { pzShow(where); return true; }
+  if (a === 'pzcheck') { pzCheckGrid(where); return true; }
+  if (a === 'pzclear') { delete PZTMP[where]; var cc = pzCtx(where); if (cc) { var s0 = cp(cc.st); delete s0.inp; cc.save(s0); } pzRender(where); return true; }
+  if (a === 'pztutor') { openPuzzleChat(where); return true; }
+  if (a === 'pzwu') { PZUI.wu = Number(v); delete PZMSG['wu' + v]; pzRender(); return true; }
+  if (a === 'pznext') {
+    if (where === 'fp') { fpNew(w, PZUI.ar, PZUI.k === 'mix' ? null : PZUI.k); pzRender(); el = document.getElementById('pzPanel'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return true; }
+    var pl = wuPlan(w), nx = [0, 1, 2].filter(function (i) { return !(pl.s[i] && pl.s[i].done); })[0];
+    PZUI.wu = nx == null ? null : nx; pzRender(); return true;
+  }
+  if (a === 'pzarea') { PZUI.ar = v || null; if (!v) PZUI.k = 'mix'; pzRender(); el = document.getElementById('pzPanel'); if (el && v && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return true; }
+  if (a === 'pzkind') { PZUI.k = v; if (PZ.KINDS[v]) { var cu = pzCtx('fp'); if (!cu || cu.p.k !== v || cu.st.done) fpNew(w, PZUI.ar, v); } pzRender(); return true; }
+  if (a === 'pzins' || a === 'pzdel') {
+    el = document.querySelector('[data-form="pzin"][data-where="' + where + '"] input[name="v"]'); if (!el) return true;
+    if (a === 'pzdel') el.value = el.value.replace(/\s*\S\s*$/, ''); else el.value = (el.value + (/[0-9]/.test(v) ? (/[0-9)]\s*$/.test(el.value) ? ' ' : '') + v : ' ' + v + ' ')).replace(/\s+/g, ' ').replace(/^\s/, '').replace(/\(\s/g, '(').replace(/\s\)/g, ')');
+    return true;
+  }
+  if (a === 'spstart') { spStart(w, Number(v)); return true; }
+  if (a === 'spstop') { if (SP) SP.end = Date.now(); spEnd(); return true; }
+  if (a === 'mmnew') { setLocal('pzmm', { w: w || 'g', l: Number(v), secret: PZ.mmSecret(PZ.Rng('mm:' + Date.now() + Math.random()), Number(v)), hist: [] }); pzRender(); el = document.querySelector('[data-form="mmguess"] input'); if (el) el.focus(); return true; }
+  if (a === 'mmleft') { var s1 = rawLocal('pzmm'); if (s1) { s1.left = PZ.mmLeft(s1.l, s1.hist); setLocal('pzmm', s1); } pzRender(); return true; }
+  if (a === 'nimnew') { nimNew(w, Number(v), b.getAttribute('data-first')); return true; }
+  if (a === 'nimtake') {
+    var s2 = rawLocal('pznim'); if (!s2 || s2.done || s2.turn !== 'me') return true;
+    nimMove(s2, Number(b.getAttribute('data-p')), Number(v), 'me'); setLocal('pznim', s2); nimEnd(s2); pzRender();
+    if (!s2.done) { clearTimeout(NIMT); NIMT = setTimeout(nimCpu, 700); }
+    return true;
+  }
+  return false;
+}
+function pzSubmit(kind, f, fd, g) {
+  if (kind === 'pzin') { pzAnswer(f.getAttribute('data-where'), g('v')); return true; }
+  if (kind === 'spans') { spAnswer(g('v')); return true; }
+  if (kind === 'mmguess') { mmGuess(pzW(), g('v')); return true; }
+  return false;
+}
+function pzChange(t) {
+  var where = t.getAttribute('data-where'), c = pzCtx(where); if (!c) return;
+  PZTMP[where] = pzCollect(where, c.p);
+}
+function pzInputEv(t) {
+  var where = t.getAttribute('data-where'), c = pzCtx(where); if (!c) return;
+  var n = c.p.x.n, v = String(t.value).replace(/[^1-9]/g, '').slice(-1); if (v && +v > n) v = '';
+  t.value = v; PZTMP[where] = pzCollect(where, c.p);
+  if (v) { var all = document.querySelectorAll('.pz-card[data-where="' + where + '"] input.kk-in'), i = Array.prototype.indexOf.call(all, t); for (var j = i + 1; j < all.length; j++) if (!all[j].value) { all[j].focus(); break; } }
+}
+
+/* the tutor for a puzzle: a cheaper model that knows the answer but only nudges */
+var PUZ_CHIPS = ['How do I start?', 'Give me a small hint', 'Is my idea right?', 'Explain the idea behind it'];
+function puzzleTutorOn(w) { return !!(w && ACCT && ACCT.chatConfigured && STU[w] && (IS_PARENT || STU[w].puzzleHelp)); }
+function pzDoneNow(c) { var x = pzCtx(c.where); return !!(x && x.p.id === c.p.id && x.st.done); }
+function openPuzzleChat(where) {
+  var x = pzCtx(where); if (!x || !x.w || !STU[x.w]) return;
+  var c = CHAT = { kind: 'puzzle', id: 'puz:' + x.p.id, p: x.p, where: where, w: x.w, sid: STU[x.w].id, threadId: null, msgs: [], busy: true, err: '', usage: null, draft: '' };
+  renderChat();
+  api('GET', '/api/chat/threads?studentId=' + encodeURIComponent(c.sid)).then(function (r) {
+    var t = (r.threads || []).filter(function (y) { return y.context_kind === 'puzzle' && y.context_ref === c.p.id; })[0];
+    if (!t) return null; c.threadId = t.id;
+    return api('GET', '/api/chat/thread/' + encodeURIComponent(t.id)).then(function (tr) { c.msgs = tr.messages || []; });
+  }).then(function () { if (CHAT === c) { c.busy = false; renderChat(); focusChat(); } }, function (er) { if (CHAT === c) { c.busy = false; c.err = 'Could not load earlier chats (' + er.message + ').'; renderChat(); } });
+}
+function renderPuzzleChat() {
+  var el = document.getElementById('chat'), c = CHAT, s = STU[c.w], p = c.p;
+  var h = '<div class="ch-hd"><h2>' + TUTOR_ICON + '<span>AI tutor · puzzle help</span><button type="button" class="ch-x" data-act="chatclose" aria-label="Close the tutor">✕</button></h2>' +
+    '<div class="ch-sub"><b>' + esc(PZ_AREA[p.ar].n) + ' · ' + esc(p.t) + '</b> · level ' + p.l + '</div>' +
+    '<div class="ch-sub">An AI, not a person · it knows the answer but gives hints and asks questions · ' + (IS_PARENT ? 'chats are on the Family page' : 'your parent can read these chats') + ' · deleted after 90 days</div>' +
+    '<details class="ch-q"><summary>The puzzle</summary><p>' + esc(p.q) + '</p>' + (p.big ? '<p><b>' + esc(p.big) + '</b></p>' : '') + (p.lines ? '<p>' + p.lines.map(esc).join('<br>') + '</p>' : '') + (p.ask ? '<p>' + esc(p.ask) + '</p>' : '') + '</details></div><div class="ch-body" id="chatBody">';
+  if (!c.msgs.length && !c.busy) h += '<div class="ch-m tutor"><span class="who">Tutor</span><p>Hi ' + esc(s.name) + '. I know the answer, but I won\'t just tell you: let\'s get you there. What have you tried so far?</p></div>' +
+    '<div class="ch-chips">' + PUZ_CHIPS.map(function (x) { return '<button type="button" data-act="chatchip" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+  c.msgs.forEach(function (m) { h += chatMsgHtml(m, s.name, false); });
+  if (c.busy) h += '<div class="ch-typing">' + (c.msgs.length ? 'The tutor is thinking…' : 'Loading…') + '</div>';
+  h += '</div>' + (c.err ? '<div class="ch-err" role="alert">' + esc(c.err) + '</div>' : '');
+  h += '<form data-form="chat" class="ch-form"><textarea id="chatIn" name="m" rows="2" maxlength="1200" aria-label="Message the tutor" placeholder="Say what you have tried, or ask for a nudge…"' + (c.busy ? ' disabled' : '') + '>' + esc(c.draft) + '</textarea><button class="pf-btn" type="submit"' + (c.busy ? ' disabled' : '') + '>Send</button></form>';
+  h += '<div class="ch-ft"><span>' + (c.usage ? c.usage.today + ' of ' + c.usage.limit + ' messages today' : 'Enter sends · Shift+Enter for a new line') + '</span>' + (c.threadId && !c.busy ? '<button type="button" class="sc-qlink" data-act="chatnew">New chat</button>' : '') + '</div>';
+  el.innerHTML = h; el.hidden = false;
+  var bd = document.getElementById('chatBody'); if (bd) bd.scrollTop = bd.scrollHeight;
+}
+
 /* ---------- the new pages' clicks and forms ---------- */
 function spacedAfter(id, v) {
   var sp = {}, all = spacedAll(); Object.keys(all).forEach(function (k) { sp[k] = all[k]; });
@@ -3515,10 +4191,11 @@ function todayGo(w, k) {
   if (k === 'cards') { setNF({ u: 'all', k: 'all', t: 'all' }); ntStart(cardsTask().target || 10); return setTab('notes', true); }
   if (k === 'redo') { var q = redoQueue(w)[0]; if (q) { TODAYQ[w] = qid(q); delete TODAYQ[w + ':show']; } R.today(); var el = document.querySelector('.td-redo'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (k === 'focus') { tmSet({ w: w, subj: focusSubject(w), total: focusTarget(w) * 60, start: Date.now(), pausedAt: null, pausedFor: 0 }); R.today(); var tm = document.querySelector('.td-timer'); if (tm && tm.scrollIntoView) tm.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-  var to = { potd: 'potd', mock: 'mock', read: 'reading', road: 'roadmap', sat: 'sat' }[k];
+  var to = { potd: 'potd', mock: 'mock', read: 'reading', road: 'roadmap', sat: 'sat', brain: 'puzzles' }[k];
   if (to) { setTab(to, true); window.scrollTo(0, 0); }
 }
 function newClick(a, b, v) {
+  if (pzClick(a, b, v)) return true;
   var w = b.getAttribute('data-w'), t, r;
   if (a === 'sec') {
     var sec = SECTIONS.filter(function (s) { return s[0] === b.getAttribute('data-sec'); })[0], tabs = sec ? secTabs(sec) : [];
@@ -3552,10 +4229,11 @@ function newClick(a, b, v) {
   if (a === 'pushoff') { pushOff(); return true; }
   if (a === 'pushtest') { pushTest(); return true; }
   if (/^ap(add|edit|cancel|del|move)$/.test(a) || a === 'essaychat') return appsClick(a, b);
-  if (a === 'chatnew' && CHAT && CHAT.kind === 'essay') { CHAT.threadId = null; CHAT.msgs = []; renderChat(); focusChat(); return true; }
+  if (a === 'chatnew' && CHAT && (CHAT.kind === 'essay' || CHAT.kind === 'puzzle')) { CHAT.threadId = null; CHAT.msgs = []; renderChat(); focusChat(); return true; }
   return false;
 }
 function newSubmit(kind, f, fd, g) {
+  if (pzSubmit(kind, f, fd, g)) return true;
   if (kind === 'mockstart') {
     var w = mockW(), def = mockDef(w, g('k')); if (!def) return true;
     QSRES = null; setLocal('mockrun', { w: w, k: def.k, label: g('label').slice(0, 40), min: def.min, max: def.max, start: Date.now(), onscreen: !!def.onscreen, set: def.onscreen ? quickSetIds() : [], ans: {} });
@@ -3667,13 +4345,14 @@ app.addEventListener('click', function (ev) {
   if (a === 'ics') return makeIcs();
   if (a === 'backup') {
     var out = { app: 'study-companion', v: 1, saved: new Date().toISOString(), data: {} };
-    ['topics', 'route', 'papers', 'sat', 'bprac', 'road', 'log', 'redo', 'myq', 'fdone', 'cards', 'nf', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps'].forEach(function (k) { var x = sget(k, null); if (x != null) out.data[k] = x; });
+    ['topics', 'route', 'papers', 'sat', 'bprac', 'road', 'log', 'redo', 'myq', 'fdone', 'cards', 'nf', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'brain'].forEach(function (k) { var x = sget(k, null); if (x != null) out.data[k] = x; });
     return download('study-companion-backup-' + TODAY + '.json', JSON.stringify(out, null, 1), 'application/json');
   }
 });
 app.addEventListener('change', function (ev) {
   var t = ev.target, a = t.getAttribute && t.getAttribute('data-act'); if (!a) return;
   if (a === 'view') return setView(t.value);
+  if (a === 'pzsel') return pzChange(t);
   if (a === 'dcat') { sset('dcat', t.value); return refresh(); }
   if (a === 'qpaper') { setQF({ paper: t.value }); return refresh(); }
   if (a === 'qtopicsel') { setQF({ topic: t.value, chk: '' }); return refresh(); }
@@ -3690,7 +4369,7 @@ app.addEventListener('change', function (ev) {
       var msg = document.getElementById('bkMsg');
       try {
         var o = JSON.parse(fr.result); if (!o || o.app !== 'study-companion' || typeof o.data !== 'object') throw new Error('not a backup');
-        Object.keys(o.data).forEach(function (k) { if (['topics', 'route', 'papers', 'sat', 'bprac', 'road', 'log', 'redo', 'myq', 'fdone', 'cards', 'nf', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps'].indexOf(k) >= 0) sset(k, o.data[k]); });
+        Object.keys(o.data).forEach(function (k) { if (['topics', 'route', 'papers', 'sat', 'bprac', 'road', 'log', 'redo', 'myq', 'fdone', 'cards', 'nf', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'brain'].indexOf(k) >= 0) sset(k, o.data[k]); });
         refresh(); document.getElementById('bkMsg').textContent = 'Restored the backup from ' + fmt(String(o.saved).slice(0, 10)) + '.';
       } catch (e) { if (msg) msg.textContent = 'That file is not a Study Companion backup.'; }
     };
@@ -3714,9 +4393,9 @@ app.addEventListener('submit', function (ev) {
     sset('goals', all); GOALOPEN[gw2] = false; return refresh();
   }
   if (kind === 'chatset') {
-    var csid = g('sid'), cs = { studentId: csid, enabled: g('enabled') === '1', daily_limit: Number(g('daily_limit')), quiet_from: g('quiet_from'), quiet_to: g('quiet_to'), monthly_cap_cents: Number(g('cap')) };
+    var csid = g('sid'), cs = { studentId: csid, enabled: g('enabled') === '1', puzzle_help: g('puzzle_help') === '1', daily_limit: Number(g('daily_limit')), quiet_from: g('quiet_from'), quiet_to: g('quiet_to'), monthly_cap_cents: Number(g('cap')) };
     return api('PUT', '/api/chat/settings', cs).then(function () {
-      var kid = stuBySid(csid); if (kid) kid.chat = cs.enabled;
+      var kid = stuBySid(csid); if (kid) { kid.chat = cs.enabled; kid.puzzleHelp = cs.puzzle_help; }
       delete CHATSET[csid]; FAM = null; FAMMSG = 'Saved the AI tutor settings for ' + esc(kid ? kid.name : 'your child') + '.'; FAMBAD = false; R.family();
     }, function (e) { FAMMSG = 'Could not save the tutor settings (' + esc(e.message) + ').'; FAMBAD = true; R.family(); });
   }
@@ -3746,7 +4425,7 @@ app.addEventListener('submit', function (ev) {
   }
   refresh();
 });
-app.addEventListener('input', function (ev) { var ct = ev.target; if (ct.getAttribute && ct.getAttribute('data-cc')) { var cl = ct.form && ct.form.querySelector('.ap-cc[data-for="' + ct.name + '"]'); if (cl) cl.textContent = ct.value.length + ' / ' + ct.getAttribute('data-cc'); } if (ct.getAttribute && ct.getAttribute('data-wc')) { var wl = ct.form && ct.form.querySelector('.ap-cc[data-wfor="' + ct.name + '"]'); if (wl) wl.textContent = wc(ct.value) + ' words'; } if (ev.target.id === 'qSearch') { sset('qtext', ev.target.value); rQList(); } if (ev.target.id === 'chatIn' && CHAT) CHAT.draft = ev.target.value; });
+app.addEventListener('input', function (ev) { var ct = ev.target; if (ct.classList && ct.classList.contains('kk-in')) return pzInputEv(ct); if (ct.getAttribute && ct.getAttribute('data-cc')) { var cl = ct.form && ct.form.querySelector('.ap-cc[data-for="' + ct.name + '"]'); if (cl) cl.textContent = ct.value.length + ' / ' + ct.getAttribute('data-cc'); } if (ct.getAttribute && ct.getAttribute('data-wc')) { var wl = ct.form && ct.form.querySelector('.ap-cc[data-wfor="' + ct.name + '"]'); if (wl) wl.textContent = wc(ct.value) + ' words'; } if (ev.target.id === 'qSearch') { sset('qtext', ev.target.value); rQList(); } if (ev.target.id === 'chatIn' && CHAT) CHAT.draft = ev.target.value; });
 app.addEventListener('keydown', function (ev) {
   if (ev.target.id === 'chatIn' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); sendChat(ev.target.value); }
   else if (ev.key === 'Escape' && CHAT) closeChat();

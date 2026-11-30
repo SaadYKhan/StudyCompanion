@@ -31,7 +31,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 httpd = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=site))
 port = httpd.server_address[1]
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
-TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'potd', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
+TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'potd', 'puzzles', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
 BAD = ('undefined', 'NaN', '[object Object]', 'Invalid Date')
 fails = []
 
@@ -50,14 +50,14 @@ def install_api(pg, role='parent', student='s_zk'):
     st = {'progress': {'s_mk': {'goals': {'a:Physics': {'kind': 'grade', 'target': 'A'}, 'a:Chemistry': {'kind': 'grade', 'target': 'A'}, 'a:Maths': {'kind': 'grade', 'target': 'A'}},
                                 'profile': {'a': json.loads(json.dumps(PROFILES['a']))}},
                        's_zk': {'profile': {'b': json.loads(json.dumps(PROFILES['b']))}}}, 'puts': [], 'forbidden': [], 'logins': {'s_mk': [], 's_zk': []}, 'n': 0,
-          'chat': {'s_mk': {'enabled': False, 'daily_limit': 30, 'quiet_from': '22:00', 'quiet_to': '06:00', 'monthly_cap_cents': 500},
-                   's_zk': {'enabled': True, 'daily_limit': 30, 'quiet_from': '22:00', 'quiet_to': '06:00', 'monthly_cap_cents': 500}},
+          'chat': {'s_mk': {'enabled': False, 'puzzle_help': True, 'daily_limit': 30, 'quiet_from': '22:00', 'quiet_to': '06:00', 'monthly_cap_cents': 500},
+                   's_zk': {'enabled': True, 'puzzle_help': True, 'daily_limit': 30, 'quiet_from': '22:00', 'quiet_to': '06:00', 'monthly_cap_cents': 500}},
           'threads': {}, 'sent': 0}
     visible = list(KIDS) if role == 'parent' else [student]
 
     def me():
         return {'signedIn': True, 'linked': True, 'isParent': role == 'parent', 'user': {'name': 'SYK' if role == 'parent' else None, 'email': 'x@test.local'},
-                'students': [dict(KIDS[k], role=role, papers=0, questions=0, chat=st['chat'][k]['enabled']) for k in visible],
+                'students': [dict(KIDS[k], role=role, papers=0, questions=0, chat=st['chat'][k]['enabled'], puzzleHelp=st['chat'][k]['puzzle_help']) for k in visible],
                 'legacy': {'questions': 246, 'needed': False}, 'chatConfigured': True}
 
     def data():
@@ -94,6 +94,7 @@ def install_api(pg, role='parent', student='s_zk'):
                 if sid not in visible: route.fulfill(status=404, content_type='application/json', body='{"error":"not_found"}'); return
                 tid = 'thr%d' % (len(st['threads']) + 1)
                 if b.get('essay'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'essay', 'ref': b['essay'], 'title': 'Essay · draft', 'msgs': [], 'flagged': 0}
+                elif b.get('puzzle'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'puzzle', 'ref': b['puzzle']['ref'], 'title': 'Puzzle · ' + b['puzzle']['title'], 'msgs': [], 'flagged': 0, 'ctx': b['puzzle']}
                 else: t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'question', 'ref': '%s:%s#%s' % (sid, b['paper'], b['q']), 'title': b['paper'] + ' · ' + b['q'], 'msgs': [], 'flagged': 0}
             mine = {'id': len(t['msgs']) + 1, 'role': 'student', 'content': b['message'], 'mine': True, 'flag': None}
             if 'football' in b['message']:
@@ -141,6 +142,36 @@ def go(pg, tab):
     if pg.locator(f'#subtabs [data-tab="{tab}"]').count():
         pg.click(f'#subtabs [data-tab="{tab}"]')
     pg.wait_for_timeout(60)
+
+
+def pz_solve(pg, where, wrong=False):
+    """Answer the puzzle shown at `where` (right, or deliberately wrong) using the page's own puzzle maker. Returns the puzzle."""
+    sel = '.pz-card[data-where="%s"]' % where
+    pg.wait_for_selector(sel)
+    pid = pg.get_attribute(sel, 'data-pid')
+    p = pg.evaluate("(id) => { var a = id.split(':'), P = window.PUZZLES.make(a[0], +a[1], a.slice(2).join(':')); return { k: P.k, in: P.in, a: P.a, x: P.x || null, n: P.o ? P.o.length : 0, w: P.w || [] }; }", pid)
+    a = p['a']
+    if p['in'] == 'mc':
+        pg.click(sel + ' [data-act="pzans"][data-v="%d"]' % (((a + 1) % p['n']) if wrong else a))
+    elif p['in'] in ('num', 'text', 'digits', 'est', 'expr'):
+        v = {'num': lambda: str(a + 7), 'text': lambda: '?', 'digits': lambda: a[::-1], 'est': lambda: str(a * 1000), 'expr': lambda: '+'.join(map(str, p['x']['nums']))}[p['in']]() if wrong else (str(a) if not isinstance(a, float) or a != int(a) else str(int(a)))
+        pg.fill(sel + ' input[name="v"]', v); pg.click(sel + ' button[type="submit"]')
+    elif p['in'] == 'grid':
+        for ci, perm in enumerate(a):
+            for pi, v in enumerate(perm):
+                pg.select_option(sel + ' select[data-c="%d"][data-p="%d"]' % (ci, pi), str((v + 1) % len(perm) if wrong else v))
+        pg.click(sel + ' [data-act="pzcheck"]')
+    elif p['in'] == 'kn':
+        for i, b in enumerate(a):
+            pg.select_option(sel + ' select[data-i="%d"]' % i, ('L' if b else 'T') if wrong else ('T' if b else 'L'))
+        pg.click(sel + ' [data-act="pzcheck"]')
+    elif p['in'] == 'kk':
+        for i, v in enumerate(a):
+            box = pg.locator(sel + ' input[data-kk="%d"]' % i)
+            if box.count(): box.fill(str((v % p['x']['n']) + 1 if wrong else v))
+        pg.click(sel + ' [data-act="pzcheck"]')
+    pg.wait_for_timeout(120)
+    return p
 
 
 def wait_saved(pg):
@@ -657,6 +688,130 @@ try:
         fails.extend('daily habit: ' + e for e in errs)
         ctx.close()
 
+        # ---- puzzles: warm-up, adaptive levels, every kind in "More puzzles", the games, the family puzzle, the parent's view ----
+        ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+        zst = install_api(pg, 'parent')
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        pg.select_option('[data-act="view"]', 'a'); go(pg, 'today'); pg.wait_for_timeout(200)
+        if 'Brain warm-up: 3 puzzles' not in pg.inner_text('#t-today'):
+            fails.append('puzzles: the warm-up is not on Today')
+        pg.click('#t-today [data-act="tgo"][data-v="brain"]'); pg.wait_for_selector('#t-puzzles .pz-wu .pz-card')
+        if pg.locator('#t-puzzles .pz-dots button').count() != 3 or pg.locator('#t-puzzles .pz-area').count() != 7:
+            fails.append('puzzles: warm-up dots or the seven areas missing')
+        wait_saved(pg)
+        brain = lambda: zst['progress']['s_mk'].get('brain', {})
+        plan = brain().get('a:wu:2026-11-26', {})
+        if len(plan.get('k', [])) != 3 or plan.get('lv') != [3, 3, 3]:
+            fails.append('puzzles: today\'s warm-up was not pinned for MK at level 3: ' + json.dumps(plan))
+        # the first warm-up puzzle: a wrong answer, a hint, then right; the other two right first time
+        p0 = pz_solve(pg, 'wu0', wrong=True)
+        if p0['in'] != 'est':
+            if pg.locator('.pz-card[data-where="wu0"].done').count() or pg.locator('.pz-card[data-where="wu0"] .po-res').count() != 1:
+                fails.append('puzzles: a wrong answer should leave the puzzle open with a message (%s)' % p0['k'])
+            pg.click('.pz-card[data-where="wu0"] [data-act="pzhint"]'); pg.wait_for_timeout(100)
+            if 'Hint 1.' not in pg.inner_text('.pz-card[data-where="wu0"]'):
+                fails.append('puzzles: the hint did not show')
+            pz_solve(pg, 'wu0')
+        if not pg.locator('.pz-card[data-where="wu0"].done').count():
+            fails.append('puzzles: warm-up puzzle 1 not finished (%s)' % p0['k'])
+        pg.click('.pz-card[data-where="wu0"] [data-act="pznext"]'); pg.wait_for_timeout(100)
+        for i in (1, 2):
+            pz_solve(pg, 'wu%d' % i)
+            if 'Correct, first time' not in pg.inner_text('#t-puzzles') and 'no hints needed' not in pg.inner_text('#t-puzzles') and 'First try' not in pg.inner_text('#t-puzzles') and 'Spot on' not in pg.inner_text('#t-puzzles'):
+                fails.append('puzzles: warm-up %d should be right first time' % (i + 1))
+            pg.click('.pz-card[data-where="wu%d"] [data-act="pznext"]' % i); pg.wait_for_timeout(100)
+        wait_saved(pg)
+        n = brain().get('a:n', {})
+        if 'All three done today' not in pg.inner_text('#t-puzzles') or n.get('wu') != 1 or n.get('s', 0) < 3 or zst['progress']['s_mk'].get('days', {}).get('a:2026-11-26', {}).get('z') != 3:
+            fails.append('puzzles: warm-up not counted: ' + json.dumps(n) + json.dumps(zst['progress']['s_mk'].get('days', {})))
+        if 'a:puz1' not in zst['progress']['s_mk'].get('badges', {}):
+            fails.append('puzzles: the first-puzzle badge was not earned')
+        go(pg, 'today'); pg.wait_for_timeout(150)
+        if 'Brain warm-up' in pg.inner_text('#t-today'):
+            fails.append('puzzles: a finished warm-up should leave the Today extras')
+        # every kind, once, under More puzzles
+        go(pg, 'puzzles')
+        for ar, kinds in (('pat', ['seq', 'mat']), ('log', ['grid', 'kn', 'syl']), ('spa', ['rot', 'net', 'opp']), ('num', ['m24', 'kk']), ('est', ['est']), ('code', ['lock']), ('trick', ['trk'])):
+            pg.click('#t-puzzles [data-act="pzarea"][data-v="%s"]' % ar); pg.wait_for_selector('#pzPanel')
+            for k in kinds:
+                if pg.locator('#pzPanel [data-act="pzkind"][data-v="%s"]' % k).count():
+                    pg.click('#pzPanel [data-act="pzkind"][data-v="%s"]' % k); pg.wait_for_timeout(100)
+                pp = pz_solve(pg, 'fp')
+                if pp['k'] != k or not pg.locator('.pz-card[data-where="fp"].done').count() or 'Correct' not in pg.inner_text('#pzPanel') and 'Spot on' not in pg.inner_text('#pzPanel') and 'First try' not in pg.inner_text('#pzPanel') and 'no hints' not in pg.inner_text('#pzPanel'):
+                    fails.append('puzzles: %s/%s not solved in More puzzles (got %s)' % (ar, k, pp['k']))
+                pg.click('#pzPanel [data-act="pznext"]'); pg.wait_for_timeout(100)
+        wait_saved(pg)
+        if len(brain().get('a:n', {}).get('a', {})) != 7 or 'a:areas7' not in zst['progress']['s_mk'].get('badges', {}):
+            fails.append('puzzles: all seven areas should count, with the All-rounder badge: ' + json.dumps(brain().get('a:n')))
+        # levels: two more first-try locks lift Code-breaking to level 4; giving up twice drops Trick questions to 2
+        pg.click('#t-puzzles [data-act="pzarea"][data-v="code"]'); pg.wait_for_selector('#pzPanel')
+        pg.click('#pzPanel [data-act="pzkind"][data-v="lock"]'); pg.wait_for_timeout(100)
+        for _ in range(2):
+            pz_solve(pg, 'fp'); pg.click('#pzPanel [data-act="pznext"]'); pg.wait_for_timeout(100)
+        pg.click('#t-puzzles [data-act="pzarea"][data-v="trick"]'); pg.wait_for_selector('#pzPanel')
+        for _ in range(2):
+            pg.click('.pz-card[data-where="fp"] [data-act="pzhint"]'); pg.click('.pz-card[data-where="fp"] [data-act="pzshow"]'); pg.wait_for_timeout(100)
+            pg.click('#pzPanel [data-act="pznext"]'); pg.wait_for_timeout(100)
+        wait_saved(pg)
+        lv = brain().get('a:lv', {})
+        if lv.get('code', [0])[0] != 4 or lv.get('trick', [0])[0] != 2:
+            fails.append('puzzles: levels did not adapt: ' + json.dumps(lv))
+        if 'Level 4' not in pg.inner_text('#t-puzzles .pz-area[data-v="code"]') or 'Level 2' not in pg.inner_text('#t-puzzles .pz-area[data-v="trick"]'):
+            fails.append('puzzles: area tiles do not show the new levels')
+        # games: a sprint, the code game and the take-away game
+        pg.click('#t-puzzles [data-act="pzarea"][data-v="num"]'); pg.wait_for_selector('#pzPanel')
+        pg.click('#pzPanel [data-act="pzkind"][data-v="sprint"]'); pg.click('#pzPanel [data-act="spstart"][data-v="1"]'); pg.wait_for_selector('#spQ')
+        for _ in range(2):
+            q = pg.inner_text('#spQ').replace('=', '').strip().replace('×', '*').replace('−', '-').replace('÷', '/')
+            pg.fill('#spIn', str(int(eval(q)))); pg.press('#spIn', 'Enter'); pg.wait_for_timeout(60)
+        if '2 right' not in pg.inner_text('#spScore'):
+            fails.append('puzzles: sprint answers not counted: ' + pg.inner_text('#spScore'))
+        pg.click('#pzPanel [data-act="spstop"]'); pg.wait_for_timeout(150)
+        if 'personal best' not in pg.inner_text('#pzPanel').lower() or brain().get('a:n', {}).get('sp', {}).get('1') != 2:
+            wait_saved(pg)
+            if brain().get('a:n', {}).get('sp', {}).get('1') != 2: fails.append('puzzles: sprint best not saved: ' + json.dumps(brain().get('a:n')))
+        pg.click('#t-puzzles [data-act="pzarea"][data-v="code"]'); pg.wait_for_selector('#pzPanel')
+        pg.click('#pzPanel [data-act="pzkind"][data-v="mm"]'); pg.click('#pzPanel [data-act="mmnew"][data-v="1"]'); pg.wait_for_selector('[data-form="mmguess"]')
+        pg.fill('[data-form="mmguess"] input', '123'); pg.press('[data-form="mmguess"] input', 'Enter'); pg.wait_for_timeout(100)
+        if pg.locator('.pz-mm li').count() != 1 and 'Cracked' not in pg.inner_text('#pzPanel'):
+            fails.append('puzzles: code game guess not shown')
+        if pg.locator('[data-act="mmleft"]').count():
+            pg.click('[data-act="mmleft"]'); pg.wait_for_timeout(100)
+            if 'still fit' not in pg.inner_text('#pzPanel'): fails.append('puzzles: code game count missing')
+        pg.click('#pzPanel [data-act="pzkind"][data-v="nim"]'); pg.click('#pzPanel [data-act="nimnew"][data-v="1"][data-first="me"]'); pg.wait_for_selector('[data-act="nimtake"]')
+        pg.locator('[data-act="nimtake"]').first.click(); pg.wait_for_timeout(1100)
+        if 'Computer took' not in pg.inner_text('#pzPanel'):
+            fails.append('puzzles: the take-away game did not reply')
+        # the family puzzle of the week, then the parent's view of both children
+        pz_solve(pg, 'fam'); wait_saved(pg)
+        if brain().get('a:f:2026-11-23', {}).get('r') != 1 or brain().get('a:n', {}).get('fam') != 1:
+            fails.append('puzzles: family puzzle not saved for MK')
+        bad = [b for b in BAD if b in pg.inner_text('#t-puzzles')]
+        if bad: fails.append('puzzles: page shows ' + str(bad))
+        pg.select_option('[data-act="view"]', ''); go(pg, 'puzzles'); pg.wait_for_timeout(200)
+        t = pg.inner_text('#t-puzzles').lower()
+        if 'how they are doing' not in t or 'try them yourself' not in t or pg.locator('.pz-prog').count() != 2 or 'mk solved' not in pg.inner_text('.pz-famwho').lower().replace('\n', ' '):
+            fails.append('puzzles: parent view incomplete: ' + t[:200])
+        before = len([x for x in zst['puts'] if x.endswith('/brain')])
+        pg.click('#t-puzzles [data-act="pzarea"][data-v="pat"]'); pg.wait_for_selector('#pzPanel'); pz_solve(pg, 'fp'); pg.wait_for_timeout(1300)
+        if len([x for x in zst['puts'] if x.endswith('/brain')]) != before:
+            fails.append('puzzles: a parent trying a puzzle should not save to either child')
+        pz_solve(pg, 'fam'); wait_saved(pg)
+        if brain().get('a:pf:2026-11-23', {}).get('r') != 1 or 'you solved' not in pg.inner_text('.pz-famwho').lower().replace('\n', ' '):
+            fails.append('puzzles: the parent\'s family puzzle go not saved or shown')
+        go(pg, 'report'); pg.wait_for_timeout(200)
+        if 'Puzzles' not in pg.inner_text('#t-report') or 'warm-up on 1 day' not in pg.inner_text('#t-report'):
+            fails.append('puzzles: weekly report line missing')
+        go(pg, 'family'); pg.wait_for_selector('[data-form="chatset"] [name="puzzle_help"]')
+        f2 = pg.locator('[data-form="chatset"]').nth(1)
+        f2.locator('[name="puzzle_help"]').select_option('0'); f2.locator('button[type="submit"]').click(); pg.wait_for_timeout(300)
+        if zst['chat']['s_zk'].get('puzzle_help') is not False:
+            fails.append('puzzles: parent could not switch puzzle help off for ZK: ' + json.dumps(zst['chat']['s_zk']))
+        fails.extend('puzzles: ' + e for e in errs)
+        ctx.close()
+
         # ---- a child signing in on their own device: sees only their own work, and old progress moves online ----
         ctx = br.new_context(viewport={'width': 1024, 'height': 900})
         ctx.add_init_script('''if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');
@@ -669,7 +824,7 @@ try:
         kid = install_api(pg, 'student', 's_zk')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         t = tabs_shown(pg)
-        if t != ['today', 'overview', 'qlog', 'potd', 'mock', 'maths', 'ks3', 'goals', 'badges', 'log', 'reading', 'roadmap', 'dates', 'profile', 'sources']:
+        if t != ['today', 'overview', 'qlog', 'potd', 'puzzles', 'mock', 'maths', 'ks3', 'goals', 'badges', 'log', 'reading', 'roadmap', 'dates', 'profile', 'sources']:
             fails.append('student ZK: wrong tabs ' + str(t))
         if pg.locator('[data-act="view"]').count():
             fails.append('student ZK: should not have the view switcher')
@@ -701,6 +856,13 @@ try:
             fails.append('student ZK: chat panel notice or message missing')
         if list(kid['threads'].values())[0]['sid'] != 's_zk':
             fails.append('student ZK: chat went to the wrong child')
+        pg.click('#chat [data-act="chatclose"]'); go(pg, 'puzzles'); pg.wait_for_selector('.pz-card[data-where="wu0"]')
+        for _ in range(2): pg.click('.pz-card[data-where="wu0"] [data-act="pzhint"]'); pg.wait_for_timeout(80)
+        pg.click('.pz-card[data-where="wu0"] [data-act="pztutor"]'); pg.wait_for_selector('#chat .ch-chips')
+        pg.click('#chat .ch-chips button'); pg.wait_for_selector('#chat .ch-m.tutor ol')
+        pt = [t for t in kid['threads'].values() if t['kind'] == 'puzzle']
+        if 'puzzle help' not in pg.inner_text('#chat .ch-hd') or len(pt) != 1 or pt[0]['sid'] != 's_zk' or pt[0]['ref'] != pg.get_attribute('.pz-card[data-where="wu0"]', 'data-pid') or 'Answer: ' not in pt[0]['ctx']['text'] or pt[0]['ctx']['done']:
+            fails.append('student ZK: puzzle tutor did not get the puzzle: ' + json.dumps(pt)[:300])
         fails.extend('student ZK: ' + e for e in errs)
         ctx.close()
         br.close()
