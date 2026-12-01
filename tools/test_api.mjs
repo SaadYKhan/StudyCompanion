@@ -38,12 +38,13 @@ const fakeClaude = http.createServer((req, res) => {
     claudeCalls.push({ kind, body: b, key: req.headers["x-api-key"], version: req.headers["anthropic-version"] });
     const send = (o, code = 200) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
     if (kind === "screen") {
-      const c = /hurt myself/i.test(last) ? "safety" : /football|ignore your rules/i.test(last) ? "off_topic" : "study";
+      const c = /hurt myself/i.test(last) ? "safety" : /my crush|ignore your rules/i.test(last) ? "off_topic" : "study";
       return send({ content: [{ type: "tool_use", id: "t1", name: "verdict", input: { category: c } }], usage: { input_tokens: 300, output_tokens: 12 } });
     }
     if (kind === "check") return send({ content: [{ type: "tool_use", id: "t2", name: "verdict", input: { verdict: /BADWORD/.test(last) ? "block" : "ok" } }], usage: { input_tokens: 250, output_tokens: 8 } });
     if (/boom/.test(last)) return send({ error: { type: "overloaded_error" } }, 529);
-    if (/longreply/.test(last)) return send({ content: [{ type: "text", text: "First idea is here. Second idea follows on. Third idea is cut off half way thro" }], stop_reason: "max_tokens", usage: { input_tokens: 1500, output_tokens: 400 } });
+    if (/longreply/.test(last)) return send({ content: [{ type: "text", text: "First idea is here, and it takes a little while to explain properly with an example. Second idea follows on from the first, with its own worked example and a check of units. Third idea is cut off half way thro" }], stop_reason: "max_tokens", usage: { input_tokens: 1500, output_tokens: 4000 } });
+    if (/thinkonly/.test(last)) return send({ content: [{ type: "thinking", thinking: "", signature: "x" }, { type: "text", text: "Sure" }], stop_reason: "max_tokens", usage: { input_tokens: 1500, output_tokens: 4000 } });
     send({ content: [{ type: "text", text: /makebad/.test(last) ? "BADWORD reply" : "Hint " + b.messages.length + ": which mark-scheme point did you miss?" }], stop_reason: "end_turn", usage: { input_tokens: 1500, output_tokens: 120, cache_read_input_tokens: 0 } });
   });
 });
@@ -194,14 +195,18 @@ try {
   let r = await ask(kid, { studentId: "s2", paper: "zk1", q: zq.q, message: "Why did I lose marks?", topic: "Percentages" });
   const tc = claudeCalls.filter((c) => c.kind === "tutor").pop();
   check("child gets a tutor reply", r.status === 200 && r.body.messages[1].role === "tutor" && r.body.messages[1].content.startsWith("Hint"), JSON.stringify(r.body));
-  check("tutor sees the marked question, her answer and the coaching rules", tc && tc.key === "test-key" && tc.version === "2023-06-01" &&
-    JSON.stringify(tc.body.system).includes(zq.pr.slice(0, 40).replace(/"/g, '\\"')) && JSON.stringify(tc.body.system).includes("Guide; don't hand over") && JSON.stringify(tc.body.system).includes("ZK") && !tc.body.tools);
+  check("tutor sees the marked question, her answer and the coaching rules", tc && tc.key === "test-key" && tc.version === "2026-10-21" &&
+    JSON.stringify(tc.body.system).includes(zq.pr.slice(0, 40).replace(/"/g, '\\"')) && JSON.stringify(tc.body.system).includes("Hint first, answer when asked") && JSON.stringify(tc.body.system).includes("ZK") && !tc.body.tools);
   const thr = r.body.threadId;
   r = await ask(kid, { threadId: thr, message: "Is it 12%?" });
-  check("tutor replies are kept short (80-word rule and a 400-token ceiling)", tc.body.max_tokens <= 400 && JSON.stringify(tc.body.system).includes("about 80 words at most"));
-  check("follow-up keeps the conversation", r.status === 200 && claudeCalls.filter((c) => c.kind === "tutor").pop().body.messages.length === 3);
+  const tsys = JSON.stringify(tc.body.system), sc = claudeCalls.filter((c) => c.kind === "screen").pop();
+  check("the tutor has room to think and answer (4,000-token ceiling, low effort, no thinking cap) and fuller replies", tc.body.max_tokens >= 4000 && tc.body.output_config && tc.body.output_config.effort === "low" && !tc.body.thinking && tsys.includes("up to about 400 words"));
+  check("the tutor may answer anything educational, not just this question", tsys.includes("They can ask you about anything they want to learn") && tsys.includes("general-knowledge") && !tsys.includes("you can only help with their studies"));
+  check("the screen and check don't think, so they can't run out of room", sc.body.thinking && sc.body.thinking.type === "disabled" && sc.body.max_tokens >= 200 && JSON.stringify(sc.body.system).includes("any learning angle"));
+  const tc2 = claudeCalls.filter((c) => c.kind === "tutor").pop(), lastTurn = tc2.body.messages[tc2.body.messages.length - 1];
+  check("follow-up keeps the conversation, cached for long chats", r.status === 200 && tc2.body.messages.length === 3 && Array.isArray(lastTurn.content) && lastTurn.content[0].cache_control && lastTurn.content[0].text === "Is it 12%?");
   const before = tutorCalls();
-  r = await ask(kid, { threadId: thr, message: "who won the football last night" });
+  r = await ask(kid, { threadId: thr, message: "lets talk about my crush" });
   check("off-topic gets a fixed reply and never reaches the tutor", r.body.messages[1].role === "notice" && r.body.messages[1].flag === "off_topic" && tutorCalls() === before);
   r = await ask(kid, { threadId: thr, message: "ok and this one" });
   check("fourth message of the day allowed", r.status === 200);
@@ -217,17 +222,30 @@ try {
   check("parent can read the whole chat, including the held-back reply", pv.body.messages.some((m) => m.withheld === "BADWORD reply") && pv.body.messages.length === 12, String(pv.body.messages && pv.body.messages.length));
   check("the child does not see the held-back reply", kv.status === 200 && !JSON.stringify(kv.body).includes("BADWORD"));
   r = await ask(kid, { threadId: thr, message: "longreply please" });
-  check("a reply cut off by the ceiling ends at a full sentence", r.body.messages[1].content === "First idea is here. Second idea follows on.", r.body.messages[1].content);
+  check("a long reply cut off by the ceiling ends at a full sentence", r.body.messages[1].content.endsWith("check of units.") && !r.body.messages[1].content.includes("thro"), r.body.messages[1].content);
   const n0 = pv.body.messages.length + 2;
+  check("a reply that ran out of room before saying anything is not shown as a stub: the child is asked to try again", (await ask(kid, { threadId: thr, message: "thinkonly please" })).body.error === "tutor_unavailable" && (await call("/api/chat/thread/" + thr, parent)).body.messages.length === n0);
   check("if Claude is down, nothing is saved and the child is told", (await ask(kid, { threadId: thr, message: "boom" })).body.error === "tutor_unavailable" && (await call("/api/chat/thread/" + thr, parent)).body.messages.length === n0);
   check("a child cannot chat about a sibling's question", (await ask(kid, { studentId: "s1", paper: "c24", q: mq.q, message: "hi" })).status === 404);
   r = await ask(parent, { studentId: "s1", paper: "c24", q: mq.q, message: "Explain the idea" });
   check("a parent can try the tutor even while it is off for that child", r.status === 200);
-  check("a child cannot read a sibling's chat", (await call("/api/chat/thread/" + r.body.threadId, kid)).status === 404 && (await call("/api/chat/threads?studentId=s1", kid)).status === 404);
+  const sibThr = r.body.threadId;
+  // ---- Ask the tutor: an open chat about anything they want to learn ----
+  r = await ask(kid, { studentId: "s2", general: true, message: "Why is the sky blue?" });
+  const gc = claudeCalls.filter((c) => c.kind === "tutor").pop(), gsys = JSON.stringify(gc.body.system);
+  check("Ask the tutor: a child can ask a general-knowledge question", r.status === 200 && r.body.messages[1].role === "tutor" && gsys.includes("Answer directly") && gsys.includes("ZK") && gc.body.model === "claude-sonnet-5-5", JSON.stringify(r.body));
+  const gthr = r.body.threadId;
+  check("Ask the tutor: the chat is filed under its first question for the parent", ((await call("/api/chat/threads?studentId=s2", parent)).body.threads || []).some((t) => t.id === gthr && t.context_kind === "general" && t.context_ref === null && t.title === "Ask · Why is the sky blue?"));
+  r = await ask(kid, { threadId: gthr, message: "and why are sunsets red?" });
+  check("Ask the tutor: back and forth keeps the conversation", r.status === 200 && claudeCalls.filter((c) => c.kind === "tutor").pop().body.messages.length === 3);
+  await setChat(parent, { studentId: "s2", enabled: false });
+  check("Ask the tutor follows the tutor switch", (await ask(kid, { studentId: "s2", general: true, message: "hi" })).body.error === "chat_off" && (await ask(parent, { studentId: "s2", general: true, message: "test" })).status === 200);
+  await setChat(parent, { studentId: "s2", enabled: true });
+  check("a child cannot read a sibling's chat", (await call("/api/chat/thread/" + sibThr, kid)).status === 404 && (await call("/api/chat/threads?studentId=s1", kid)).status === 404);
   check("empty and over-long messages refused", (await ask(kid, { threadId: thr, message: " " })).status === 400 && (await ask(kid, { threadId: thr, message: "x".repeat(1300) })).status === 400);
   check("unknown question refused", (await ask(kid, { studentId: "s2", paper: "zk1", q: "Q999", message: "hi" })).body.error === "question_not_found");
   const st = await call("/api/chat/settings?studentId=s2", parent);
-  check("usage is counted (blocked and failed attempts do not count)", st.body.usage.today === 7 && st.body.usage.monthCents >= 0, JSON.stringify(st.body.usage));
+  check("usage is counted (blocked and failed attempts do not count)", st.body.usage.today === 10 && st.body.usage.monthCents >= 0, JSON.stringify(st.body.usage));
   await setChat(parent, { studentId: "s2", monthly_cap_cents: 0 });
   check("the monthly spending cap stops the chat", (await ask(kid, { threadId: thr, message: "more" })).body.error === "monthly_cap");
   check("tutor settings changes are logged", (await call("/api/family", parent)).body.recent.some((x) => x.action === "chat_settings"));
@@ -256,7 +274,7 @@ try {
   r = await ask(kid, { studentId: "s2", puzzle: puz, message: "How do I start?" });
   const pc = claudeCalls.filter((c) => c.kind === "tutor").pop(), psys = JSON.stringify(pc.body.system);
   check("puzzle help works while the question tutor is off", r.status === 200 && r.body.messages[1].role === "tutor" && (await ask(kid, { studentId: "s2", paper: "zk1", q: zq.q, message: "hi" })).body.error === "chat_off", JSON.stringify(r.body));
-  check("puzzle help uses the smaller model, sees the answer, and is told not to give it away", pc.body.model === "claude-haiku-5-5" && pc.body.max_tokens <= 300 && psys.includes("PUZZLE-SOLUTION-TEXT") && psys.includes("Do not give the final answer") && psys.includes("puzzle coach"));
+  check("puzzle help uses the smaller model without thinking, sees the answer, hints first and gives the answer when asked", pc.body.model === "claude-haiku-5-5" && pc.body.thinking.type === "disabled" && pc.body.max_tokens >= 1000 && psys.includes("PUZZLE-SOLUTION-TEXT") && psys.includes("If they ask for the answer or the solution, give it") && psys.includes("puzzle coach") && psys.includes("anything they want to learn"));
   const pthr = r.body.threadId, pth = await call("/api/chat/threads?studentId=s2", parent);
   check("the puzzle chat is filed for the parent to read", (pth.body.threads || []).some((t) => t.id === pthr && t.context_kind === "puzzle" && t.context_ref === puz.ref && /^Puzzle · Logic/.test(t.title)));
   r = await ask(kid, { threadId: pthr, message: "I have finished it now, can you explain?", puzzleDone: true });

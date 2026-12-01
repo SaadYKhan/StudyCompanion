@@ -398,6 +398,9 @@ details.sc-add[open] summary::after { content: " −"; }
 /* AI tutor */
 .sc-tutor { display: inline-flex; align-items: center; gap: 5px; background: none; border: 1px solid var(--pf-gold-lo); color: var(--pf-gold-hi); font-size: 11.5px; border-radius: var(--pf-radius-pill); padding: 2px 10px; cursor: pointer; }
 .sc-tutor:hover { background: var(--pf-gold-tint); border-color: var(--pf-gold); }
+.sc-ask { font-size: 12.5px; padding: 4px 12px; border-color: var(--pf-gold); }
+.ch-pick { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11.5px; color: var(--pf-steel); }
+.ch-pick .pf-select { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 3px 6px; }
 .sc-tutor svg, .sc-chat h2 svg { width: 14px; height: 14px; flex: none; }
 .sc-chat { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); z-index: 60; display: flex; flex-direction: column; background: var(--pf-card); border-left: 1px solid var(--pf-line-2); box-shadow: var(--pf-shadow-popover); }
 .sc-chat[hidden] { display: none; }
@@ -2074,6 +2077,7 @@ function renderAcct() {
       '</select></label>';
   }
   h += '<span id="syncSt"></span>';
+  var aw = askWho(); if (aw && tutorOn(aw)) h += '<button type="button" class="sc-tutor sc-ask" data-act="asktutor">' + TUTOR_ICON + 'Ask the tutor</button>';
   if (IS_PARENT && VIEW) h += '<div class="sc-viewnote">You are seeing the site exactly as <b>' + esc(STU[VIEW].name) + '</b> sees it when signed in. Anything you change here is saved to ' + esc(STU[VIEW].name) + '\'s account.</div>';
   box.innerHTML = h; box.hidden = false; renderSyncSt();
 }
@@ -2225,15 +2229,16 @@ function closeChat() { CHAT = null; var el = document.getElementById('chat'); el
 function focusChat() { var t = document.getElementById('chatIn'); if (t && window.innerWidth > 600) t.focus(); }
 function renderChat() {
   var el = document.getElementById('chat'); if (!CHAT) { el.hidden = true; return; }
+  if (CHAT.kind === 'general') return renderAskChat();
   if (CHAT.kind === 'essay') return renderEssayChat();
   if (CHAT.kind === 'puzzle') return renderPuzzleChat();
   var c = CHAT, q = c.q, P = qPaper(q), s = STU[c.w];
   var h = '<div class="ch-hd"><h2>' + TUTOR_ICON + '<span>AI tutor</span><button type="button" class="ch-x" data-act="chatclose" aria-label="Close the tutor">✕</button></h2>' +
     '<div class="ch-sub"><b>' + esc(q.q) + '</b> · ' + esc(P.label) + (q.x != null ? ' · ' + q.m + ' / ' + q.x : '') + '</div>' +
-    '<div class="ch-sub">An AI, not a person · helps with studying only · ' + (IS_PARENT ? 'chats are on the Family page' : 'your parent can read these chats') + ' · deleted after 90 days</div>' +
+    '<div class="ch-sub">An AI, not a person · ask about this question, or anything else you are learning · ' + (IS_PARENT ? 'chats are on the Family page' : 'your parent can read these chats') + ' · deleted after 90 days</div>' +
     '<details class="ch-q"><summary>The question</summary><p>' + esc(q.pr) + '</p><p><b>' + (IS_PARENT && !VIEW ? esc(s.name) + '\'s' : 'Your') + ' answer:</b> ' + esc(q.a || '—') + '</p></details></div>';
   h += '<div class="ch-body" id="chatBody">';
-  if (!c.msgs.length && !c.busy) h += '<div class="ch-m tutor"><span class="who">Tutor</span><p>Hi ' + esc(s.name) + '. Let\'s work through ' + esc(q.q) + ' together. I will give you hints and explain the idea rather than hand you the answer. Where would you like to start?</p></div>' +
+  if (!c.msgs.length && !c.busy) h += '<div class="ch-m tutor"><span class="who">Tutor</span><p>Hi ' + esc(s.name) + '. Let\'s work through ' + esc(q.q) + ' together. I can give you a hint, explain the idea, or walk you through the full answer. You can ask me about anything else you are learning too. Where would you like to start?</p></div>' +
     '<div class="ch-chips">' + CHIPS.map(function (x) { return '<button type="button" data-act="chatchip" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
   c.msgs.forEach(function (m) { h += chatMsgHtml(m, s.name, false); });
   if (c.busy) h += '<div class="ch-typing">' + (c.msgs.length ? 'The tutor is thinking…' : 'Loading…') + '</div>';
@@ -2252,7 +2257,7 @@ function sendChat(text) {
   c.err = ''; c.draft = ''; c.busy = true;
   c.msgs.push({ role: 'student', content: text, mine: true, pending: true }); renderChat();
   var body = c.kind === 'puzzle' ? (c.threadId ? { threadId: c.threadId, message: text, puzzleDone: pzDoneNow(c) } : { studentId: c.sid, puzzle: { ref: c.p.id, title: PZ_AREA[c.p.ar].n + ' · ' + c.p.t, text: c.p.tx, done: pzDoneNow(c) }, message: text })
-    : c.threadId ? { threadId: c.threadId, message: text } : c.kind === 'essay' ? { studentId: c.sid, essay: c.essay.id, message: text } : { studentId: c.sid, paper: c.q.p, q: c.q.q, message: text, topic: qTopic(c.q.t).n };
+    : c.threadId ? { threadId: c.threadId, message: text } : c.kind === 'general' ? { studentId: c.sid, general: true, message: text } : c.kind === 'essay' ? { studentId: c.sid, essay: c.essay.id, message: text } : { studentId: c.sid, paper: c.q.p, q: c.q.q, message: text, topic: qTopic(c.q.t).n };
   api('POST', '/api/chat', body).then(function (r) {
     if (CHAT !== c) return;
     c.msgs = c.msgs.filter(function (m) { return !m.pending; }).concat(r.messages || []);
@@ -2263,6 +2268,41 @@ function sendChat(text) {
     var f = CHAT_ERR[e.message]; c.err = typeof f === 'function' ? f(e.body || {}) : (f || 'Something went wrong (' + e.message + '). Try again.');
     renderChat(); focusChat();
   });
+}
+
+/* "Ask the tutor": an open chat about anything they want to learn, not tied to a question.
+   Opens the chat from today or yesterday if there is one; earlier chats can be picked from the list. */
+var ASK_CHIPS = ['Explain a topic to me', 'Help me with my homework', 'Quiz me on something', 'How should I revise for a test?'];
+function askWho() { return kids().length === 1 ? kids()[0] : null; }
+function openAskChat(w, threadId, fresh) {
+  if (!STU[w]) return;
+  var c = CHAT = { kind: 'general', id: 'ask', w: w, sid: STU[w].id, threadId: null, msgs: [], busy: true, err: '', usage: null, draft: '', list: (CHAT && CHAT.kind === 'general' && CHAT.w === w && CHAT.list) || [] };
+  renderChat();
+  api('GET', '/api/chat/threads?studentId=' + encodeURIComponent(c.sid)).then(function (r) {
+    c.list = (r.threads || []).filter(function (t) { return t.context_kind === 'general'; }).slice(0, 20);
+    var pick = fresh ? null : threadId ? c.list.filter(function (t) { return t.id === threadId; })[0] : (c.list[0] && String(c.list[0].updated_at).slice(0, 10) >= addDays(TODAY, -1) ? c.list[0] : null);
+    if (!pick) return null;
+    c.threadId = pick.id;
+    return api('GET', '/api/chat/thread/' + encodeURIComponent(pick.id)).then(function (tr) { c.msgs = tr.messages || []; });
+  }).then(function () { if (CHAT === c) { c.busy = false; renderChat(); focusChat(); } },
+    function (e) { if (CHAT === c) { c.busy = false; c.err = 'Could not load earlier chats (' + e.message + ').'; renderChat(); } });
+}
+function renderAskChat() {
+  var el = document.getElementById('chat'), c = CHAT, s = STU[c.w];
+  var h = '<div class="ch-hd"><h2>' + TUTOR_ICON + '<span>AI tutor · ask anything</span><button type="button" class="ch-x" data-act="chatclose" aria-label="Close the tutor">✕</button></h2>' +
+    '<div class="ch-sub">An AI, not a person · any subject, homework or general-knowledge question · ' + (IS_PARENT ? 'chats are on the Family page' : 'your parent can read these chats') + ' · deleted after 90 days</div>' +
+    (c.list.length ? '<label class="ch-pick">Earlier chats <select class="pf-select" data-act="chatpick" aria-label="Open an earlier chat"><option value="">' + (c.threadId ? 'Start a new chat' : 'New chat') + '</option>' +
+      c.list.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === c.threadId ? ' selected' : '') + '>' + esc(fmt(String(t.updated_at).slice(0, 10)) + ' · ' + String(t.title || 'Chat').replace(/^Ask · /, '')) + '</option>'; }).join('') + '</select></label>' : '') +
+    '</div><div class="ch-body" id="chatBody">';
+  if (!c.msgs.length && !c.busy) h += '<div class="ch-m tutor"><span class="who">Tutor</span><p>Hi ' + esc(s.name) + '! Ask me anything you want to learn: a topic from school, homework you are stuck on, a question about the world, or how to revise. We can go back and forth as much as you like.</p></div>' +
+    '<div class="ch-chips">' + ASK_CHIPS.map(function (x) { return '<button type="button" data-act="chatchip" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+  c.msgs.forEach(function (m) { h += chatMsgHtml(m, s.name, false); });
+  if (c.busy) h += '<div class="ch-typing">' + (c.msgs.length ? 'The tutor is thinking…' : 'Loading…') + '</div>';
+  h += '</div>' + (c.err ? '<div class="ch-err" role="alert">' + esc(c.err) + '</div>' : '');
+  h += '<form data-form="chat" class="ch-form"><textarea id="chatIn" name="m" rows="2" maxlength="1200" aria-label="Message the tutor" placeholder="Ask anything you would like to learn…"' + (c.busy ? ' disabled' : '') + '>' + esc(c.draft) + '</textarea><button class="pf-btn" type="submit"' + (c.busy ? ' disabled' : '') + '>Send</button></form>';
+  h += '<div class="ch-ft"><span>' + (c.usage ? c.usage.today + ' of ' + c.usage.limit + ' messages today' : 'Enter sends · Shift+Enter for a new line') + '</span>' + (c.threadId && !c.busy ? '<button type="button" class="sc-qlink" data-act="chatnew">New chat</button>' : '') + '</div>';
+  el.innerHTML = h; el.hidden = false;
+  var b = document.getElementById('chatBody'); if (b) b.scrollTop = b.scrollHeight;
 }
 
 /* parent controls on the Family page */
@@ -2283,7 +2323,7 @@ function tutorFamilyHtml(sid, name) {
   h += '<p class="pf-note">' + (st.enabled ? '<span class="pf-badge ok">On</span>' : '<span class="pf-badge">Off</span>') + ' Puzzle help ' + (st.puzzle_help ? 'on' : 'off') + ' · today ' + cs.usage.today + ' of ' + st.daily_limit + ' messages · this month ' + money(cs.usage.monthCents) + ' of ' + money(st.monthly_cap_cents) + '</p>' +
     (cs.configured ? '' : '<p class="pf-note sc-fammsg bad">The tutor needs a Claude API key added in Cloudflare before it can answer. You can save settings now.</p>') +
     '<form class="sc-form" data-form="chatset"><input type="hidden" name="sid" value="' + esc(sid) + '">' +
-    '<label>Tutor for marked questions' + sel('enabled', [[1, 'On'], [0, 'Off']], st.enabled ? 1 : 0) + '</label>' +
+    '<label>Tutor (Ask the tutor, questions, essays)' + sel('enabled', [[1, 'On'], [0, 'Off']], st.enabled ? 1 : 0) + '</label>' +
     '<label>Puzzle help (smaller model)' + sel('puzzle_help', [[1, 'On'], [0, 'Off']], st.puzzle_help ? 1 : 0) + '</label>' +
     '<label>Messages a day' + sel('daily_limit', [[20, '20'], [50, '50'], [100, '100'], [150, '150'], [200, '200']].concat([20, 50, 100, 150, 200].indexOf(st.daily_limit) < 0 ? [[st.daily_limit, String(st.daily_limit)]] : []), st.daily_limit) + '</label>' +
     '<label>No chat from<input class="pf-input" type="time" name="quiet_from" value="' + esc(st.quiet_from) + '"></label>' +
@@ -4167,9 +4207,9 @@ function renderPuzzleChat() {
   var el = document.getElementById('chat'), c = CHAT, s = STU[c.w], p = c.p;
   var h = '<div class="ch-hd"><h2>' + TUTOR_ICON + '<span>AI tutor · puzzle help</span><button type="button" class="ch-x" data-act="chatclose" aria-label="Close the tutor">✕</button></h2>' +
     '<div class="ch-sub"><b>' + esc(PZ_AREA[p.ar].n) + ' · ' + esc(p.t) + '</b> · level ' + p.l + '</div>' +
-    '<div class="ch-sub">An AI, not a person · it knows the answer but gives hints and asks questions · ' + (IS_PARENT ? 'chats are on the Family page' : 'your parent can read these chats') + ' · deleted after 90 days</div>' +
+    '<div class="ch-sub">An AI, not a person · a hint first, or the full answer if you ask · ' + (IS_PARENT ? 'chats are on the Family page' : 'your parent can read these chats') + ' · deleted after 90 days</div>' +
     '<details class="ch-q"><summary>The puzzle</summary><p>' + esc(p.q) + '</p>' + (p.big ? '<p><b>' + esc(p.big) + '</b></p>' : '') + (p.lines ? '<p>' + p.lines.map(esc).join('<br>') + '</p>' : '') + (p.ask ? '<p>' + esc(p.ask) + '</p>' : '') + '</details></div><div class="ch-body" id="chatBody">';
-  if (!c.msgs.length && !c.busy) h += '<div class="ch-m tutor"><span class="who">Tutor</span><p>Hi ' + esc(s.name) + '. I know the answer, but I won\'t just tell you: let\'s get you there. What have you tried so far?</p></div>' +
+  if (!c.msgs.length && !c.busy) h += '<div class="ch-m tutor"><span class="who">Tutor</span><p>Hi ' + esc(s.name) + '. I can give you a hint, or walk you through the answer if you would like. What have you tried so far?</p></div>' +
     '<div class="ch-chips">' + PUZ_CHIPS.map(function (x) { return '<button type="button" data-act="chatchip" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
   c.msgs.forEach(function (m) { h += chatMsgHtml(m, s.name, false); });
   if (c.busy) h += '<div class="ch-typing">' + (c.msgs.length ? 'The tutor is thinking…' : 'Loading…') + '</div>';
@@ -4229,6 +4269,8 @@ function newClick(a, b, v) {
   if (a === 'pushoff') { pushOff(); return true; }
   if (a === 'pushtest') { pushTest(); return true; }
   if (/^ap(add|edit|cancel|del|move)$/.test(a) || a === 'essaychat') return appsClick(a, b);
+  if (a === 'chatnew' && CHAT && CHAT.kind === 'general') { openAskChat(CHAT.w, null, true); return true; }
+  if (a === 'asktutor') { var aw = askWho(); if (aw) openAskChat(aw); return true; }
   if (a === 'chatnew' && CHAT && (CHAT.kind === 'essay' || CHAT.kind === 'puzzle')) { CHAT.threadId = null; CHAT.msgs = []; renderChat(); focusChat(); return true; }
   return false;
 }
@@ -4353,6 +4395,7 @@ app.addEventListener('change', function (ev) {
   var t = ev.target, a = t.getAttribute && t.getAttribute('data-act'); if (!a) return;
   if (a === 'view') return setView(t.value);
   if (a === 'pzsel') return pzChange(t);
+  if (a === 'chatpick' && CHAT && CHAT.kind === 'general') return openAskChat(CHAT.w, t.value || null, !t.value);
   if (a === 'dcat') { sset('dcat', t.value); return refresh(); }
   if (a === 'qpaper') { setQF({ paper: t.value }); return refresh(); }
   if (a === 'qtopicsel') { setQF({ topic: t.value, chk: '' }); return refresh(); }

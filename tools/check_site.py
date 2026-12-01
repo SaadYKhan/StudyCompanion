@@ -94,11 +94,12 @@ def install_api(pg, role='parent', student='s_zk'):
                 if sid not in visible: route.fulfill(status=404, content_type='application/json', body='{"error":"not_found"}'); return
                 tid = 'thr%d' % (len(st['threads']) + 1)
                 if b.get('essay'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'essay', 'ref': b['essay'], 'title': 'Essay · draft', 'msgs': [], 'flagged': 0}
+                elif b.get('general'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'general', 'ref': None, 'title': 'Ask · ' + b['message'][:60], 'msgs': [], 'flagged': 0}
                 elif b.get('puzzle'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'puzzle', 'ref': b['puzzle']['ref'], 'title': 'Puzzle · ' + b['puzzle']['title'], 'msgs': [], 'flagged': 0, 'ctx': b['puzzle']}
                 else: t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'question', 'ref': '%s:%s#%s' % (sid, b['paper'], b['q']), 'title': b['paper'] + ' · ' + b['q'], 'msgs': [], 'flagged': 0}
             mine = {'id': len(t['msgs']) + 1, 'role': 'student', 'content': b['message'], 'mine': True, 'flag': None}
-            if 'football' in b['message']:
-                rep_ = {'id': len(t['msgs']) + 2, 'role': 'notice', 'content': 'I can only help with school subjects and studying.', 'flag': 'off_topic'}
+            if 'my crush' in b['message']:
+                rep_ = {'id': len(t['msgs']) + 2, 'role': 'notice', 'content': "I'm here to help you learn, so I'll skip that one.", 'flag': 'off_topic'}
             else:
                 rep_ = {'id': len(t['msgs']) + 2, 'role': 'tutor', 'content': 'Good question. Think about **what the mark scheme wants**.\n1. Find the original amount\n2. Apply the change once', 'flag': None}
             t['msgs'] += [mine, rep_]
@@ -431,7 +432,7 @@ try:
                 body = pg.inner_text('#chatBody')
                 if 'Give me a hint' not in body or pg.locator('#chat .ch-m.tutor ol li').count() != 2 or 'messages today' not in pg.inner_text('#chat .ch-ft'):
                     fails.append('tutor: hint reply, steps or usage line missing')
-                pg.fill('#chatIn', 'who won the football'); pg.press('#chatIn', 'Enter'); pg.wait_for_selector('#chat .ch-m.notice')
+                pg.fill('#chatIn', 'lets talk about my crush'); pg.press('#chatIn', 'Enter'); pg.wait_for_selector('#chat .ch-m.notice')
                 pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
                 if pg.locator('#chat:not([hidden])').count():
                     fails.append('tutor: Escape did not close the panel')
@@ -863,6 +864,25 @@ try:
         pt = [t for t in kid['threads'].values() if t['kind'] == 'puzzle']
         if 'puzzle help' not in pg.inner_text('#chat .ch-hd') or len(pt) != 1 or pt[0]['sid'] != 's_zk' or pt[0]['ref'] != pg.get_attribute('.pz-card[data-where="wu0"]', 'data-pid') or 'Answer: ' not in pt[0]['ctx']['text'] or pt[0]['ctx']['done']:
             fails.append('student ZK: puzzle tutor did not get the puzzle: ' + json.dumps(pt)[:300])
+        pg.click('#chat [data-act="chatclose"]')
+        if pg.locator('#acct [data-act="asktutor"]').count() != 1:
+            fails.append('student ZK: no Ask the tutor button in the top bar')
+        pg.click('#acct [data-act="asktutor"]'); pg.wait_for_selector('#chat .ch-chips')
+        if 'ask anything' not in pg.inner_text('#chat .ch-hd').lower():
+            fails.append('student ZK: Ask the tutor panel header missing')
+        pg.fill('#chatIn', 'Why is the sky blue?'); pg.press('#chatIn', 'Enter'); pg.wait_for_selector('#chat .ch-m.tutor ol')
+        pg.fill('#chatIn', 'and why are sunsets red?'); pg.press('#chatIn', 'Enter'); pg.wait_for_function("document.querySelectorAll('#chat .ch-m.tutor ol').length === 2")
+        gt = [t for t in kid['threads'].values() if t['kind'] == 'general']
+        if len(gt) != 1 or gt[0]['sid'] != 's_zk' or len(gt[0]['msgs']) != 4:
+            fails.append('student ZK: Ask the tutor did not keep one back-and-forth chat: ' + json.dumps(gt)[:300])
+        pg.click('#chat [data-act="chatclose"]'); pg.click('#acct [data-act="asktutor"]'); pg.wait_for_selector('#chat .ch-m.student')
+        if pg.locator('#chat .ch-m').count() != 4 or pg.locator('#chat [data-act="chatpick"] option').count() != 2:
+            fails.append('student ZK: reopening Ask the tutor should bring back today\'s chat with the earlier-chats list')
+        pg.click('#chat [data-act="chatnew"]'); pg.wait_for_selector('#chat .ch-chips')
+        pg.select_option('#chat [data-act="chatpick"]', gt[0]['id']); pg.wait_for_selector('#chat .ch-m.student')
+        if pg.locator('#chat .ch-m').count() != 4:
+            fails.append('student ZK: picking an earlier chat did not open it')
+        pg.click('#chat [data-act="chatclose"]')
         fails.extend('student ZK: ' + e for e in errs)
         ctx.close()
         br.close()
