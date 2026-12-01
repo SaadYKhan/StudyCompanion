@@ -31,7 +31,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 httpd = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=site))
 port = httpd.server_address[1]
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
-TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'fixed', 'potd', 'puzzles', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
+TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'fixed', 'potd', 'puzzles', 'satm', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
 BAD = ('undefined', 'NaN', '[object Object]', 'Invalid Date')
 fails = []
 
@@ -780,6 +780,120 @@ try:
         if pg.locator('#t-fixed .fx-who').count() != 2:
             fails.append('mistakes fixed: the family view should show both children')
         fails.extend('mistakes fixed: ' + e for e in errs)
+        ctx.close()
+
+        # ---- SAT maths: practice with levels, typed answers, a timed module, Module 2, the clock, and the links elsewhere ----
+        ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+        hst = install_api(pg, 'parent')
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        pg.select_option('[data-act="view"]', 'a'); go(pg, 'today'); pg.wait_for_timeout(150)
+        if 'SAT maths: 5 questions' not in pg.inner_text('#t-today'):
+            fails.append('Today: MK should have the SAT maths task')
+        go(pg, 'satm'); pg.wait_for_selector('#t-satm .sm-card')
+        SMQ = "(id) => { var q = window.SATMATH.fromId(id); return { in: q.in, a: q.a, forms: q.forms || null, sk: q.sk, n: q.o ? q.o.length : 0 }; }"
+        def sm_q(sel='#t-satm .sm-card'):
+            qid = pg.get_attribute(sel, 'data-qid'); return qid, pg.evaluate(SMQ, qid)
+        def sm_answer(right=True):
+            qid, q = sm_q()
+            if q['in'] == 'mc':
+                pg.click('#t-satm [data-act="smans"][data-v="%d"]' % (q['a'] if right else (q['a'] + 1) % 4))
+            else:
+                pg.fill('#t-satm form[data-form="smin"] input[name="v"]', q['forms'][0] if right else '98765'); pg.click('#t-satm form[data-form="smin"] button')
+            pg.wait_for_timeout(120); return qid, q
+        sm_answer(True); wait_saved(pg)
+        sm = hst['progress']['s_mk'].get('satm', {})
+        if 'Right.' not in pg.inner_text('#t-satm .sm-card') or pg.locator('#t-satm .sm-sol li').count() < 1 or sm.get('a:n') != {'q': 1, 'r': 1} or len(sm.get('a:h', [])) != 1:
+            fails.append('SAT maths: a right answer should show the working and be saved: ' + json.dumps(sm)[:300])
+        pg.click('#t-satm [data-act="smnext"]'); pg.wait_for_timeout(100); sm_answer(False); wait_saved(pg)
+        if 'Not this time.' not in pg.inner_text('#t-satm .sm-card') or hst['progress']['s_mk']['satm'].get('a:n') != {'q': 2, 'r': 1}:
+            fails.append('SAT maths: a wrong answer should show the right one and count')
+        # typed answers follow the SAT's rules
+        for _ in range(60):
+            pg.click('#t-satm [data-act="smnext"]'); pg.wait_for_timeout(40)
+            if pg.locator('#t-satm form[data-form="smin"]').count(): break
+            sm_answer(True)
+        wait_saved(pg); n_before = hst['progress']['s_mk']['satm'].get('a:n', {}).get('q')
+        pg.fill('#t-satm form[data-form="smin"] input[name="v"]', '3 1/2'); pg.click('#t-satm form[data-form="smin"] button'); pg.wait_for_timeout(300)
+        if 'Mixed numbers are not allowed' not in pg.inner_text('#t-satm .sm-card') or hst['progress']['s_mk']['satm'].get('a:n', {}).get('q') != n_before:
+            fails.append('SAT maths: a mixed number should be refused without counting')
+        # choosing a skill, and moving up a level after three right
+        pg.select_option('#t-satm [data-act="smsel"]', 'lin1'); pg.wait_for_timeout(150)
+        if 'Linear equations in one variable' not in pg.inner_text('#t-satm .sm-card .sm-hd'):
+            fails.append('SAT maths: choosing a skill should show that skill')
+        lvmsg = []
+        for k in range(3):
+            sm_answer(True); lvmsg.append(pg.inner_text('#t-satm .sm-card'))
+            if k < 2: pg.click('#t-satm [data-act="smnext"]'); pg.wait_for_timeout(60)
+        wait_saved(pg)
+        if hst['progress']['s_mk']['satm'].get('a:lv', {}).get('lin1', [0])[0] != 3 or 'Moving up to harder' not in pg.inner_text('#t-satm .sm-card') + ' ' + ''.join(lvmsg):
+            fails.append('SAT maths: three right should move the skill up a level: ' + json.dumps(hst['progress']['s_mk']['satm'].get('a:lv')))
+        # the tutor gets the question as a draft
+        if pg.locator('#t-satm [data-act="smtutor"]').count():
+            pg.click('#t-satm [data-act="smtutor"]'); pg.wait_for_selector('#chatIn'); pg.wait_for_timeout(200)
+            if 'Can you explain this SAT maths question?' not in pg.input_value('#chatIn') or 'The correct answer is' not in pg.input_value('#chatIn'):
+                fails.append('SAT maths: Ask the tutor should open with the question as a draft')
+            pg.click('[data-act="chatclose"]'); pg.wait_for_timeout(100)
+        else:
+            fails.append('SAT maths: Ask the tutor missing for a parent')
+        # a timed module: 16 right, 6 left blank, then finish
+        pg.click('#t-satm [data-act="smstart"][data-v="1"]'); pg.wait_for_selector('#smLeft')
+        if pg.locator('#t-satm .sm-nav button').count() != 22 or not pg.inner_text('#smLeft').startswith(('35:', '34:')):
+            fails.append('SAT maths: a module should have 22 questions and a 35-minute clock: ' + pg.inner_text('#smLeft'))
+        doms = set()
+        for i in range(22):
+            qid, q = sm_q()
+            doms.add(pg.evaluate("(id) => window.SATMATH.fromId(id).dm", qid))
+            if i < 16:
+                if q['in'] == 'mc': pg.click('#t-satm [data-act="smmc"][data-v="%d"]' % q['a'])
+                else: pg.fill('#smSpr', q['forms'][-1])
+            if i == 3: pg.click('#t-satm [data-act="smflag"]')
+            if i < 21: pg.click('#t-satm .sm-btns [data-act="smgo"][data-v="%d"]' % (i + 1)); pg.wait_for_timeout(30)
+        if doms != {'alg', 'adv', 'psda', 'geo'} or 'flag' not in (pg.get_attribute('#t-satm .sm-nav button:nth-child(4)', 'class') or ''):
+            fails.append('SAT maths: a module should cover all four areas and keep the review mark')
+        pg.click('#t-satm .sm-btns [data-act="smfin"]'); pg.wait_for_timeout(100)
+        if '6 questions are unanswered' not in pg.inner_text('#t-satm'):
+            fails.append('SAT maths: finishing early should say how many are unanswered')
+        pg.click('#t-satm [data-act="smfin"][data-v="yes"]'); pg.wait_for_timeout(250); wait_saved(pg)
+        tx = pg.inner_text('#t-satm'); sm = hst['progress']['s_mk']['satm']
+        mods = sm.get('a:mods', [])
+        if len(mods) != 1 or mods[0]['c'] != 16 or mods[0]['m'] != 1 or 'Start Module 2 (harder)' not in tx or len([e for e in sm.get('a:h', []) if e[4] == 'm']) != 22:
+            fails.append('SAT maths: module 1 result not saved or harder Module 2 not offered: ' + json.dumps(mods) + tx[:300])
+        pg.click('#t-satm [data-act="smrev"][data-v="20"]'); pg.wait_for_timeout(100)
+        if pg.locator('#t-satm .sm-revd .sm-sol').count() != 1 or 'No answer' not in pg.inner_text('#t-satm .sm-rev'):
+            fails.append('SAT maths: review should open a question with its working')
+        # Module 2, and the clock running out
+        pg.click('#t-satm [data-act="smstart"][data-v="2"]'); pg.wait_for_selector('#smLeft')
+        if 'harder' not in pg.inner_text('#t-satm .sm-mod h2'):
+            fails.append('SAT maths: Module 2 should be the harder one')
+        lv = pg.evaluate("(function(){ var r = JSON.parse(localStorage.getItem('sc1:smrun')); return r.ids.map(function (id) { return +id.split(':')[1]; }); })()")
+        if min(lv) < 2 or lv != sorted(lv):
+            fails.append('SAT maths: harder Module 2 should use medium and harder questions, easier first: ' + str(lv))
+        pg.evaluate("(function(){ var r = JSON.parse(localStorage.getItem('sc1:smrun')); r.start = Date.now() - 36 * 60000; localStorage.setItem('sc1:smrun', JSON.stringify(r)); })()")
+        for _ in range(40):
+            if not pg.locator('#smLeft').count() and len(hst['progress']['s_mk']['satm'].get('a:mods', [])) == 2: break
+            pg.wait_for_timeout(200)
+        if 'whole math section' not in pg.inner_text('#t-satm').lower() or len(hst['progress']['s_mk']['satm'].get('a:mods', [])) != 2 or pg.locator('#smLeft').count():
+            fails.append('SAT maths: when time runs out the module should finish itself: ' + pg.inner_text('#t-satm')[:200] + ' mods=%d' % len(hst['progress']['s_mk']['satm'].get('a:mods', [])))
+        pg.click('#t-satm [data-act="smdone"]'); pg.wait_for_timeout(150)
+        pr = pg.inner_text('#t-satm')
+        if 'best module' not in pr.lower() or '16' not in pr or pg.locator('#t-satm .sm-skt tbody tr').count() != 19:
+            fails.append('SAT maths: progress should show the best module and all 19 skills: ' + pr[:300])
+        # the SAT page, Today, badges and the weekly report
+        go(pg, 'sat'); pg.wait_for_timeout(200)
+        if 'SAT maths practice on this site' not in pg.inner_text('#t-sat'):
+            fails.append('SAT page: the SAT maths card is missing')
+        go(pg, 'today'); pg.wait_for_timeout(200)
+        if 'SAT maths: 5 questions' in pg.inner_text('#t-today'):
+            fails.append('Today: the SAT maths task should be done and hidden after 5 questions')
+        if not hst['progress']['s_mk'].get('badges', {}).get('a:satmod'):
+            fails.append('badges: the first module badge should be earned')
+        pg.select_option('[data-act="view"]', ''); go(pg, 'report'); pg.wait_for_timeout(200)
+        rp = pg.inner_text('#t-report')
+        if 'SAT maths' not in rp or '2 timed modules' not in rp:
+            fails.append('weekly report: SAT maths row missing: ' + rp[:400])
+        fails.extend('SAT maths: ' + e for e in errs)
         ctx.close()
 
         # ---- puzzles: warm-up, adaptive levels, every kind in "More puzzles", the games, the family puzzle, the parent's view ----

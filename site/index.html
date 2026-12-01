@@ -233,6 +233,81 @@ a:hover { color: var(--pf-ivory); }
 .sc-focus .ft { display: grid; grid-template-columns: minmax(4rem, 1fr) auto auto; gap: var(--cds-gap-sm); align-items: center; margin-top: 8px; font-size: 11.5px; color: var(--pf-steel); }
 .sc-focus .ft .sc-track { height: 6px; }
 .sc-focus .ft b { color: var(--pf-ivory); font-weight: 500; }
+/* SAT maths */
+.sm-intro { margin: 0 0 var(--cds-gap-md); max-width: 62rem; }
+.sm-top { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr); gap: var(--cds-gap-md); align-items: start; }
+@media (max-width: 60rem) { .sm-top { grid-template-columns: 1fr; } }
+.sm-ctl { margin: 0 0 var(--cds-gap-sm); align-items: center; }
+.sm-ctl .pf-select { max-width: 19rem; }
+.sm-card { font-size: 14.5px; }
+.sm-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; font-size: 12px; color: var(--pf-steel); }
+.sm-hd .sm-sk { color: var(--pf-ivory); font-weight: 500; }
+.sm-hd .sm-lv { border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-sm); padding: 0 6px; font-size: 11px; }
+.sm-hd .sm-ct, .sm-hd .sm-qn { margin-left: auto; }
+.sm-hd .sm-qn { margin-left: 0; color: var(--pf-gold-hi); font-weight: 500; margin-right: auto; }
+.sm-q { color: var(--pf-ivory); line-height: 1.75; margin-bottom: 12px; }
+.sm-q i, .sm-opts i, .sm-sol i, .sm-typed i, .sm-olist i, .sm-ref i { font-family: var(--font-serif); font-style: italic; font-size: 1.06em; }
+.sm-f { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .9em; line-height: 1.2; margin: 0 .12em; }
+.sm-f > span:first-child { border-bottom: 1px solid currentColor; padding: 0 .2em .05em; }
+.sm-f > span:last-child { padding: .05em .2em 0; }
+.sm-rt { border-top: 1px solid currentColor; padding: 0 .12em; margin-left: .04em; }
+.sm-tabw { overflow-x: auto; }
+.sm-tab { border-collapse: collapse; margin: 4px 0 14px; font-size: 13px; }
+.sm-tab th, .sm-tab td { border: 1px solid var(--pf-line-2); padding: 5px 14px; text-align: center; font-variant-numeric: tabular-nums; }
+.sm-tab thead th { color: var(--pf-table-head); font-weight: 500; }
+.sm-tab tbody th { text-align: left; color: var(--pf-ivory); font-weight: 500; }
+.sm-fig { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 0 14px; }
+.sm-fig.sm-small { max-width: 300px; }
+.sm-gl { stroke: var(--pf-line); stroke-width: 1; }
+.sm-ax { stroke: var(--pf-steel); stroke-width: 1.2; }
+.sm-tk { fill: var(--pf-steel); font-size: 11px; }
+.sm-al { fill: var(--pf-steel-2); font-size: 11.5px; }
+.sm-pt { fill: var(--pf-gold-hi); stroke: var(--pf-card); stroke-width: 1.5; }
+.sm-fit { stroke: var(--pf-steel-2); stroke-width: 2; stroke-linecap: round; }
+.sm-tri { fill: rgba(201,162,78,.06); stroke: var(--pf-steel-2); stroke-width: 1.6; stroke-linejoin: round; }
+.sm-ra { fill: none; stroke: var(--pf-steel-2); stroke-width: 1.2; }
+.sm-vx { fill: var(--pf-ivory); font-size: 15px; font-style: italic; font-family: var(--font-serif); }
+.sm-sd { fill: var(--pf-gold-hi); font-size: 13px; }
+.sm-opts .po-opt { align-items: center; }
+.sm-opts .po-opt span { line-height: 1.6; }
+.sm-spr { margin: 4px 0 0; align-items: flex-end; }
+.sm-spr .pf-input { width: 10rem; font-size: 16px; }
+.sm-typed { color: var(--pf-steel-2); margin: 10px 0 0; }
+.sm-sol { margin: 10px 0 0; padding-left: 1.25rem; color: var(--pf-steel-2); line-height: 1.7; font-size: 13.5px; }
+.sm-sol li + li { margin-top: 4px; }
+.sm-up { color: var(--pf-gold-hi); }
+.sm-btns { margin: 14px 0 0; }
+.sm-mod { padding-bottom: var(--cds-pad-sm); }
+.sm-clock { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sm-left { font-family: var(--font-serif); font-size: 28px; color: var(--pf-ivory); font-variant-numeric: tabular-nums; line-height: 1; }
+.sm-left.low { color: var(--pf-warn); }
+.sm-nav { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.sm-nav button { width: 2.1rem; height: 2.1rem; border-radius: var(--pf-radius-sm); border: 1px solid var(--pf-line-2); background: none; color: var(--pf-steel-2); font-size: 12px; cursor: pointer; position: relative; }
+.sm-nav button.done { background: var(--pf-card-2); color: var(--pf-ivory); border-color: var(--pf-steel); }
+.sm-nav button[aria-current="true"] { border-color: var(--pf-gold); color: var(--pf-gold-hi); box-shadow: 0 0 0 1px var(--pf-gold) inset; }
+.sm-nav button.flag::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--pf-warn); }
+.sm-rows { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sm-rows li { display: grid; grid-template-columns: minmax(8rem, 15rem) 1fr 6.5rem auto; gap: 10px; align-items: center; font-size: 12.5px; }
+.sm-rows .t { color: var(--pf-ivory); }
+.sm-rows .n { color: var(--pf-steel); text-align: right; white-space: nowrap; }
+.sm-rows .n b { color: var(--pf-ivory); font-weight: 500; }
+.sm-bar { display: block; height: 8px; border-radius: 4px; background: var(--pf-line); overflow: hidden; min-width: 4rem; }
+.sm-bar i { display: block; height: 100%; background: var(--pf-gold); border-radius: 4px; }
+@media (max-width: 34rem) { .sm-rows li { grid-template-columns: 1fr auto; } .sm-rows .sm-bar { grid-column: 1 / -1; grid-row: 2; } .sm-rows li .sc-qlink { grid-column: 1 / -1; justify-self: start; } }
+.sm-skt td small { display: block; color: var(--pf-steel); font-size: 10.5px; }
+.sm-skt td.r small { display: inline; }
+.sm-skt tr.weak td:first-child { box-shadow: 2px 0 0 var(--pf-warn) inset; }
+.sm-ref summary { cursor: pointer; font-weight: 500; color: var(--pf-ivory); }
+.sm-ref ul { margin: 10px 0 0; padding-left: 1.1rem; color: var(--pf-steel-2); font-size: 13px; line-height: 1.7; }
+.sm-rev { list-style: none; margin: 8px 0 0; padding: 0; }
+.sm-rev > li { border-top: 1px solid var(--pf-line); }
+.sm-revb { display: grid; grid-template-columns: 1.4rem 1fr auto; gap: 8px; width: 100%; padding: 8px 2px; background: none; border: 0; color: var(--pf-ivory); text-align: left; font-size: 13px; cursor: pointer; }
+.sm-rev .ok .m { color: var(--pf-ok); } .sm-rev .bad .m { color: var(--pf-bad); }
+.sm-revb .g { color: var(--pf-steel); }
+.sm-revd { padding: 4px 2px 14px; font-size: 14px; }
+.sm-olist { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 4px; color: var(--pf-steel-2); }
+.sm-olist li.right { color: var(--pf-ok); } .sm-olist li.wrong { color: var(--pf-bad); text-decoration: line-through; }
+.sm-olist b { color: var(--pf-gold-hi); margin-right: 6px; }
 /* Mistakes fixed: two series colours checked against the dark card (lightness, colour-blind separation, contrast) */
 :root { --fx-lock: #3fb386; --fx-und: #bf9845; }
 .fx-how { margin: 0 0 var(--cds-gap-md); max-width: 62rem; }
@@ -848,6 +923,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-mock" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-potd" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-puzzles" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-satm" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-ks3" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-formulas" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-reading" role="tabpanel" hidden></section>
@@ -866,6 +942,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
 <script src="data/pathways.js"></script>
 <script src="data/practice.js"></script>
 <script src="data/puzzles.js"></script>
+<script src="data/satmath.js"></script>
 <script src="data/questions.js"></script>
 <script src="data/cards.js"></script>
 <script>
@@ -1104,11 +1181,11 @@ function rHead() {
 }
 
 /* ---------- tabs ---------- */
-var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
+var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
   ['goals', 'Goals'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
   ['report', 'Weekly report'], ['family', 'Family']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
-var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
+var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'satm', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'Progress', ['goals', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
@@ -1940,7 +2017,7 @@ R.sat = function () {
     '<dt>Practice</dt><dd>Full official tests in the <a href="https://bluebook.collegeboard.org" target="_blank" rel="noopener">Bluebook</a> app; free skill practice on Khan Academy</dd>' +
     '<dt>Scores</dt><dd>Usually about two weeks after the test</dd></dl></div></div>';
 
-  html += satDomainsHtml(sat);
+  html += satDomainsHtml(sat) + smSatCard();
   html += '<div class="pf-over">Score tracker</div><div class="pf-grid wide"><div class="pf-card"><h2>SAT scores over time</h2><div class="pf-legend"><span><i style="background:var(--pf-series-2)"></i>Practice test</span><span><i style="background:var(--pf-series-1)"></i>Official SAT</span><span><i class="dash"></i>Reference scores</span></div><div class="pf-chart" id="satChart"></div></div>' +
     '<div class="pf-card"><h2>Log a score</h2><form class="sc-form" data-form="sat"><label>Date<input class="pf-input" type="date" name="date" value="' + TODAY + '" required></label>' +
     '<label>Type<select class="pf-select" name="kind"><option value="practice">Practice test</option><option value="official">Official SAT</option></select></label>' +
@@ -2112,12 +2189,12 @@ R.sources = function () {
    each child's own view; a child only ever has their own view. Progress (cards, ratings,
    logs, ticks) is saved per child in the database and kept in this browser as a copy. */
 var ACCT = null, IS_PARENT = false, VIEW = null, STU = {}, SYNC_ON = false, DATA_UPD = null, DATA_SIG = '';
-var SYNC_KINDS = ['route', 'papers', 'sat', 'cards', 'topics', 'bprac', 'road', 'log', 'myq', 'fdone', 'redo', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'remind', 'brain'];
+var SYNC_KINDS = ['route', 'papers', 'sat', 'cards', 'topics', 'bprac', 'road', 'log', 'myq', 'fdone', 'redo', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'remind', 'brain', 'satm'];
 var OWNER = { route: 'a', papers: 'a', sat: 'a', cards: 'a', topics: 'a', bprac: 'b', road: 'b' };   // whole value belongs to one child
 var ARR = { papers: 1, sat: 1, bprac: 1, log: 1, myq: 1, reading: 1, reports: 1 };                                          // lists; log and myq carry .who
 var SERVER = {}, DIRTY = {}, FIRST = {}, SYNCST = { state: 'ok', at: null, err: '', checked: null, checkErr: false }, FLUSH_T = null;
 var FAM = null, UNLINK = null, FAMMSG = '', FAMBAD = false;
-var TAB_WHO = { alevel: 'a', notes: 'a', sat: 'a', formulas: 'a', maths: 'b', potd: 'b', ks3: 'b' };
+var TAB_WHO = { alevel: 'a', notes: 'a', sat: 'a', satm: 'a', formulas: 'a', maths: 'b', potd: 'b', ks3: 'b' };
 
 function kids() { if (VIEW) return [VIEW]; return ['a', 'b'].filter(function (w) { return !ACCT || STU[w]; }); }
 function canSee(w) { return kids().indexOf(w) >= 0; }
@@ -2148,7 +2225,7 @@ function isEmpty(v) { return v == null || (Array.isArray(v) ? !v.length : typeof
 function ownerOf(k, key, item) {
   if (OWNER[k]) return OWNER[k];
   if (ARR[k]) return (item && item.who) || 'a';
-  if (['fdone', 'goals', 'profile', 'pathdone', 'days', 'badges', 'skills', 'apps', 'remind', 'brain'].indexOf(k) >= 0) return String(key).split(':')[0];
+  if (['fdone', 'goals', 'profile', 'pathdone', 'days', 'badges', 'skills', 'apps', 'remind', 'brain', 'satm'].indexOf(k) >= 0) return String(key).split(':')[0];
   if (k === 'redo' || k === 'spaced') {
     var p = String(key).split(':')[0];
     if (p === 'mine') { var mq = (sget('myq', []) || []).filter(function (q) { return qid(q) === key; })[0]; return mq ? (mq.who || 'a') : 'a'; }
@@ -3213,6 +3290,7 @@ function todayExtras(w) {
   if (dow0 === 6) ex.push({ k: 'mock', t: 'Saturday: one timed past paper', s: 'Sit it on the Mock exams page; the score feeds Goals.', go: 'Open' });
   if (w === 'a' && dow0 === 5) ex.push({ k: 'sat', t: 'Friday: 45 minutes of SAT practice', s: 'One Reading and Writing set and one Math set in Bluebook.', go: '' });
   if (PZ) { var wp = wuPlan(w), wn = wuCount(w); ex.push({ k: 'brain', t: 'Brain warm-up: 3 puzzles', s: (wn ? wn + ' of 3 done · ' : 'About 5 minutes · ') + listAnd(wp.k.map(function (k) { return PZ_AREA[PZ.KINDS[k].ar].n; })), done: wuDoneOn(w), go: wn ? 'Continue' : 'Start' }); }
+  if (w === 'a' && SM) { var sn = smToday(w); ex.push({ k: 'satm', t: 'SAT maths: 5 questions', s: (sn ? Math.min(sn, 5) + ' of 5 done · ' : 'About 8 minutes · ') + 'mixed, at your level in each skill', done: sn >= 5, go: sn ? 'Continue' : 'Start' }); }
   if (w === 'b') ex.push({ k: 'read', t: 'Read for 15 minutes', s: 'Any book you enjoy. Log it on Reading & reports.', done: readFor(w).some(function (x) { return x.date === TODAY && x.min > 0; }), go: 'Log it' });
   if (P && P.stages[0]) {
     var dn = pathDone(), soon = P.stages[0].items.filter(function (it) { return it.d && !dn[w + ':' + it.id] && !isPast(it) && daysTo(first(it)) <= 21; })[0];
@@ -3237,6 +3315,8 @@ var BADGES = [
   { g: 'Practice', k: 'fix50', n: '50 questions fixed', m: 'fixed', t: 50 },
   { g: 'Practice', k: 'lock5', n: '5 mistakes locked in', d: 'still right at the 1-month check', m: 'locked', t: 5 }, { g: 'Practice', k: 'lock20', n: '20 mistakes locked in', d: 'still right at the 1-month check', m: 'locked', t: 20 },
   { g: 'Practice', k: 'won50', n: '50 marks won back', d: 'lost marks now marked Got it', m: 'wonMarks', t: 50 },
+  { g: 'Practice', w: 'a', k: 'sat50', n: '50 SAT maths questions', m: 'satq', t: 50 }, { g: 'Practice', w: 'a', k: 'sat250', n: '250 SAT maths questions', m: 'satq', t: 250 },
+  { g: 'Practice', w: 'a', k: 'satmod', n: 'First SAT maths module', d: '22 questions against the clock', m: 'satmods', t: 1 },
   { g: 'Practice', k: 'paper1', n: 'First timed paper', m: 'papers', t: 1 }, { g: 'Practice', k: 'paper5', n: '5 timed papers', m: 'papers', t: 5 },
   { g: 'Practice', k: 'paper10', n: '10 timed papers', m: 'papers', t: 10 }, { g: 'Practice', k: 'pb', n: 'Personal best', d: 'beat your best score on a paper', m: 'pbs', t: 1 },
   { g: 'Practice', w: 'a', k: 'cards25', n: '25 cards known', m: 'known', t: 25 }, { g: 'Practice', w: 'a', k: 'cards75', n: '75 cards known', m: 'known', t: 75 },
@@ -3263,6 +3343,7 @@ function metrics(w) {
   M.hours = logFor(w).reduce(function (s, r) { return s + (r.min || 0); }, 0) / 60;
   var rd = redoState(); M.fixed = stuQs(w).filter(function (q) { return qStatus(q) !== 'correct' && rd[qid(q)] === 2; }).length;
   var FS = fixStats(w); M.locked = FS.lock; M.wonMarks = FS.won;
+  M.satq = SM ? (smGet(w, 'n', {}).q || 0) : 0; M.satmods = SM ? smGet(w, 'mods', []).length : 0;
   var pp = w === 'a' ? (sget('papers', []) || []) : (sget('bprac', []) || []);
   M.papers = pp.length; M.pbs = pp.filter(function (x) { return x.pb; }).length;
   M.perfect = w === 'b' ? pp.filter(function (x) { return x.kind === 'Quick set' && x.score === x.outof; }).length : 0;
@@ -3705,6 +3786,9 @@ R.report = function () {
       ['Badges', bd.length ? bd.map(function (b) { return esc(b.n); }).join(', ') : 'none new'],
       ['Wellbeing', (sl.length ? 'sleep ' + h1(sl.reduce(function (a, b) { return a + b; }, 0) / sl.length) + ' h on average' : 'no sleep check-ins') + ' · exercise on ' + ex + ' day' + (ex === 1 ? '' : 's') + ' · ' + rest + ' rest day' + (rest === 1 ? '' : 's')]
     ];
+    if (w === 'a' && SM) { var sws = smStats(w, ws, we), smods = smGet(w, 'mods', []).filter(function (m) { return m.d >= ws && m.d <= we; }), weak = SM.SKILLS.map(function (s) { return { s: s, a: sws.sk[s.k] }; }).filter(function (x) { return x.a && x.a.n >= 3; }).sort(function (x, y) { return x.a.r / x.a.n - y.a.r / y.a.n; })[0];
+      rows.splice(3, 0, ['SAT maths', sws.all.n ? '<b>' + sws.all.n + '</b> question' + (sws.all.n === 1 ? '' : 's') + ' · ' + smPct(sws.all) + '% right' + (smods.length ? ' · ' + smods.length + ' timed module' + (smods.length === 1 ? '' : 's') + ', best ' + Math.max.apply(null, smods.map(function (m) { return m.c; })) + '/22' : '') +
+        (weak && weak.a.r / weak.a.n < 0.7 ? '<small>Weakest: ' + esc(weak.s.n) + ' (' + smPct(weak.a) + '% of ' + weak.a.n + ')</small>' : '') : 'none this week']); }
     if (w === 'a') { var ms = goalModels(w); if (ms.length) rows.push(['Goals', ms.map(function (m) { return esc(m.subj) + ': ' + (m.gap ? m.gap + ' marks to go' : 'reached') + ' (latest ' + m.last.m + '/' + m.last.x + ')'; }).join(' · ')]); }
     var up = upcoming(w, function (e) { return e.cat !== 'school' && !e.opt && daysTo(first(e)) <= 21; }).slice(0, 4);
     var flags = wn.notes.slice(); if (!last || dBetween(last, TODAY) >= 3) flags.unshift(last ? 'No study logged for ' + dBetween(last, TODAY) + ' days (last on ' + fmt(last) + ').' : 'Nothing logged on the site yet.');
@@ -4451,11 +4535,269 @@ function todayGo(w, k) {
   if (k === 'cards') { setNF({ u: 'all', k: 'all', t: 'all' }); ntStart(cardsTask().target || 10); return setTab('notes', true); }
   if (k === 'redo') { var q = redoQueue(w)[0]; if (q) { TODAYQ[w] = qid(q); delete TODAYQ[w + ':show']; } R.today(); var el = document.querySelector('.td-redo'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (k === 'focus') { tmSet({ w: w, subj: focusSubject(w), total: focusTarget(w) * 60, start: Date.now(), pausedAt: null, pausedFor: 0 }); R.today(); var tm = document.querySelector('.td-timer'); if (tm && tm.scrollIntoView) tm.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-  var to = { potd: 'potd', mock: 'mock', read: 'reading', road: 'roadmap', sat: 'sat', brain: 'puzzles' }[k];
+  var to = { potd: 'potd', mock: 'mock', read: 'reading', road: 'roadmap', sat: 'sat', brain: 'puzzles', satm: 'satm' }[k];
   if (to) { setTab(to, true); window.scrollTo(0, 0); }
 }
+/* ---------- SAT maths: unlimited SAT-style questions in the four Math areas, and timed 22-question modules ----------
+   Questions come from data/satmath.js (made from a seed and checked by tools/test_satmath.mjs). Practice is one
+   question at a time with the worked solution straight after; each skill has its own level (Easier, Medium,
+   Harder) that moves up after three right in a row and down after two wrong. A module is 22 questions in 35
+   minutes in the SAT's proportions, easier questions first; Module 1 is mixed and decides whether Module 2 is
+   harder or easier, as on the real test. Saved as progress kind 'satm', keys owned by the child:
+   'a:lv' {skill: [level, run]}, 'a:h' the last 600 answers [date, question id, right 1/0, seconds, 'p'|'m'],
+   'a:n' {q answered, r right} for all time, 'a:mods' the last 60 modules. A module in progress is kept on the
+   device only ('smrun'), so the clock keeps running if the page is closed. */
+var SM = window.SATMATH || null, SM_DOM = {}, SMUI = { sel: 'mix', cur: null, res: null, open: -1, conf: false, sess: [0, 0], msg: '' };
+if (SM) SM.DOMAINS.forEach(function (d) { SM_DOM[d.k] = d; });
+var SM_PACE = 95; // seconds per question on the real Math section: 70 minutes for 44 questions
+function smAll() { return sget('satm', {}) || {}; }
+function smGet(w, k, def) { var v = smAll()[w + ':' + k]; return v == null ? def : v; }
+function smSet(w, k, v) { var all = smAll(), na = {}; Object.keys(all).forEach(function (x) { na[x] = all[x]; }); if (v == null) delete na[w + ':' + k]; else na[w + ':' + k] = v; sset('satm', na); }
+function smCanSave(w) { return !ACCT || (STU[w] && writable(STU[w])); }
+function smLevel(w, sk) { var x = smGet(w, 'lv', {})[sk]; return x ? x[0] : 2; }
+function smStep(w, sk, ok) {
+  var lv = cp(smGet(w, 'lv', {})), x = lv[sk] ? lv[sk].slice() : [2, 0], res = 0;
+  if (ok) x[1] = Math.max(0, x[1]) + 1; else x[1] = Math.min(0, x[1]) - 1;
+  if (x[1] >= 3) { if (x[0] < 3) { x[0]++; res = x[0]; } x[1] = 0; } else if (x[1] <= -2) { if (x[0] > 1) { x[0]--; res = -x[0]; } x[1] = 0; }
+  lv[sk] = x; smSet(w, 'lv', lv); return res;
+}
+function smLog(w, list) {  // list of [question id, right, seconds, mode]
+  var h = smGet(w, 'h', []).slice(), n = cp(smGet(w, 'n', {}));
+  list.forEach(function (e) { h.push([TODAY, e[0], e[1] ? 1 : 0, Math.min(999, Math.round(e[2])), e[3]]); n.q = (n.q || 0) + 1; n.r = (n.r || 0) + (e[1] ? 1 : 0); });
+  smSet(w, 'h', h.slice(-600)); smSet(w, 'n', n);
+}
+// Accuracy and time over each skill's last 30 answers and each area's last 40.
+function smStats(w, from, to) {
+  var h = smGet(w, 'h', []), sk = {}, dm = {}, all = { n: 0, r: 0, t: 0 };
+  for (var i = h.length - 1; i >= 0; i--) {
+    var e = h[i], k = e[1].split(':')[0], S = SM.SK[k]; if (!S || (from && (e[0] < from || e[0] > to))) continue;
+    var a = sk[k] = sk[k] || { n: 0, r: 0, t: 0 }; if (from || a.n < 30) { a.n++; a.r += e[2]; a.t += e[3]; }
+    var b = dm[S.d] = dm[S.d] || { n: 0, r: 0, t: 0 }; if (from || b.n < 40) { b.n++; b.r += e[2]; b.t += e[3]; }
+    if (from || all.n < 50) { all.n++; all.r += e[2]; all.t += e[3]; }
+  }
+  return { sk: sk, dm: dm, all: all };
+}
+function smToday(w) { return smGet(w, 'h', []).filter(function (e) { return e[0] === TODAY; }).length; }
+function smPct(a) { return a && a.n ? Math.round(100 * a.r / a.n) : null; }
+function smSeed() { return TODAY.replace(/-/g, '') + Math.floor(Math.random() * 2176782336).toString(36); }
+function smPick(w, sel) {
+  var ks, sk, rnd = Math.random();
+  if (sel === 'weak') {
+    var st = smStats(w).sk, sc = SM.SKILLS.map(function (s) { var a = st[s.k]; return { k: s.k, v: !a || a.n < 3 ? 0.55 : a.r / a.n }; }).sort(function (x, y) { return x.v - y.v; });
+    sk = sc[Math.floor(rnd * 3)].k;
+  } else if (SM.SK[sel]) sk = sel;
+  else {
+    var d = SM_DOM[sel] ? sel : rnd < 0.35 ? 'alg' : rnd < 0.7 ? 'adv' : rnd < 0.85 ? 'psda' : 'geo';
+    ks = SM.SKILLS.filter(function (s) { return s.d === d; }); sk = ks[Math.floor(Math.random() * ks.length)].k;
+  }
+  return SM.make(sk, smLevel(w, sk), smSeed());
+}
+function smFigAlt(q) { var m = q.fig && /aria-label="([^"]*)"/.exec(q.fig); return m ? m[1] : ''; }
+// The question itself. The generator writes its own markup (fractions, powers, tables, figures); nothing in it comes from a person.
+function smBody(q) {
+  return '<div class="sm-q">' + q.q + '</div>' + (q.tab ? '<div class="sm-tabw">' + q.tab + '</div>' : '') + (q.fig ? q.fig : '');
+}
+function smHd(q, extra) {
+  var S = SM.SK[q.sk];
+  return '<div class="sm-hd"><span class="pf-badge gold">' + esc(SM_DOM[q.dm].n) + '</span><span class="sm-sk">' + esc(S.n) + '</span><span class="sm-lv">' + SM.LEVELS[q.l] + '</span>' + (extra || '') + '</div>';
+}
+function smSolution(q) { return '<ol class="sm-sol">' + q.s.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'; }
+function smRightAns(q) { return q.in === 'spr' ? esc(q.forms.join(' or ')) + (q.ans && q.ans !== q.forms[0] ? ' (' + q.ans + ')' : '') : '<b>' + 'ABCD'.charAt(q.a) + '</b> ' + q.o[q.a]; }
+
+/* practice */
+function smPracticeCard(w) {
+  var c = SMUI.cur;
+  if (!c || c.w !== w || c.sel !== SMUI.sel) { c = SMUI.cur = { w: w, sel: SMUI.sel, q: smPick(w, SMUI.sel), t0: Date.now(), done: false }; SMUI.msg = ''; }
+  var q = c.q, h = '<div class="pf-card sm-card" data-qid="' + esc(q.id) + '">' + smHd(q, '<span class="sm-ct">' + (SMUI.sess[1] ? SMUI.sess[0] + ' of ' + SMUI.sess[1] + ' right this session' : 'One try, like the real test') + '</span>') + smBody(q);
+  if (q.in === 'mc') {
+    h += '<div class="po-opts sm-opts">' + q.o.map(function (o, i) {
+      var cls = c.done ? (i === q.a ? ' right' : i === c.pick ? ' wrong' : '') : '';
+      return '<button class="po-opt' + cls + '" data-act="smans" data-v="' + i + '"' + (c.done ? ' disabled' : '') + '><b>' + 'ABCD'.charAt(i) + '</b><span>' + o + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    h += c.done ? '<p class="sm-typed">You typed <b>' + esc(c.pick) + '</b>.</p>'
+      : '<form class="sc-form sm-spr" data-form="smin"><label>Your answer<input class="pf-input" name="v" autocomplete="off" inputmode="text" maxlength="8" placeholder="e.g. 7/2 or 3.5" aria-describedby="smSprHelp"></label><button class="pf-btn" type="submit">Check</button></form>' +
+        '<p class="pf-note" id="smSprHelp">Type a number, a fraction like 7/2 or a decimal like 3.5. No mixed numbers, as on the SAT.</p>';
+  }
+  if (!c.done && SMUI.msg) h += '<div class="po-res" role="status">' + esc(SMUI.msg) + '</div>';
+  if (c.done) {
+    h += '<div class="po-res' + (c.ok ? ' ok' : '') + '" role="status"><b>' + (c.ok ? 'Right.' : 'Not this time.') + '</b> ' + (c.ok ? '' : 'The answer is ' + smRightAns(q) + '.') + (c.lvl ? ' <span class="sm-up">' + esc(c.lvl) + '</span>' : '') + '</div>' + smSolution(q) +
+      '<div class="sc-form sm-btns"><button class="pf-btn" data-act="smnext">Next question</button>' + (tutorOn(w) ? '<button class="sc-tutor" data-act="smtutor">' + TUTOR_ICON + 'Ask the tutor about this</button>' : '') + '</div>';
+  }
+  return h + '</div>';
+}
+function smAnswer(w, inp) {
+  var c = SMUI.cur; if (!c || c.done) return;
+  var res = SM.check(c.q, inp);
+  if (res.err) { SMUI.msg = res.err; return R.satm(); }
+  if (res.short) { SMUI.msg = 'Close, but too few decimal places: give as many as fit (like .6667) or the exact fraction.'; return R.satm(); }
+  c.done = true; c.ok = !!res.ok; c.pick = c.q.in === 'mc' ? +inp : String(inp).trim(); SMUI.msg = '';
+  SMUI.sess[1]++; if (c.ok) SMUI.sess[0]++;
+  if (smCanSave(w)) {
+    smLog(w, [[c.q.id, c.ok, (Date.now() - c.t0) / 1000, 'p']]);
+    var mv = smStep(w, c.q.sk, c.ok);
+    if (mv > 0) c.lvl = 'Moving up to ' + SM.LEVELS[mv].toLowerCase() + ' questions in this skill.'; else if (mv < 0) c.lvl = 'Next one in this skill will be ' + SM.LEVELS[-mv].toLowerCase() + '.';
+    checkBadges();
+  }
+  R.satm();
+}
+function smTutor(w, q, given) {
+  if (!STU[w]) return;
+  var t = 'Can you explain this SAT maths question?\n\n' + SM.plain(q.q) + (q.tab ? '\n' + SM.plain(q.tab) : '') + (q.fig ? '\n(Figure: ' + smFigAlt(q) + ')' : '');
+  if (q.in === 'mc') t += '\n' + q.o.map(function (o, i) { return 'ABCD'.charAt(i) + ') ' + SM.plain(o); }).join('\n');
+  t += '\n\n' + (given ? 'My answer: ' + given + '. ' : '') + 'The correct answer is ' + SM.answerText(q) + '.';
+  if (t.length > 1150) t = t.slice(0, 1140) + '…';
+  openAskChat(w, null, true); if (CHAT) { CHAT.draft = t; renderChat(); }
+}
+
+/* timed module */
+function smRun() { return rawLocal('smrun'); }
+function smModuleIds(kind) {
+  var sks = SM.moduleMix(22, Math.random), lv = kind === 'hard' ? [2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] : kind === 'easy' ? [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] : [1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3];
+  for (var i = sks.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = sks[i]; sks[i] = sks[j]; sks[j] = t; }
+  return sks.map(function (k, i) { return SM.make(k, lv[i], smSeed() + i).id; });
+}
+function smStart(w, mod, kind) {
+  SMUI.res = null; SMUI.conf = false;
+  setLocal('smrun', { w: w, mod: mod, kind: kind, ids: smModuleIds(kind), ans: {}, flag: {}, i: 0, start: Date.now(), min: 35 });
+  R.satm(); window.scrollTo(0, 0);
+}
+function smLeft(run) { return Math.max(0, run.min * 60 - (Date.now() - run.start) / 1000); }
+function smModuleHtml(run) {
+  var q = SM.fromId(run.ids[run.i]), a = run.ans[run.i], left = smLeft(run), nAns = Object.keys(run.ans).filter(function (k) { return run.ans[k] !== '' && run.ans[k] != null; }).length;
+  var h = '<div class="pf-card sm-mod"><div class="pf-ch"><div><h2>Module ' + run.mod + (run.mod === 2 ? ' · ' + (run.kind === 'hard' ? 'harder' : 'easier') : '') + ' · 22 questions</h2><p class="pf-note">' + nAns + ' of 22 answered. Desmos and the reference sheet are allowed, as on the SAT.</p></div>' +
+    '<div class="sm-clock"><span class="sm-left" id="smLeft" role="timer" aria-label="Time left">' + tmFmt(left) + '</span><a class="sc-qlink" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos</a></div></div>' +
+    '<div class="sm-nav" role="group" aria-label="Questions">' + run.ids.map(function (id, i) { var done = run.ans[i] !== undefined && run.ans[i] !== ''; return '<button data-act="smgo" data-v="' + i + '" class="' + (done ? 'done' : '') + (run.flag[i] ? ' flag' : '') + '" aria-current="' + (i === run.i) + '" aria-label="Question ' + (i + 1) + (done ? ', answered' : '') + (run.flag[i] ? ', marked for review' : '') + '">' + (i + 1) + '</button>'; }).join('') + '</div></div>';
+  h += '<div class="pf-card sm-card" data-qid="' + esc(q.id) + '"><div class="sm-hd"><span class="sm-qn">Question ' + (run.i + 1) + ' of 22</span><button class="sc-qlink" data-act="smflag">' + (run.flag[run.i] ? 'Unmark' : 'Mark for review') + '</button></div>' + smBody(q);
+  if (q.in === 'mc') h += '<div class="po-opts sm-opts">' + q.o.map(function (o, i) { return '<button class="po-opt' + (a === i ? ' pick' : '') + '" data-act="smmc" data-v="' + i + '" aria-pressed="' + (a === i) + '"><b>' + 'ABCD'.charAt(i) + '</b><span>' + o + '</span></button>'; }).join('') + '</div>';
+  else h += '<div class="sc-form sm-spr"><label>Your answer<input class="pf-input" id="smSpr" autocomplete="off" maxlength="8" value="' + esc(a == null ? '' : a) + '" placeholder="e.g. 7/2 or 3.5"></label></div><p class="pf-note">Saved as you type. A number, a fraction like 7/2, or a decimal like 3.5.</p>';
+  h += '<div class="sc-form sm-btns"><button class="pf-btn ghost" data-act="smgo" data-v="' + (run.i - 1) + '"' + (run.i ? '' : ' disabled') + '>Back</button>' +
+    (run.i < 21 ? '<button class="pf-btn" data-act="smgo" data-v="' + (run.i + 1) + '">Next</button>' : '') + '<button class="pf-btn' + (run.i < 21 ? ' ghost' : '') + '" data-act="smfin">Finish the module</button></div>';
+  if (SMUI.conf) {
+    var blank = 22 - nAns;
+    h += '<div class="po-res" role="alert">' + (blank ? blank + ' question' + (blank === 1 ? ' is' : 's are') + ' unanswered. ' : '') + 'Finish now? You cannot change answers after this.' +
+      '<div class="sc-form" style="margin:8px 0 0"><button class="pf-btn" data-act="smfin" data-v="yes">Finish</button><button class="pf-btn ghost" data-act="smfin" data-v="no">Keep going</button></div></div>';
+  }
+  return h + '</div>' + smRefSheet();
+}
+function smFinish() {
+  var run = smRun(); if (!run) return;
+  var w = run.w, by = {}, c = 0, items = [], used = Math.min(run.min * 60, (Date.now() - run.start) / 1000);
+  run.ids.forEach(function (id, i) {
+    var q = SM.fromId(id), a = run.ans[i], ok = a !== undefined && a !== '' && !!SM.check(q, a).ok;
+    var b = by[q.dm] = by[q.dm] || [0, 0]; b[1]++; if (ok) { b[0]++; c++; }
+    items.push({ id: id, a: a === undefined ? null : a, ok: ok });
+  });
+  var rec = { d: TODAY, m: run.mod, k: run.kind, n: 22, c: c, by: by, min: Math.round(used / 60) };
+  if (smCanSave(w)) {
+    smLog(w, items.map(function (it) { return [it.id, it.ok, used / 22, 'm']; }));
+    smSet(w, 'mods', smGet(w, 'mods', []).concat([rec]).slice(-60));
+  }
+  SMUI.res = { w: w, mod: run.mod, kind: run.kind, c: c, by: by, mins: rec.min, items: items, next: run.mod === 1 ? (c >= 15 ? 'hard' : 'easy') : null, prev: run.prev || null };
+  SMUI.open = -1; SMUI.conf = false; setLocal('smrun', null);
+  checkBadges(); R.satm(); if (sget('tab', '') === 'satm') window.scrollTo(0, 0);
+}
+function smBar(c, n) { return '<span class="sm-bar" role="img" aria-label="' + c + ' of ' + n + ' right"><i style="width:' + (n ? 100 * c / n : 0) + '%"></i></span>'; }
+function smResultHtml(R0) {
+  var h = '<div class="pf-kpis">' + kpi('Module ' + R0.mod + (R0.mod === 2 ? ' (' + (R0.kind === 'hard' ? 'harder' : 'easier') + ')' : ''), String(R0.c), '/ 22', Math.round(100 * R0.c / 22) + '% right · ' + R0.mins + ' of 35 minutes') +
+    (R0.prev ? kpi('Whole Math section', String(R0.prev.c + R0.c), '/ 44', 'Module 1: ' + R0.prev.c + ' · Module 2: ' + R0.c) : '') + '</div>';
+  h += '<div class="pf-grid wide"><div class="pf-card"><h2>By area</h2><ul class="sm-rows">' + SM.DOMAINS.filter(function (d) { return R0.by[d.k]; }).map(function (d) {
+    var b = R0.by[d.k]; return '<li><span class="t">' + esc(d.n) + '</span>' + smBar(b[0], b[1]) + '<span class="n"><b>' + b[0] + '</b> of ' + b[1] + '</span></li>'; }).join('') + '</ul>' +
+    (R0.next ? '<p class="pf-note">' + (R0.next === 'hard' ? R0.c + ' of 22 is strong enough to unlock the harder Module 2, as on the real test: that is where the top scores are.' : 'On the real test, ' + R0.c + ' of 22 would lead to the easier Module 2. Fix the misses below, then try again.') + '</p>' +
+      '<div class="sc-form"><button class="pf-btn" data-act="smstart" data-v="2" data-k="' + R0.next + '">Start Module 2 (' + (R0.next === 'hard' ? 'harder' : 'easier') + ')</button><button class="pf-btn ghost" data-act="smdone">Back to practice</button></div>'
+      : '<div class="sc-form"><button class="pf-btn" data-act="smdone">Back to practice</button></div>') +
+    '<p class="pf-note" style="margin-bottom:0">This is practice, not a scaled score: for a 200–800 score, take a full test in Bluebook.</p></div>';
+  h += '<div class="pf-card"><h2>Review</h2><p class="pf-note">Click a question to see the working.</p><ol class="sm-rev">' + R0.items.map(function (it, i) {
+    var q = SM.fromId(it.id), open = SMUI.open === i, given = it.a === null ? 'No answer' : q.in === 'mc' ? 'ABCD'.charAt(+it.a) : String(it.a);
+    return '<li class="' + (it.ok ? 'ok' : 'bad') + (open ? ' open' : '') + '"><button class="sm-revb" data-act="smrev" data-v="' + i + '" aria-expanded="' + open + '"><span class="m">' + (it.ok ? '✓' : '✗') + '</span><span class="t">' + (i + 1) + '. ' + esc(SM.SK[q.sk].n) + '</span><span class="g">' + esc(given) + '</span></button>' +
+      (open ? '<div class="sm-revd">' + smBody(q) + (q.in === 'mc' ? '<ol class="sm-olist">' + q.o.map(function (o, k) { return '<li class="' + (k === q.a ? 'right' : k === +it.a ? 'wrong' : '') + '"><b>' + 'ABCD'.charAt(k) + '</b> ' + o + '</li>'; }).join('') + '</ol>' : '') +
+        '<p class="sm-typed">Answer: ' + smRightAns(q) + (q.in === 'spr' ? ' · you typed ' + esc(given) : '') + '</p>' + smSolution(q) + (tutorOn(R0.w) ? '<button class="sc-tutor" data-act="smtutorrev" data-v="' + i + '">' + TUTOR_ICON + 'Ask the tutor about this</button>' : '') + '</div>' : '') + '</li>';
+  }).join('') + '</ol></div></div>';
+  return h;
+}
+function smRefSheet() {
+  return '<details class="pf-card sm-ref"><summary>Reference sheet</summary><ul>' + [
+    'Circle: area π<i>r</i>², circumference 2π<i>r</i>. A full turn is 360°, or 2π radians.',
+    'Rectangle: area <i>lw</i>. Triangle: area ½<i>bh</i>. The angles of a triangle add up to 180°.',
+    'Pythagorean theorem: <i>c</i>² = <i>a</i>² + <i>b</i>².',
+    'Special right triangles: 30°-60°-90° has sides <i>x</i>, <i>x</i>√3, 2<i>x</i>; 45°-45°-90° has sides <i>s</i>, <i>s</i>, <i>s</i>√2.',
+    'Volume: box <i>lwh</i>; cylinder π<i>r</i>²<i>h</i>; sphere ⁴⁄₃π<i>r</i>³; cone ⅓π<i>r</i>²<i>h</i>; pyramid ⅓<i>lwh</i>.'].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>';
+}
+
+/* progress */
+function smProgressHtml(w) {
+  var st = smStats(w), n = smGet(w, 'n', {}), mods = smGet(w, 'mods', []), ws = weekStart(TODAY), wk = smGet(w, 'h', []).filter(function (e) { return e[0] >= ws; }).length;
+  var best = mods.reduce(function (m, x) { return Math.max(m, x.c); }, -1), lvl = smGet(w, 'lv', {});
+  var h = '<div class="pf-over">Progress</div><div class="pf-kpis">' +
+    kpi('Questions answered', String(n.q || 0), '', wk + ' this week · ' + smToday(w) + ' today') +
+    kpi('Right', st.all.n ? smPct(st.all) + '%' : '—', '', st.all.n ? 'over the last ' + st.all.n + ' answers' : 'answer a few to see this') +
+    kpi('Time per question', st.all.n ? String(Math.round(st.all.t / st.all.n)) : '—', st.all.n ? 'sec' : '', 'the SAT allows about ' + SM_PACE + ' seconds') +
+    kpi('Best module', best >= 0 ? String(best) : '—', best >= 0 ? '/ 22' : '', mods.length ? mods.length + ' module' + (mods.length === 1 ? '' : 's') + ' done' : 'try one when ready') + '</div>';
+  h += '<div class="pf-grid wide"><div class="pf-card"><h2>By area</h2><p class="pf-note">Share right over each area\'s last 40 answers. On the SAT, Algebra and Advanced Math are about 35% each, the other two about 15% each.</p><ul class="sm-rows">' + SM.DOMAINS.map(function (d) {
+    var a = st.dm[d.k]; return '<li><span class="t">' + esc(d.n) + '</span>' + smBar(a ? a.r : 0, a ? a.n : 0) + '<span class="n">' + (a ? '<b>' + smPct(a) + '%</b> of ' + a.n : 'not yet') + '</span><button class="sc-qlink" data-act="smsel" data-v="' + d.k + '">Practise</button></li>'; }).join('') + '</ul></div>';
+  h += '<div class="pf-card"><h2>By skill</h2><div class="pf-scroll" style="max-height:440px"><table class="pf-table sm-skt"><thead><tr><th>Skill</th><th>Level</th><th class="r">Right</th><th></th></tr></thead><tbody>' +
+    SM.SKILLS.map(function (s) { var a = st.sk[s.k], p = smPct(a); return '<tr' + (a && a.n >= 3 && p < 60 ? ' class="weak"' : '') + '><td>' + esc(s.n) + '<small>' + esc(SM_DOM[s.d].n) + '</small></td><td>' + SM.LEVELS[lvl[s.k] ? lvl[s.k][0] : 2] + '</td><td class="r">' + (a ? p + '% <small>of ' + a.n + '</small>' : '—') + '</td><td class="r"><button class="sc-qlink" data-act="smsel" data-v="' + s.k + '">Practise</button></td></tr>'; }).join('') +
+    '</tbody></table></div></div></div>';
+  if (mods.length) h += '<div class="pf-card"><h2>Modules</h2><div class="pf-scroll"><table class="pf-table"><thead><tr><th>Date</th><th>Module</th><th class="r">Score</th><th class="r">Minutes</th>' + SM.DOMAINS.map(function (d) { return '<th class="r">' + esc(d.n.split(' ')[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    mods.slice().reverse().slice(0, 12).map(function (m) { return '<tr><td class="nw">' + fmt(m.d) + '</td><td>' + m.m + (m.m === 2 ? ' · ' + (m.k === 'hard' ? 'harder' : 'easier') : '') + '</td><td class="r strong">' + m.c + ' / ' + m.n + '</td><td class="r">' + m.min + '</td>' + SM.DOMAINS.map(function (d) { var b = m.by[d.k]; return '<td class="r">' + (b ? b[0] + '/' + b[1] : '—') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div>';
+  return h;
+}
+// A short card for the SAT page.
+function smSatCard() {
+  if (!SM || !STU.a && ACCT) return '';
+  var st = smStats('a'), n = smGet('a', 'n', {});
+  return '<div class="pf-card"><div class="pf-ch"><div><h2>SAT maths practice on this site</h2><p class="pf-note">' + (n.q ? (n.q + ' questions answered, ' + smPct(st.all) + '% right recently.') : 'Unlimited SAT-style questions in the four Math areas, and timed modules.') + '</p></div><button class="pf-btn ghost" data-act="tab" data-tab="satm">Open SAT maths</button></div>' +
+    (n.q ? '<ul class="sm-rows">' + SM.DOMAINS.map(function (d) { var a = st.dm[d.k]; return '<li><span class="t">' + esc(d.n) + '</span>' + smBar(a ? a.r : 0, a ? a.n : 0) + '<span class="n">' + (a ? '<b>' + smPct(a) + '%</b> of ' + a.n : 'not yet') + '</span></li>'; }).join('') + '</ul>' : '') + '</div>';
+}
+
+R.satm = function () {
+  var el = document.getElementById('t-satm'), w = 'a';
+  if (!SM) { el.innerHTML = '<div class="pf-empty">The SAT maths questions did not load. Reload the page.</div>'; return; }
+  var run = smRun();
+  if (run && run.w === w) { el.innerHTML = smModuleHtml(run); return; }
+  if (SMUI.res && SMUI.res.w === w) { el.innerHTML = smResultHtml(SMUI.res) + smProgressHtml(w); return; }
+  var mods = smGet(w, 'mods', []), last = mods[mods.length - 1], next2 = last && last.m === 1 && last.d === TODAY ? (last.c >= 15 ? 'hard' : 'easy') : null;
+  var h = '<p class="pf-note sm-intro">SAT-style maths questions in the four areas the SAT tests, made fresh every time and checked by computer, so they never run out. Practice moves up or down a level in each skill as you go; a timed module is 22 questions in 35 minutes, half of the real Math section.</p>';
+  h += '<div class="sm-top"><div><div class="sc-form sm-ctl"><label>Practise<select class="pf-select" data-act="smsel" aria-label="What to practise">' +
+    '<option value="mix"' + (SMUI.sel === 'mix' ? ' selected' : '') + '>Mixed, in SAT proportions</option><option value="weak"' + (SMUI.sel === 'weak' ? ' selected' : '') + '>Weakest skills first</option>' +
+    SM.DOMAINS.map(function (d) { return '<optgroup label="' + esc(d.n) + '"><option value="' + d.k + '"' + (SMUI.sel === d.k ? ' selected' : '') + '>All of ' + esc(d.n) + '</option>' +
+      SM.SKILLS.filter(function (s) { return s.d === d.k; }).map(function (s) { return '<option value="' + s.k + '"' + (SMUI.sel === s.k ? ' selected' : '') + '>' + esc(s.n) + '</option>'; }).join('') + '</optgroup>'; }).join('') +
+    '</select></label><a class="sc-qlink" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos</a></div>' + smPracticeCard(w) + '</div>';
+  h += '<div><div class="pf-card"><h2>Timed module</h2><p class="pf-note">22 questions in 35 minutes, about ' + SM_PACE + ' seconds each, with Desmos and the reference sheet, as on the SAT. Module 1 mixes easier and harder questions; scoring 15 or more unlocks a harder Module 2, as the real test does.</p>' +
+    (smCanSave(w) ? '<div class="sc-form">' + (next2 ? '<button class="pf-btn" data-act="smstart" data-v="2" data-k="' + next2 + '">Start Module 2 (' + (next2 === 'hard' ? 'harder' : 'easier') + ')</button><button class="pf-btn ghost" data-act="smstart" data-v="1">New Module 1</button>' : '<button class="pf-btn" data-act="smstart" data-v="1">Start Module 1</button>') + '</div>' : '<p class="pf-note">Only MK or a parent can start a module.</p>') +
+    '</div>' + smRefSheet() + '</div></div>';
+  el.innerHTML = h + smProgressHtml(w);
+};
+function smClick(a, b, v) {
+  if (a.indexOf('sm') !== 0 || !SM) return false;
+  var w = 'a', run = smRun();
+  if (a === 'smans') { smAnswer(w, v); return true; }
+  if (a === 'smnext') { SMUI.cur = null; R.satm(); var cd = document.querySelector('#t-satm .sm-card'); if (cd && cd.scrollIntoView) cd.scrollIntoView({ block: 'nearest' }); return true; }
+  if (a === 'smsel') { SMUI.sel = v; SMUI.cur = null; SMUI.res = null; if (sget('tab', '') !== 'satm') setTab('satm', true); else R.satm(); window.scrollTo(0, 0); return true; }
+  if (a === 'smtutor') { var c = SMUI.cur; if (c && c.done) smTutor(w, c.q, c.q.in === 'mc' ? 'ABCD'.charAt(c.pick) : c.pick); return true; }
+  if (a === 'smtutorrev') { var it = SMUI.res && SMUI.res.items[+v]; if (it) { var q = SM.fromId(it.id); smTutor(w, q, it.a === null ? '' : q.in === 'mc' ? 'ABCD'.charAt(+it.a) : String(it.a)); } return true; }
+  if (a === 'smstart') { var mod = +v || 1, prev = null; if (mod === 2) { var mods = smGet(w, 'mods', []), l = mods[mods.length - 1]; prev = SMUI.res && SMUI.res.mod === 1 ? { c: SMUI.res.c } : l && l.m === 1 ? { c: l.c } : null; }
+    smStart(w, mod, mod === 1 ? 'mix' : b.getAttribute('data-k') || 'hard'); var r2 = smRun(); if (r2 && prev) { r2.prev = prev; setLocal('smrun', r2); } return true; }
+  if (a === 'smdone') { SMUI.res = null; R.satm(); window.scrollTo(0, 0); return true; }
+  if (a === 'smrev') { SMUI.open = SMUI.open === +v ? -1 : +v; R.satm(); return true; }
+  if (!run) return true;
+  if (a === 'smmc') { run.ans[run.i] = +v; setLocal('smrun', run); R.satm(); return true; }
+  if (a === 'smgo') { var i = +v; if (i >= 0 && i < 22) { run.i = i; SMUI.conf = false; setLocal('smrun', run); R.satm(); } return true; }
+  if (a === 'smflag') { run.flag[run.i] = !run.flag[run.i]; setLocal('smrun', run); R.satm(); return true; }
+  if (a === 'smfin') { if (v === 'yes') smFinish(); else { SMUI.conf = v !== 'no'; R.satm(); } return true; }
+  return true;
+}
+function smTyped(val) { var run = smRun(); if (!run) return; run.ans[run.i] = String(val).trim(); setLocal('smrun', run); var nb = document.querySelector('.sm-nav button[aria-current="true"]'); if (nb) nb.classList.toggle('done', !!run.ans[run.i]); }
+setInterval(function () {
+  var run = SM && smRun(); if (!run) return;
+  var left = smLeft(run), el = document.getElementById('smLeft');
+  if (el) { el.textContent = tmFmt(left); el.classList.toggle('low', left < 300); }
+  if (left <= 0) smFinish();
+}, 1000);
+
 function newClick(a, b, v) {
   if (pzClick(a, b, v)) return true;
+  if (smClick(a, b, v)) return true;
   var w = b.getAttribute('data-w'), t, r;
   if (a === 'sec') {
     var sec = SECTIONS.filter(function (s) { return s[0] === b.getAttribute('data-sec'); })[0], tabs = sec ? secTabs(sec) : [];
@@ -4497,6 +4839,7 @@ function newClick(a, b, v) {
 }
 function newSubmit(kind, f, fd, g) {
   if (pzSubmit(kind, f, fd, g)) return true;
+  if (kind === 'smin') { smAnswer('a', g('v')); return true; }
   if (kind === 'mockstart') {
     var w = mockW(), def = mockDef(w, g('k')); if (!def) return true;
     QSRES = null; setLocal('mockrun', { w: w, k: def.k, label: g('label').slice(0, 40), min: def.min, max: def.max, start: Date.now(), onscreen: !!def.onscreen, set: def.onscreen ? quickSetIds() : [], ans: {} });
@@ -4608,7 +4951,7 @@ app.addEventListener('click', function (ev) {
   if (a === 'ics') return makeIcs();
   if (a === 'backup') {
     var out = { app: 'study-companion', v: 1, saved: new Date().toISOString(), data: {} };
-    ['topics', 'route', 'papers', 'sat', 'bprac', 'road', 'log', 'redo', 'myq', 'fdone', 'cards', 'nf', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'brain'].forEach(function (k) { var x = sget(k, null); if (x != null) out.data[k] = x; });
+    ['topics', 'route', 'papers', 'sat', 'bprac', 'road', 'log', 'redo', 'myq', 'fdone', 'cards', 'nf', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'brain', 'satm'].forEach(function (k) { var x = sget(k, null); if (x != null) out.data[k] = x; });
     return download('study-companion-backup-' + TODAY + '.json', JSON.stringify(out, null, 1), 'application/json');
   }
 });
@@ -4616,6 +4959,7 @@ app.addEventListener('change', function (ev) {
   var t = ev.target, a = t.getAttribute && t.getAttribute('data-act'); if (!a) return;
   if (a === 'view') return setView(t.value);
   if (a === 'pzsel') return pzChange(t);
+  if (a === 'smsel') return smClick('smsel', t, t.value);
   if (a === 'chatpick' && CHAT && CHAT.kind === 'general') return openAskChat(CHAT.w, t.value || null, !t.value);
   if (a === 'dcat') { sset('dcat', t.value); return refresh(); }
   if (a === 'qpaper') { setQF({ paper: t.value }); return refresh(); }
@@ -4633,7 +4977,7 @@ app.addEventListener('change', function (ev) {
       var msg = document.getElementById('bkMsg');
       try {
         var o = JSON.parse(fr.result); if (!o || o.app !== 'study-companion' || typeof o.data !== 'object') throw new Error('not a backup');
-        Object.keys(o.data).forEach(function (k) { if (['topics', 'route', 'papers', 'sat', 'bprac', 'road', 'log', 'redo', 'myq', 'fdone', 'cards', 'nf', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'brain'].indexOf(k) >= 0) sset(k, o.data[k]); });
+        Object.keys(o.data).forEach(function (k) { if (['topics', 'route', 'papers', 'sat', 'bprac', 'road', 'log', 'redo', 'myq', 'fdone', 'cards', 'nf', 'goals', 'profile', 'pathdone', 'days', 'badges', 'spaced', 'skills', 'reading', 'reports', 'apps', 'brain', 'satm'].indexOf(k) >= 0) sset(k, o.data[k]); });
         refresh(); document.getElementById('bkMsg').textContent = 'Restored the backup from ' + fmt(String(o.saved).slice(0, 10)) + '.';
       } catch (e) { if (msg) msg.textContent = 'That file is not a Study Companion backup.'; }
     };
@@ -4689,7 +5033,7 @@ app.addEventListener('submit', function (ev) {
   }
   refresh();
 });
-app.addEventListener('input', function (ev) { var ct = ev.target; if (ct.classList && ct.classList.contains('kk-in')) return pzInputEv(ct); if (ct.getAttribute && ct.getAttribute('data-cc')) { var cl = ct.form && ct.form.querySelector('.ap-cc[data-for="' + ct.name + '"]'); if (cl) cl.textContent = ct.value.length + ' / ' + ct.getAttribute('data-cc'); } if (ct.getAttribute && ct.getAttribute('data-wc')) { var wl = ct.form && ct.form.querySelector('.ap-cc[data-wfor="' + ct.name + '"]'); if (wl) wl.textContent = wc(ct.value) + ' words'; } if (ev.target.id === 'qSearch') { sset('qtext', ev.target.value); rQList(); } if (ev.target.id === 'chatIn' && CHAT) CHAT.draft = ev.target.value; });
+app.addEventListener('input', function (ev) { var ct = ev.target; if (ct.classList && ct.classList.contains('kk-in')) return pzInputEv(ct); if (ct.getAttribute && ct.getAttribute('data-cc')) { var cl = ct.form && ct.form.querySelector('.ap-cc[data-for="' + ct.name + '"]'); if (cl) cl.textContent = ct.value.length + ' / ' + ct.getAttribute('data-cc'); } if (ct.getAttribute && ct.getAttribute('data-wc')) { var wl = ct.form && ct.form.querySelector('.ap-cc[data-wfor="' + ct.name + '"]'); if (wl) wl.textContent = wc(ct.value) + ' words'; } if (ev.target.id === 'qSearch') { sset('qtext', ev.target.value); rQList(); } if (ev.target.id === 'chatIn' && CHAT) CHAT.draft = ev.target.value; if (ev.target.id === 'smSpr') smTyped(ev.target.value); });
 app.addEventListener('keydown', function (ev) {
   if (ev.target.id === 'chatIn' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); sendChat(ev.target.value); }
   else if (ev.key === 'Escape' && CHAT) closeChat();

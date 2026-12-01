@@ -25,7 +25,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 
 // Progress the site keeps per child. Anything else is refused.
 export const PROGRESS_KINDS = ["route", "papers", "sat", "cards", "topics", "bprac", "road", "log", "myq", "fdone", "redo", "goals", "profile", "pathdone",
-  "days", "badges", "spaced", "skills", "reading", "reports", "apps", "remind", "brain"];
+  "days", "badges", "spaced", "skills", "reading", "reports", "apps", "remind", "brain", "satm"];
 const MAX_PROGRESS_BYTES = 300_000;
 
 export default {
