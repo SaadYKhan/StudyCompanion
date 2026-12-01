@@ -34,9 +34,44 @@ var SKILLS = [
   { k: 'area', d: 'geo', n: 'Area and volume' },
   { k: 'angles', d: 'geo', n: 'Lines, angles and triangles' },
   { k: 'trig', d: 'geo', n: 'Right triangles and trigonometry' },
-  { k: 'circ', d: 'geo', n: 'Circles' }
+  { k: 'circ', d: 'geo', n: 'Circles' },
+  { k: 'rtri', d: 'geo', n: 'Right triangles (Pythagorean theorem)' }
 ];
 var SK = {}; SKILLS.forEach(function (s) { SK[s.k] = s; });
+// What each skill is about, in a sentence or two, shown above practice questions.
+var INTRO = {
+  lin1: 'Find the value that makes both sides equal. Do the same thing to both sides, one step at a time, until the letter is on its own.',
+  lin2: 'An equation such as 3x + 2y = 18 links two amounts. Put in the one you know and solve for the other.',
+  linf: 'A linear function goes up (or down) by the same amount every time x goes up by 1: that amount is the slope. Its value at x = 0 is where it starts.',
+  sys: 'Two equations with the same two unknowns. Find the one pair of values that makes both true: substitute one into the other, or add or subtract the equations to remove a letter.',
+  ineq: 'Like an equation but with <, >, ≤ or ≥. Solve it the same way, but flip the sign if you multiply or divide both sides by a negative number.',
+  equiv: 'Rewrite an expression without changing its value: expand brackets, collect like terms, factorise, and use the rules for powers.',
+  nonlin: 'Equations with x² or other powers. The main tools are square roots, factorising, and a few facts about quadratics.',
+  nfun: 'Functions that curve. A quadratic (with x²) makes a U shape; an exponential multiplies by the same number at each step.',
+  ratio: 'A ratio compares amounts; a rate is an amount per unit, such as per hour. Work out the amount for 1, then scale up.',
+  pct: 'Percent means out of 100, so 35% of a number is 0.35 times it. A percent change is always compared with the original amount.',
+  data1: 'The mean is the total divided by how many values there are; the median is the middle value once they are in order.',
+  data2: 'A scatterplot shows pairs of values as points. A line of best fit shows the trend and lets you predict values.',
+  prob: 'Probability = the number of outcomes you want ÷ the number of possible outcomes. In a table, first decide which row or column counts as all of them.',
+  infer: 'A random sample lets you estimate something about a whole population; the margin of error gives the range the true value plausibly lies in.',
+  claims: 'Random assignment to groups lets you say one thing causes another; random selection lets you apply the result to the whole population.',
+  area: 'Area counts the squares that fit inside a flat shape; volume counts the cubes that fit inside a solid. Each shape has its own formula.',
+  angles: 'Angles on a straight line add up to 180°, and so do the angles in a triangle. Parallel lines crossed by another line make equal angles.',
+  trig: 'In a right triangle, sine, cosine and tangent compare two sides as seen from one of the acute angles. Pythagoras links all three sides.',
+  circ: 'Area πr² and circumference 2πr. An arc or sector is a fraction of the whole circle: the central angle over 360°.',
+  rtri: 'In a right triangle the two shorter sides squared add up to the longest side squared: a² + b² = c². The longest side, opposite the right angle, is the hypotenuse.'
+};
+// The tests. Each lists its skills, its mix of areas (from the College Board's specifications) and any question types it leaves out.
+// For the PSAT 8/9 the path runs from topics usually met in Year 7 to ones usually met in Year 9 or later.
+var EXAMS = {
+  sat: { name: 'SAT', skills: ['lin1', 'lin2', 'linf', 'sys', 'ineq', 'equiv', 'nonlin', 'nfun', 'ratio', 'pct', 'data1', 'data2', 'prob', 'infer', 'claims', 'area', 'angles', 'trig', 'circ'],
+    mix: { alg: 8, adv: 8, psda: 3, geo: 3 }, pct: { alg: 35, adv: 35, psda: 15, geo: 15 }, dom: { geo: 'Geometry and Trigonometry' } },
+  p89: { name: 'PSAT 8/9', skills: ['lin1', 'lin2', 'linf', 'sys', 'ineq', 'equiv', 'nonlin', 'nfun', 'ratio', 'pct', 'data1', 'data2', 'prob', 'area', 'angles', 'rtri'],
+    mix: { alg: 9, adv: 4, psda: 6, geo: 3 }, pct: { alg: 42.5, adv: 20, psda: 25, geo: 12.5 }, dom: { geo: 'Geometry' }, skip: { nonlinb: 1, nonling: 1, equive: 1 },
+    path: [{ n: 'Start here', d: 'Topics usually met in Year 7', sk: ['ratio', 'pct', 'data1', 'area', 'angles', 'lin1', 'prob'] },
+      { n: 'Next', d: 'Topics usually met in Year 8', sk: ['lin2', 'linf', 'ineq', 'equiv', 'data2', 'rtri'] },
+      { n: 'Stretch', d: 'Topics usually met in Year 9 or later', sk: ['sys', 'nonlin', 'nfun'] }] }
+};
 var LEVELS = ['', 'Easier', 'Medium', 'Harder'];
 
 /* ---------- seeded randomness and exact fractions ---------- */
@@ -860,11 +895,14 @@ G.angles = function (r, l) {
       s: ['The angles of a triangle add up to 180' + DEG + '.', '180 ' + MI + ' ' + a + ' ' + MI + ' ' + b + ' = ' + (180 - a - b) + DEG + '.'] };
   }
   if (t === 'b') {
-    var p = r.i(2, 6), q = r.i(2, 6), x = r.i(8, 30), c1 = r.i(-10, 25); var c2 = 180 - (p + q) * x - c1;
-    if (p * x + c1 <= 0 || q * x + c2 <= 0) return G.angles(r, 1);
+    var p, q, x, c1, c2, n = 0;
+    do { p = r.i(2, 6); q = r.i(2, 6); x = r.i(8, 30); c1 = r.i(-20, 30); c2 = 180 - (p + q) * x - c1; n++; }
+    while ((c2 < -30 || c2 > 40 || p * x + c1 <= 0 || q * x + c2 <= 0) && n < 300);
+    if (n >= 300) { p = 2; q = 3; x = 30; c1 = 10; c2 = 20; }
+    var wr = [p * x + c1, q * x + c2, (90 - c1 - c2) / (p + q), (180 + c1 + c2) / (p + q), (360 - c1 - c2) / (p + q)].filter(function (z) { return z > 0 && z === Math.round(z) && z !== x; });
     return { tp: 'anglesb', x: { p: p, q: q, c1: c1, c2: c2 }, q: 'Two angles form a straight line (they are supplementary). Their measures are (' + lin(p, c1) + ')' + DEG + ' and (' + lin(q, c2) + ')' + DEG + '. What is the value of ' + X + '?',
-      num: { right: x, wrong: [fr(90 - c1 - c2, p + q), fr(360 - c1 - c2, p + q), p * x + c1] },
-      s: ['Supplementary angles add up to 180' + DEG + ': ' + lin(p + q, c1 + c2) + ' = 180.', T([[p + q, X]]) + ' = ' + (180 - c1 - c2) + ', so ' + X + ' = ' + x + '.'] };
+      num: { right: x, wrong: wr },
+      s: ['Supplementary angles add up to 180' + DEG + ': ' + lin(p + q, c1 + c2) + ' = 180.', T([[p + q, X]]) + ' = ' + (180 - c1 - c2) + ', so ' + X + ' = ' + x + '.', 'Check: the angles are ' + (p * x + c1) + DEG + ' and ' + (q * x + c2) + DEG + ', which add up to 180' + DEG + '. (The question asks for ' + X + ', not the angle.)'] };
   }
   if (t === 'c') {
     var kind = r.pick(['same', 'alt', 'corr']), pp = r.i(2, 7), qq = r.i(2, 7), xx = r.i(8, 25), cc1 = r.i(-20, 30), cc2;
@@ -948,6 +986,16 @@ G.trig = function (r, l) {
     num: { right: sides[ask], wrong: [A * m, B * m, H * m, A * (m + 1)].filter(function (z) { return z !== sides[ask]; }) },
     s: ['sin ' + V('A') + ' = opposite ÷ hypotenuse = ' + V('BC') + ' ÷ ' + V('AB') + ' = ' + F(A, H) + ', so the sides are in the ratio ' + V('BC') + ' : ' + V('AC') + ' : ' + V('AB') + ' = ' + A + ' : ' + B + ' : ' + H + ' (Pythagorean theorem gives the middle one).',
       nm[giv] + ' = ' + sides[giv] + ' is ' + m + ' times its ratio number, so ' + nm[ask] + ' = ' + m + ' × ' + { ac: B, bc: A, ab: H }[ask] + ' = ' + sides[ask] + '.'] };
+};
+
+// Right triangles without trigonometry (the PSAT 8/9's geometry): Pythagorean theorem, smaller numbers first.
+G.rtri = function (r, l) {
+  var tr = l === 1 ? TRIPLES[0] : r.pick(l === 2 ? TRIPLES.slice(0, 3) : TRIPLES), k = l === 1 ? r.i(1, 4) : l === 2 ? r.i(1, tr[0] > 7 ? 1 : 3) : 1, a = tr[0] * k, b = tr[1] * k, c = tr[2] * k, askH = l === 1 || r.chance(0.5);
+  if (r.chance(0.5)) { var tmp = a; a = b; b = tmp; }
+  return { tp: 'rtri', x: { a: a, b: b, c: c, askH: askH }, fig: rtri(askH ? { bc: a, ac: b } : { bc: a, ab: c }), q: askH ? 'In right triangle ' + V('ABC') + ', the right angle is at ' + V('C') + ', ' + V('BC') + ' = ' + a + ' and ' + V('AC') + ' = ' + b + '. What is the length of ' + V('AB') + '?'
+    : 'In right triangle ' + V('ABC') + ', the right angle is at ' + V('C') + ', ' + V('BC') + ' = ' + a + ' and ' + V('AB') + ' = ' + c + '. What is the length of ' + V('AC') + '?',
+    num: askH ? { right: c, wrong: [a + b, { c: 1, rad: Math.abs(b * b - a * a) }, Math.round((a + b) / 2)] } : { right: b, wrong: [c - a, { c: 1, rad: a * a + c * c }, c + a] },
+    s: ['Pythagorean theorem: ' + V('AC') + P(2) + ' + ' + V('BC') + P(2) + ' = ' + V('AB') + P(2) + ' (' + V('AB') + ' is the hypotenuse, opposite the right angle).', askH ? b + P(2) + ' + ' + a + P(2) + ' = ' + b * b + ' + ' + a * a + ' = ' + (a * a + b * b) + ', so ' + V('AB') + ' = ' + SQ(a * a + b * b) + ' = ' + c + '.' : c + P(2) + ' ' + MI + ' ' + a + P(2) + ' = ' + c * c + ' ' + MI + ' ' + a * a + ' = ' + (c * c - a * a) + ', so ' + V('AC') + ' = ' + SQ(c * c - a * a) + ' = ' + b + '.'] };
 };
 
 G.circ = function (r, l) {
@@ -1039,14 +1087,20 @@ function finish(r, g) {
 }
 function fadd(a, b) { return fr(a[0] * b[1] + b[0] * a[1], a[1] * b[1]); }
 
-function make(sk, l, seed) {
-  var S = SK[sk]; if (!S) return null;
+// Ids are 'skill:level:seed' for the SAT and 'p89.skill:level:seed' for the PSAT 8/9.
+function make(sk, l, seed, ex) {
+  ex = EXAMS[ex] ? ex : 'sat';
+  var S = SK[sk], E = EXAMS[ex]; if (!S || E.skills.indexOf(sk) < 0) return null;
   l = Math.max(1, Math.min(3, Math.round(+l) || 2));
-  var id = sk + ':' + l + ':' + seed, r = Rng(id), q = finish(r, G[sk](r, l));
-  q.id = id; q.sk = sk; q.dm = S.d; q.l = l;
+  var id = (ex === 'sat' ? '' : ex + '.') + sk + ':' + l + ':' + seed, r = Rng(id), g = G[sk](r, l), n = 0;
+  while (E.skip && E.skip[g.tp] && ++n < 60) g = G[sk](r, l);
+  var q = finish(r, g);
+  q.id = id; q.sk = sk; q.dm = S.d; q.l = l; q.ex = ex;
   return q;
 }
-function fromId(id) { var a = String(id).split(':'); return make(a[0], +a[1], a.slice(2).join(':')); }
+function exOf(id) { var m = /^([a-z0-9]+)\./.exec(String(id)); return m && EXAMS[m[1]] ? m[1] : 'sat'; }
+function skOf(id) { return String(id).replace(/^[a-z0-9]+\./, '').split(':')[0]; }
+function fromId(id) { var ex = exOf(id), a = String(id).replace(/^[a-z0-9]+\./, '').split(':'); return make(a[0], +a[1], a.slice(2).join(':'), ex); }
 
 // A typed answer, the way the SAT reads it: whole numbers, fractions like 7/2, decimals like 3.5 or .75.
 // Mixed numbers are not allowed ("3 1/2" would be read as 31/2). A long decimal is accepted if it fills
@@ -1081,17 +1135,17 @@ function plain(h) {
 }
 function answerText(q) { return q.in === 'spr' ? q.forms.join(' or ') : 'ABCD'.charAt(q.a) + ') ' + plain(q.o[q.a]); }
 
-// A mix in the SAT's proportions: about 35% Algebra, 35% Advanced Math, 15% each for the other two.
-function moduleMix(n, rnd) {
-  var want = { alg: Math.round(n * 0.35), adv: Math.round(n * 0.35), psda: 0, geo: 0 }, rest = n - want.alg - want.adv;
-  want.psda = Math.ceil(rest / 2); want.geo = rest - want.psda;
-  var out = [];
-  DOMAINS.forEach(function (D) { var sks = SKILLS.filter(function (s) { return s.d === D.k; }); for (var i = 0; i < want[D.k]; i++) out.push(sks[Math.floor(rnd() * sks.length)].k); });
+// The skills for a 22-question module in the test's proportions (SAT: 8 Algebra, 8 Advanced Math, 3 and 3;
+// PSAT 8/9: 9, 4, 6 and 3, from about 42.5%, 20%, 25% and 12.5%).
+function moduleMix(n, rnd, ex) {
+  var E = EXAMS[EXAMS[ex] ? ex : 'sat'], out = [];
+  DOMAINS.forEach(function (D) { var sks = E.skills.filter(function (k) { return SK[k].d === D.k; }); for (var i = 0; i < E.mix[D.k]; i++) out.push(sks[Math.floor(rnd() * sks.length)]); });
   return out;
 }
+function domName(dk, ex) { var E = EXAMS[EXAMS[ex] ? ex : 'sat']; return (E.dom && E.dom[dk]) || DOMAINS.filter(function (d) { return d.k === dk; })[0].n; }
 
 root.SATMATH = {
-  DOMAINS: DOMAINS, SKILLS: SKILLS, SK: SK, LEVELS: LEVELS, make: make, fromId: fromId, check: check, parseTyped: parseTyped,
+  DOMAINS: DOMAINS, SKILLS: SKILLS, SK: SK, LEVELS: LEVELS, EXAMS: EXAMS, INTRO: INTRO, make: make, fromId: fromId, exOf: exOf, skOf: skOf, domName: domName, check: check, parseTyped: parseTyped,
   plain: plain, answerText: answerText, moduleMix: moduleMix, Rng: Rng, fnv: fnv, val: val, toRat: toRat, sprStrings: sprStrings, fitsGrid: fitsGrid,
   mean: mean, median: median, sd: sd
 };

@@ -150,7 +150,8 @@ const V = {
   circe: (q, x) => near(ans(q), (x.th / 360) * x.r * x.r),
   circf: (q, x) => near(ans(q), Math.sqrt(x.a * x.a / 4 + x.b * x.b / 4 - x.c)),
   circg: (q, x) => near(ans(q), x.d / 180),
-  circh: (q, x) => near(ans(q), Math.hypot(x.px - x.h, x.py - x.k))
+  circh: (q, x) => near(ans(q), Math.hypot(x.px - x.h, x.py - x.k)),
+  rtri: (q, x) => near(x.a * x.a + x.b * x.b, x.c * x.c) && near(ans(q), x.askH ? x.c : x.b)
 };
 
 /* ---------- run ---------- */
@@ -158,12 +159,17 @@ const BAD = /undefined|NaN|Infinity|\[object|null/;
 function balanced(h) { for (const t of ["span", "sup", "sub", "i", "table", "tr", "td", "th", "svg"]) { const o = (h.match(new RegExp("<" + t + "[ >]", "g")) || []).length, c = (h.match(new RegExp("</" + t + ">", "g")) || []).length; if (o !== c) return t; } return null; }
 const seenTp = {}, perSkill = {};
 let spr = 0, total = 0, maxMs = 0;
-for (const sk of S.SKILLS) {
+const exTp = { sat: {}, p89: {} };
+for (const ex of Object.keys(S.EXAMS)) for (const k of S.EXAMS[ex].skills) { const sk = S.SK[k];
+  ok(!!S.INTRO[k], "skill " + k + " has an introduction");
   for (const l of [1, 2, 3]) {
     for (let i = 0; i < N; i++) {
-      const id = sk.k + ":" + l + ":t" + i, t0 = performance.now();
+      const id = (ex === "sat" ? "" : ex + ".") + sk.k + ":" + l + ":t" + i, t0 = performance.now();
       let q;
-      try { q = S.make(sk.k, l, "t" + i); } catch (e) { fail(id + " threw " + e.message); continue; }
+      try { q = S.make(sk.k, l, "t" + i, ex); } catch (e) { fail(id + " threw " + e.message); continue; }
+      exTp[ex][q.tp] = 1;
+      ok(q.ex === ex && S.exOf(q.id) === ex && S.skOf(q.id) === sk.k, id + " exam recorded");
+      if (ex === "p89") ok(!(S.EXAMS.p89.skip || {})[q.tp], id + " PSAT 8/9 question type it leaves out: " + q.tp);
       maxMs = Math.max(maxMs, performance.now() - t0);
       total++; seenTp[q.tp] = (seenTp[q.tp] || 0) + 1; perSkill[sk.k] = perSkill[sk.k] || new Set(); perSkill[sk.k].add(q.tp);
       ok(q.id === id && q.sk === sk.k && q.dm === sk.d && q.l === l, id + " identity");
@@ -193,6 +199,10 @@ for (const sk of S.SKILLS) {
 }
 for (const tp of Object.keys(V)) ok(seenTp[tp] > 0, "template never made: " + tp);
 for (const sk of S.SKILLS) ok(perSkill[sk.k] && perSkill[sk.k].size >= 1, "skill " + sk.k + " makes questions");
+ok(S.make("trig", 2, "x", "p89") === null && S.make("circ", 2, "x", "p89") === null && S.make("infer", 2, "x", "p89") === null && S.make("rtri", 2, "x", "sat") === null, "each test makes only its own skills");
+const path = S.EXAMS.p89.path.flatMap((st) => st.sk);
+ok(path.length === S.EXAMS.p89.skills.length && new Set(path).size === path.length && path.every((k) => S.EXAMS.p89.skills.includes(k)), "the PSAT 8/9 path covers each of its skills once");
+ok(!Object.keys(S.EXAMS.p89.skip).some((tp) => exTp.p89[tp]), "PSAT 8/9 never makes the question types it leaves out");
 const rate = spr / total;
 ok(rate > 0.12 && rate < 0.4, "typed-answer share " + rate.toFixed(2));
 ok(maxMs < 50, "slowest question " + maxMs.toFixed(1) + " ms");
@@ -207,8 +217,10 @@ ok(!!S.check(q72, "3 1/2").err, "mixed numbers refused with a message");
 ok(!!S.check(q72, "").err && !!S.check(q72, "abc").err, "empty or text refused with a message");
 ok(S.check(q23, "0.67").short === true, "a too-short decimal gets a hint");
 /* a module's mix */
-const mix = S.moduleMix(22, S.Rng("m").f), cnt = {}; mix.forEach((k) => { cnt[S.SK[k].d] = (cnt[S.SK[k].d] || 0) + 1; });
-ok(mix.length === 22 && cnt.alg === 8 && cnt.adv === 8 && cnt.psda === 3 && cnt.geo === 3, "module mix " + JSON.stringify(cnt));
+const mixOf = (ex) => { const c = {}; const m = S.moduleMix(22, S.Rng("m" + ex).f, ex); m.forEach((k) => { c[S.SK[k].d] = (c[S.SK[k].d] || 0) + 1; ok(S.EXAMS[ex].skills.includes(k), ex + " module uses its own skills: " + k); }); return [m.length, c]; };
+let [mn, cnt] = mixOf("sat"); ok(mn === 22 && cnt.alg === 8 && cnt.adv === 8 && cnt.psda === 3 && cnt.geo === 3, "SAT module mix " + JSON.stringify(cnt));
+[mn, cnt] = mixOf("p89"); ok(mn === 22 && cnt.alg === 9 && cnt.adv === 4 && cnt.psda === 6 && cnt.geo === 3, "PSAT 8/9 module mix " + JSON.stringify(cnt));
+ok(S.domName("geo", "p89") === "Geometry" && S.domName("geo", "sat") === "Geometry and Trigonometry", "area names per test");
 
 console.log(failed ? failed + " of " + checks + " checks FAILED" : "all " + checks + " SAT maths checks passed (" + total + " questions, " + Object.keys(seenTp).length + " templates, " + (100 * rate).toFixed(0) + "% typed answers)");
 process.exit(failed ? 1 : 0);
