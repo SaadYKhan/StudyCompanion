@@ -31,7 +31,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 httpd = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=site))
 port = httpd.server_address[1]
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
-TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'potd', 'puzzles', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
+TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'fixed', 'potd', 'puzzles', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
 BAD = ('undefined', 'NaN', '[object Object]', 'Invalid Date')
 fails = []
 
@@ -173,6 +173,15 @@ def pz_solve(pg, where, wrong=False):
         pg.click(sel + ' [data-act="pzcheck"]')
     pg.wait_for_timeout(120)
     return p
+
+
+def fx_kpis(pg):
+    """The Mistakes fixed headline numbers for one child: label -> [value, out of]."""
+    out = {}
+    for lbl, big in pg.evaluate("Array.from(document.querySelectorAll('#t-fixed .pf-kpi')).map(function (k) { return [k.querySelector('.lbl').textContent, k.querySelector('.big').textContent]; })"):
+        nums = [int(x) for x in re.findall(r'\d+', big)]
+        out.setdefault(lbl, nums + [None])
+    return out
 
 
 def wait_saved(pg):
@@ -689,6 +698,90 @@ try:
         fails.extend('daily habit: ' + e for e in errs)
         ctx.close()
 
+        # ---- mistakes fixed: a lost question moves To fix -> Understood -> Locked in across the 1-week and 1-month checks ----
+        ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+        hst = install_api(pg, 'parent')
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        pg.select_option('[data-act="view"]', 'a')
+        go(pg, 'fixed'); pg.wait_for_timeout(200); fx = pg.inner_text('#t-fixed')
+        lost0 = fx_kpis(pg)['Marks won back'][1]
+        if 'Marks won back' not in fx or 'The chart starts with the first question' not in fx or lost0 < 50 or pg.locator('#t-fixed .fx-rows li').count() < 4:
+            fails.append('mistakes fixed: empty start should show lost marks, subjects and topics: ' + fx[:300])
+        # day 1: understood
+        go(pg, 'today'); pg.click('#t-today [data-act="tgo"][data-v="redo"]'); pg.wait_for_selector('.td-redo')
+        qk = pg.get_attribute('.td-redo', 'data-k')
+        qlost = pg.evaluate("(id) => { var q = window.QLOG.q.filter(function (q) { return q.p + ':' + q.q === id; })[0]; return q.x - q.m; }", qk)
+        pg.click('[data-act="tqshow"]'); pg.click('[data-act="tqrate"][data-v="2"]'); pg.wait_for_timeout(250); wait_saved(pg)
+        rec = hst['progress']['s_mk'].get('spaced', {}).get(qk, {})
+        if rec.get('n') != 1 or rec.get('d') != '2026-12-03' or rec.get('h') != [['2026-11-26', 2, 1]]:
+            fails.append('mistakes fixed: first Got it should start the history: ' + json.dumps(rec))
+        # an early Got it in the question log is not the 1-week check
+        go(pg, 'qlog'); pg.wait_for_timeout(200)
+        card = pg.locator('#q-' + re.sub(r'[^A-Za-z0-9]', '-', qk))
+        if 'Understood · 1-week check 3 Dec' not in card.inner_text():
+            fails.append('question log: the stage tag should show the next check: ' + card.inner_text()[-200:])
+        card.locator('[data-act="redo"][data-v="2"]').click(); pg.wait_for_timeout(200); wait_saved(pg)
+        rec = hst['progress']['s_mk'].get('spaced', {}).get(qk, {})
+        if rec.get('n') != 1 or rec.get('d') != '2026-12-03':
+            fails.append('mistakes fixed: an early Got it moved the schedule: ' + json.dumps(rec))
+        go(pg, 'fixed'); pg.wait_for_timeout(200); fx = pg.inner_text('#t-fixed')
+        if pg.locator('#t-fixed .fx-chart').count() != 1 or ('Won back ' + str(qlost)) not in fx or '1-week check' not in fx or '3 Dec' not in fx:
+            fails.append('mistakes fixed: chart and checks due should show the understood question: ' + fx[:500])
+        if fx_kpis(pg)['Marks won back'][0] != qlost or fx_kpis(pg)['Locked in'][0] != 0:
+            fails.append('mistakes fixed: won-back marks wrong: ' + json.dumps(fx_kpis(pg)))
+        # the hover shows both values for a week
+        box = pg.locator('#t-fixed .fx-hit').last.bounding_box(); pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); pg.wait_for_timeout(100)
+        tip = pg.locator('#t-fixed .fx-wrap .pf-tip')
+        if not tip.is_visible() or 'Won back' not in tip.inner_text() or 'Locked in' not in tip.inner_text():
+            fails.append('mistakes fixed: chart hover tooltip missing')
+        # day 8: the 1-week check is due; passing it schedules the 1-month check
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-03', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        pg.select_option('[data-act="view"]', 'a'); go(pg, 'fixed'); pg.wait_for_timeout(200)
+        if 'Due now' not in pg.inner_text('#t-fixed') or not pg.locator('#t-fixed [data-act="fxgo"]').count():
+            fails.append('mistakes fixed: the due check should offer a button')
+        pg.click('#t-fixed [data-act="fxgo"]'); pg.wait_for_selector('.td-redo')
+        if pg.get_attribute('.td-redo', 'data-k') != qk or '1-week check' not in pg.inner_text('.td-redo'):
+            fails.append('today: the due question should come first with its check label')
+        pg.click('[data-act="tqshow"]'); pg.click('[data-act="tqrate"][data-v="2"]'); pg.wait_for_timeout(250); wait_saved(pg)
+        rec = hst['progress']['s_mk'].get('spaced', {}).get(qk, {})
+        if rec.get('n') != 2 or rec.get('d') != '2027-01-02' or len(rec.get('h', [])) != 2:
+            fails.append('mistakes fixed: passing the 1-week check should schedule a month: ' + json.dumps(rec))
+        # day 38: the 1-month check locks it in
+        pg.goto(f'http://127.0.0.1:{port}/?today=2027-01-02', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        pg.select_option('[data-act="view"]', 'a'); go(pg, 'today'); pg.click('#t-today [data-act="tgo"][data-v="redo"]'); pg.wait_for_selector('.td-redo')
+        if '1-month check' not in pg.inner_text('.td-redo'):
+            fails.append('today: the 1-month check should be labelled')
+        pg.click('[data-act="tqshow"]'); pg.click('[data-act="tqrate"][data-v="2"]'); pg.wait_for_timeout(250); wait_saved(pg)
+        go(pg, 'fixed'); pg.wait_for_timeout(200); fx = pg.inner_text('#t-fixed')
+        K = fx_kpis(pg)
+        if K['Locked in'][0] != qlost or K['Marks won back'][0] != qlost or ('Locked in ' + str(qlost)) not in fx or '1 question still right' not in fx:
+            fails.append('mistakes fixed: the question should be locked in: ' + json.dumps(K))
+        tr = pg.evaluate("Array.from(document.querySelectorAll('#t-fixed .fx-table tbody tr')).map(function (r) { return Array.from(r.cells).map(function (c) { return c.textContent; }); })")
+        if len(tr) != 8 or tr[0][1] != '0' or tr[-1][2] != str(qlost):
+            fails.append('mistakes fixed: trend should rise from 0 to the locked-in marks: ' + json.dumps(tr))
+        # the week's report counts it
+        pg.select_option('[data-act="view"]', ''); go(pg, 'report'); pg.wait_for_timeout(200); rp = pg.inner_text('#t-report')
+        if 'Mistakes fixed' not in rp or '1 locked in' not in rp.replace('\n', ' '):
+            fails.append('weekly report: the Mistakes fixed row should count the lock-in: ' + rp[:600])
+        # a Not yet sends it back to To fix and it comes back tomorrow
+        pg.select_option('[data-act="view"]', 'a'); go(pg, 'qlog'); pg.wait_for_timeout(200)
+        card = pg.locator('#q-' + re.sub(r'[^A-Za-z0-9]', '-', qk))
+        if 'Locked in' not in card.inner_text():
+            fails.append('question log: locked-in tag missing')
+        card.locator('[data-act="redo"][data-v="0"]').click(); pg.wait_for_timeout(200); wait_saved(pg)
+        rec = hst['progress']['s_mk'].get('spaced', {}).get(qk, {})
+        go(pg, 'fixed'); pg.wait_for_timeout(200)
+        if rec.get('n') != 0 or rec.get('d') != '2027-01-03' or fx_kpis(pg)['Marks won back'][0] != 0:
+            fails.append('mistakes fixed: Not yet should send it back: ' + json.dumps(rec))
+        # both children in the family view; no errors
+        pg.select_option('[data-act="view"]', ''); go(pg, 'fixed'); pg.wait_for_timeout(200)
+        if pg.locator('#t-fixed .fx-who').count() != 2:
+            fails.append('mistakes fixed: the family view should show both children')
+        fails.extend('mistakes fixed: ' + e for e in errs)
+        ctx.close()
+
         # ---- puzzles: warm-up, adaptive levels, every kind in "More puzzles", the games, the family puzzle, the parent's view ----
         ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
@@ -825,7 +918,7 @@ try:
         kid = install_api(pg, 'student', 's_zk')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         t = tabs_shown(pg)
-        if t != ['today', 'overview', 'qlog', 'potd', 'puzzles', 'mock', 'maths', 'ks3', 'goals', 'badges', 'log', 'reading', 'roadmap', 'dates', 'profile', 'sources']:
+        if t != ['today', 'overview', 'qlog', 'potd', 'puzzles', 'mock', 'maths', 'ks3', 'goals', 'fixed', 'badges', 'log', 'reading', 'roadmap', 'dates', 'profile', 'sources']:
             fails.append('student ZK: wrong tabs ' + str(t))
         if pg.locator('[data-act="view"]').count():
             fails.append('student ZK: should not have the view switcher')

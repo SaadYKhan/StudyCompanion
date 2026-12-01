@@ -233,7 +233,49 @@ a:hover { color: var(--pf-ivory); }
 .sc-focus .ft { display: grid; grid-template-columns: minmax(4rem, 1fr) auto auto; gap: var(--cds-gap-sm); align-items: center; margin-top: 8px; font-size: 11.5px; color: var(--pf-steel); }
 .sc-focus .ft .sc-track { height: 6px; }
 .sc-focus .ft b { color: var(--pf-ivory); font-weight: 500; }
-@media (max-width: 34rem) { .sc-focus .ft { grid-template-columns: 1fr auto; } .sc-focus .ft .sc-track { grid-column: 1 / -1; } .sc-focus > li { grid-template-columns: 1.4rem 1fr; } }
+/* Mistakes fixed: two series colours checked against the dark card (lightness, colour-blind separation, contrast) */
+:root { --fx-lock: #3fb386; --fx-und: #bf9845; }
+.fx-how { margin: 0 0 var(--cds-gap-md); max-width: 62rem; }
+.fx-who { margin-top: var(--cds-gap-lg); }
+.fx-bar { display: flex; gap: 2px; height: 8px; min-width: 4rem; }
+.fx-bar i { display: block; flex: 1 1 0; min-width: 3px; }
+.fx-bar i:first-child { border-radius: 4px 0 0 4px; } .fx-bar i:last-child { border-radius: 0 4px 4px 0; } .fx-bar i:only-child { border-radius: 4px; }
+.fx-bar .l, .fx-key .l, .fx-legend .l, .fx-sw.l { background: var(--fx-lock); }
+.fx-bar .u, .fx-key .u, .fx-legend .u, .fx-sw.u { background: var(--fx-und); }
+.fx-bar .f, .fx-key .f { background: var(--pf-line-2); }
+.fx-key, .fx-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 11.5px; color: var(--pf-steel); }
+.fx-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.fx-legend i, .fx-sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 3px; }
+.fx-all { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-top: 10px; }
+.fx-all .fx-bar { height: 12px; }
+.fx-rows { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.fx-rows li { display: grid; grid-template-columns: minmax(6rem, 12rem) 1fr 7.5rem; gap: 10px; align-items: center; font-size: 12.5px; }
+.fx-rows .t { color: var(--pf-ivory); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-rows .t .sc-qlink { text-align: left; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.fx-rows .n, .fx-all .n { font-size: 11.5px; color: var(--pf-steel); white-space: nowrap; text-align: right; }
+.fx-rows .n b, .fx-all .n b { color: var(--pf-ivory); font-weight: 500; }
+.fx-rows .n small { display: block; font-size: 10.5px; }
+.fx-wrap { position: relative; }
+.fx-chart { width: 100%; height: auto; display: block; margin-top: 8px; overflow: visible; }
+.fx-grid { stroke: var(--pf-line); stroke-width: 1; }
+.fx-ax { fill: var(--pf-steel); font-size: 11px; }
+.fx-cross { stroke: var(--pf-line-2); stroke-width: 1; display: none; pointer-events: none; }
+.fx-ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.fx-ln.u { stroke: var(--fx-und); } .fx-ln.l { stroke: var(--fx-lock); }
+.fx-pt { stroke: var(--pf-card); stroke-width: 2; pointer-events: none; } .fx-pt.u { fill: var(--fx-und); } .fx-pt.l { fill: var(--fx-lock); }
+.fx-lab { fill: var(--pf-ivory); font-size: 11.5px; pointer-events: none; }
+.fx-hit { fill: transparent; }
+.fx-table summary { cursor: pointer; font-size: 11.5px; color: var(--pf-steel); margin-top: 6px; }
+.fx-due { list-style: none; margin: 6px 0 0; padding: 0; }
+.fx-due li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; border-top: 1px solid var(--pf-line); font-size: 12.5px; color: var(--pf-ivory); }
+.fx-due .t small { display: block; color: var(--pf-steel); font-size: 11px; margin-top: 1px; }
+.fx-due b { font-weight: 500; }
+.fx-due .d { color: var(--pf-steel); white-space: nowrap; font-size: 11.5px; } .fx-due .d.now { color: var(--pf-gold-hi); }
+.fx-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--pf-steel-2); white-space: nowrap; }
+.fx-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+.fx-tag.u::before { background: var(--fx-und); } .fx-tag.l::before { background: var(--fx-lock); }
+@media (max-width: 34rem) { .fx-rows li { grid-template-columns: 1fr 6.5rem; } .fx-rows .fx-bar { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 34rem) { .sc-focus .ft { grid-template-columns: 1fr auto; } .sc-focus .ft .sc-track, .sc-focus .ft .fx-bar { grid-column: 1 / -1; } .sc-focus > li { grid-template-columns: 1.4rem 1fr; } }
 .sc-soon { margin-top: var(--cds-gap-md); padding-top: var(--cds-gap-sm); border-top: 1px solid var(--pf-line); }
 .sc-soon .sh { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--pf-table-head); }
 .sc-soon .sh span { letter-spacing: 0; text-transform: none; font-size: 12px; color: var(--pf-steel); }
@@ -802,6 +844,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-roadmap" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-today" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-badges" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-fixed" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-mock" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-potd" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-puzzles" role="tabpanel" hidden></section>
@@ -1062,11 +1105,11 @@ function rHead() {
 
 /* ---------- tabs ---------- */
 var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
-  ['goals', 'Goals'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
+  ['goals', 'Goals'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
   ['report', 'Weekly report'], ['family', 'Family']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
 var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
-  ['progress', 'Progress', ['goals', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
+  ['progress', 'Progress', ['goals', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
 function tabLabel(id) { for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === id) return TABS[i][1]; return id; }
@@ -1300,7 +1343,8 @@ function focusStats(w, f) {
   var rd = redoState(), m = 0, x = 0, qs = stuQs(w).filter(function (q) { return focusHit(q, f); });
   qs.forEach(function (q) { m += +q.m || 0; x += +q.x || 0; });
   var miss = qs.filter(function (q) { return qStatus(q) !== 'correct'; });
-  return { m: m, x: x, lost: x - m, n: miss.length, fixed: miss.filter(function (q) { return rd[qid(q)] === 2; }).length };
+  var sp = spacedAll();
+  return { m: m, x: x, lost: x - m, n: miss.length, fixed: miss.filter(function (q) { return rd[qid(q)] === 2; }).length, locked: miss.filter(function (q) { return qStage(q, rd, sp) === 'lock'; }).length };
 }
 function soonState(w, s) {
   if (s.f) { var t = focusStats(w, s.f); return { done: t.n > 0 && t.fixed === t.n, st: t.fixed + ' of ' + t.n + ' done', link: true }; }
@@ -1318,8 +1362,8 @@ function focusHtml() {
       h += '<li><span class="n">' + (i + 1) + '</span><div>' +
         '<div class="hd"><span class="t">' + esc(it.t) + '</span><span class="sc">' + s.m + ' / ' + s.x + '<small>' + pct + '%</small></span></div>' +
         '<div class="d">' + esc(it.d) + '</div><div class="r"><b>Do</b>' + esc(it.r) + '</div>' +
-        '<div class="ft"><div class="sc-track" title="Questions marked Got it in the question log"><span style="width:' + (s.n ? 100 * s.fixed / s.n : 0) + '%;background:var(--pf-ok)"></span></div>' +
-        '<span><b>' + s.lost + '</b> marks lost · <b>' + s.fixed + '</b> of ' + s.n + ' fixed</span>' +
+        '<div class="ft">' + fxBar(fixStats(w, function (q) { return focusHit(q, it.f); })) +
+        '<span><b>' + s.lost + '</b> marks lost · <b>' + s.fixed + '</b> of ' + s.n + ' fixed' + (s.locked ? ', ' + s.locked + ' locked in' : '') + '</span>' +
         (s.n ? '<button class="sc-qlink" data-act="qfocus" data-v="' + w + ':' + i + '">See the ' + s.n + ' question' + (s.n === 1 ? '' : 's') + '</button>' : '<span></span>') + '</div></div></li>';
     });
     h += '</ol>';
@@ -1343,9 +1387,160 @@ function focusHtml() {
   return h + '</div>';
 }
 function roadStat(w) { var s = pathStats(w), P = pathFor(w); return s ? stat('Roadmap steps done', s.done + ' / ' + s.n, P.stages.length ? yearName(P.p, P.stages[0].y) + ' to applications in ' + P.finalSY : '') : ''; }
-function fixedStat(w) { var rd = redoState(), tf = stuQs(w).filter(function (q) { return qStatus(q) !== 'correct'; }); return stat('Questions fixed', tf.filter(function (q) { return rd[qid(q)] === 2; }).length + ' / ' + tf.length, 'marked "Got it" in the question log'); }
+function fixedStat(w) { var S = fixStats(w); return stat('Marks won back', S.won + ' / ' + S.lost, S.lockM + ' locked in · <button class="sc-qlink" data-act="tab" data-tab="fixed">Mistakes fixed</button>'); }
 function zkStat() { var Z = D.assessment && D.assessment.zk; if (!Z) return ''; var qs = QL.q.filter(function (q) { return q.p === Z.paper; }); var m = qs.reduce(function (a, q) { return a + q.m; }, 0), x = qs.reduce(function (a, q) { return a + q.x; }, 0); return stat('Challenge worksheet', m + ' / ' + x, 'marked ' + fmt(Z.asOf)); }
 function stat(l, v, s) { return '<div class="sc-stat"><div class="lbl">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + s + '</div></div>'; }
+
+/* ---------- Mistakes fixed: where every lost mark is on its way back ----------
+   Each question that lost marks moves through three stages: To fix → Understood (marked "Got it", in the
+   question log or on Today) → Locked in (still "Got it" at the 1-week check and again at the 1-month check).
+   "Not yet" or "Shaky" sends it back to To fix, and it comes back the next day. A "Got it" before a check is
+   due doesn't count as the check. Each rating is kept with its date in the question's 'spaced' record,
+   h = [[date, rating, checks passed], …] (the last 12), so the page can show progress week by week.
+   Ratings made before the history existed count from the day of their last rating. */
+function lostMarks(q) { return q.x != null && q.m != null ? Math.max(0, q.x - q.m) : 0; }
+function qStage(q, rd, sp) { var id = qid(q), s = sp[id]; return rd[id] !== 2 ? 'fix' : s && s.n >= 3 ? 'lock' : 'und'; }
+function fixStats(w, pred) {
+  var rd = redoState(), sp = spacedAll(), o = { n: 0, lost: 0, und: 0, lock: 0, fixN: 0, undM: 0, lockM: 0 };
+  stuQs(w).forEach(function (q) {
+    if (qStatus(q) === 'correct' || (pred && !pred(q))) return;
+    var st = qStage(q, rd, sp), lm = lostMarks(q); o.n++; o.lost += lm;
+    if (st === 'lock') { o.lock++; o.lockM += lm; } else if (st === 'und') { o.und++; o.undM += lm; } else o.fixN++;
+  });
+  o.won = o.undM + o.lockM; o.wonN = o.und + o.lock;
+  return o;
+}
+function fixHist(id, rd, sp) {
+  var s = sp[id];
+  if (s && s.h && s.h.length) return s.h;
+  return rd[id] === 2 ? [[(s && s.l) || TODAY, 2, (s && s.n) || 1]] : [];
+}
+function stageOn(h, date) {
+  var e = null; h.forEach(function (x) { if (x[0] <= date) e = x; });
+  return !e || e[1] !== 2 ? 'fix' : e[2] >= 3 ? 'lock' : 'und';
+}
+// Marks won back (understood or locked in) and marks locked in at the end of each of the last n weeks.
+function fixTrend(w, n) {
+  var rd = redoState(), sp = spacedAll(), qs = stuQs(w).filter(function (q) { return qStatus(q) !== 'correct'; }), ws = weekStart(TODAY), pts = [], any = false;
+  var hs = qs.map(function (q) { var h = fixHist(qid(q), rd, sp); if (h.length) any = true; return { h: h, m: lostMarks(q) }; });
+  for (var i = n - 1; i >= 0; i--) {
+    var wk = addDays(ws, -7 * i), end = i ? addDays(wk, 6) : TODAY, won = 0, lock = 0;
+    hs.forEach(function (x) { var st = stageOn(x.h, end); if (st !== 'fix') won += x.m; if (st === 'lock') lock += x.m; });
+    pts.push({ wk: wk, won: won, lock: lock });
+  }
+  return any ? pts : null;
+}
+// Checks coming up: understood questions whose 1-week or 1-month check falls within the next `days` days (or is overdue).
+function checksDue(w, days) {
+  var rd = redoState(), sp = spacedAll(), lim = addDays(TODAY, days), out = [];
+  stuQs(w).forEach(function (q) {
+    if (qStatus(q) === 'correct') return;
+    var id = qid(q), s = sp[id]; if (rd[id] !== 2 || !s || !s.d || s.n >= 3 || s.d > lim) return;
+    out.push({ q: q, d: s.d, n: s.n || 1 });
+  });
+  return out.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+}
+// What happened in a week: questions newly understood and newly locked in, from the ratings' dates.
+function fixWeek(w, from, to) {
+  var sp = spacedAll(), und = 0, lock = 0;
+  stuQs(w).forEach(function (q) {
+    var h = (sp[qid(q)] || {}).h || [], u = false, l = false;
+    h.forEach(function (x) { if (x[0] < from || x[0] > to || x[1] !== 2) return; if (x[2] === 1) u = true; if (x[2] >= 3) l = true; });
+    if (u) und++; if (l) lock++;
+  });
+  return { und: und, lock: lock };
+}
+function fxBar(s) {
+  var f = s.lost - s.won, seg = function (c, v) { return v > 0 ? '<i class="' + c + '" style="flex-grow:' + v + '"></i>' : ''; };
+  return '<span class="fx-bar" role="img" aria-label="' + s.lockM + ' marks locked in, ' + s.undM + ' understood, ' + f + ' still to fix, out of ' + s.lost + ' lost">' +
+    (s.lost ? seg('l', s.lockM) + seg('u', s.undM) + seg('f', f) : '<i class="f" style="flex-grow:1"></i>') + '</span>';
+}
+var FX_KEY = '<div class="fx-key"><span><i class="l"></i>Locked in</span><span><i class="u"></i>Understood</span><span><i class="f"></i>Still to fix</span></div>';
+function fxRows(rows) {
+  return '<ul class="fx-rows">' + rows.map(function (r) {
+    return '<li><span class="t">' + (r.go ? '<button class="sc-qlink" data-act="goaltopic" data-w="' + r.w + '" data-k="' + esc(r.go) + '" title="See these questions in the question log">' + esc(r.t) + '</button>' : esc(r.t)) + '</span>' + fxBar(r.s) +
+      '<span class="n"><b>' + r.s.won + '</b> / ' + r.s.lost + ' marks' + (r.s.lockM ? '<small>' + r.s.lockM + ' locked in</small>' : '') + '</span></li>';
+  }).join('') + '</ul>';
+}
+function niceMax(v) { var steps = [4, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500]; for (var i = 0; i < steps.length; i++) if (v <= steps[i]) return steps[i]; return Math.ceil(v / 100) * 100; }
+var FX_PTS = {};
+// The chart is drawn at the width it's shown at, so its text stays readable on a phone.
+function fxChart(pts, W) {
+  W = Math.max(300, Math.min(760, Math.round(W || 640)));
+  var H = W < 420 ? 190 : 210, L = 34, Rm = W < 420 ? 100 : 118, T = 14, B = 30, n = pts.length, top = niceMax(Math.max(4, pts.reduce(function (m, p) { return Math.max(m, p.won); }, 0)));
+  var x = function (i) { return L + i * (W - L - Rm) / (n - 1); }, y = function (v) { return T + (H - T - B) * (1 - v / top); };
+  var g = '', i;
+  [0, top / 2, top].forEach(function (v) { g += '<line class="fx-grid" x1="' + L + '" x2="' + (W - Rm + 6) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="fx-ax" x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>'; });
+  for (i = n - 1; i >= 0; i -= W < 420 ? 3 : 2) g += '<text class="fx-ax" x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(fmtS(pts[i].wk)) + '</text>';
+  g += '<line class="fx-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '"/>';
+  var line = function (key) { return pts.map(function (p, j) { return (j ? 'L' : 'M') + x(j).toFixed(1) + ' ' + y(p[key]).toFixed(1); }).join(' '); };
+  g += '<path class="fx-ln u" d="' + line('won') + '"/><path class="fx-ln l" d="' + line('lock') + '"/>';
+  pts.forEach(function (p, j) { g += '<circle class="fx-pt u" cx="' + x(j) + '" cy="' + y(p.won) + '" r="4"/><circle class="fx-pt l" cx="' + x(j) + '" cy="' + y(p.lock) + '" r="4"/>'; });
+  var last = pts[n - 1], yu = y(last.won), yl = y(last.lock);
+  if (Math.abs(yu - yl) < 15) { var mid = (yu + yl) / 2; if (yu <= yl) { yu = mid - 7.5; yl = mid + 7.5; } else { yu = mid + 7.5; yl = mid - 7.5; } }
+  g += '<text class="fx-lab" x="' + (x(n - 1) + 10) + '" y="' + (yu + 4) + '">Won back ' + last.won + '</text><text class="fx-lab" x="' + (x(n - 1) + 10) + '" y="' + (yl + 4) + '">Locked in ' + last.lock + '</text>';
+  pts.forEach(function (p, j) {
+    var x0 = j ? (x(j - 1) + x(j)) / 2 : L - 10, x1 = j < n - 1 ? (x(j) + x(j + 1)) / 2 : x(j) + 10;
+    g += '<rect class="fx-hit" x="' + x0 + '" y="' + T + '" width="' + (x1 - x0) + '" height="' + (H - T - B) + '" data-x="' + x(j) + '" data-wk="' + esc(fmtS(p.wk)) + '" data-u="' + p.won + '" data-l="' + p.lock + '"/>';
+  });
+  return '<svg class="fx-chart" data-w="' + W + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Marks won back and locked in, week by week: ' + esc(pts.map(function (p) { return fmtS(p.wk) + ' ' + p.won + ' and ' + p.lock; }).join('; ')) + '">' + g + '</svg><div class="pf-tip"></div>';
+}
+function fxTable(pts) {
+  return '<details class="fx-table"><summary>Show as a table</summary><table class="pf-table"><thead><tr><th>Week of</th><th class="r">Won back</th><th class="r">Locked in</th></tr></thead><tbody>' +
+    pts.map(function (p) { return '<tr><td>' + esc(fmtS(p.wk)) + '</td><td class="r">' + p.won + '</td><td class="r">' + p.lock + '</td></tr>'; }).join('') + '</tbody></table></details>';
+}
+// Hover: a crosshair on the week under the pointer and a tooltip with both values.
+function fxHover(root) {
+  Array.prototype.forEach.call(root.querySelectorAll('.fx-wrap'), function (wrap) {
+    var pw = wrap.clientWidth, pts = FX_PTS[wrap.getAttribute('data-who')];
+    if (pw && pts && Math.abs(pw - 640) > 8) wrap.innerHTML = fxChart(pts, pw);
+    var svg = wrap.querySelector('svg'), tip = wrap.querySelector('.pf-tip'), cross = svg.querySelector('.fx-cross');
+    svg.addEventListener('mousemove', function (ev) {
+      var r = ev.target.closest ? ev.target.closest('.fx-hit') : null;
+      if (!r) { tip.style.display = 'none'; cross.style.display = 'none'; return; }
+      var cx = +r.getAttribute('data-x'), box = svg.getBoundingClientRect(), k = box.width / +svg.getAttribute('data-w');
+      cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = 'block';
+      tip.innerHTML = '<div class="t">Week of ' + r.getAttribute('data-wk') + '</div><div class="r"><span><i class="fx-sw u"></i>Won back</span><span>' + r.getAttribute('data-u') + ' marks</span></div><div class="r"><span><i class="fx-sw l"></i>Locked in</span><span>' + r.getAttribute('data-l') + ' marks</span></div>';
+      tip.style.display = 'block';
+      var px = cx * k, py = ev.clientY - box.top;
+      tip.style.left = (px + 14 + tip.offsetWidth > box.width ? px - tip.offsetWidth - 14 : px + 14) + 'px'; tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+    });
+    svg.addEventListener('mouseleave', function () { tip.style.display = 'none'; cross.style.display = 'none'; });
+  });
+}
+function fixSection(w) {
+  var S = fixStats(w);
+  if (!S.n) return '<div class="pf-empty">No lost marks yet. Questions appear here once a paper is marked.</div>';
+  var due = checksDue(w, 7), dueNow = due.filter(function (d) { return d.d <= TODAY; }).length, pts = fixTrend(w, 8);
+  FX_PTS[w] = pts;
+  var h = '<div class="pf-kpis">' +
+    kpi('Marks won back', String(S.won), '/ ' + S.lost, S.wonN + ' of ' + S.n + ' question' + (S.n === 1 ? '' : 's') + ' understood or locked in') +
+    kpi('Locked in', String(S.lockM), S.lockM === 1 ? 'mark' : 'marks', S.lock + ' question' + (S.lock === 1 ? '' : 's') + ' still right at the 1-month check') +
+    kpi('Checks due', String(dueNow), 'today', due.length + ' in the next 7 days') +
+    kpi('Still to fix', String(S.lost - S.won), S.lost - S.won === 1 ? 'mark' : 'marks', S.fixN + ' question' + (S.fixN === 1 ? '' : 's')) + '</div>';
+  var subs = {}; stuQs(w).forEach(function (q) { if (qStatus(q) !== 'correct') subs[qPaper(q).subj] = 1; });
+  var subRows = Object.keys(subs).sort().map(function (sj) { return { t: sj, s: fixStats(w, function (q) { return qPaper(q).subj === sj; }) }; });
+  var tops = {}; stuQs(w).forEach(function (q) { if (qStatus(q) !== 'correct' && lostMarks(q)) tops[q.t] = (tops[q.t] || 0) + lostMarks(q); });
+  var topRows = Object.keys(tops).sort(function (a, b) { return tops[b] - tops[a]; }).slice(0, 8).map(function (t) { return { t: qTopic(t).n, go: t, w: w, s: fixStats(w, function (q) { return q.t === t; }) }; });
+  h += '<div class="pf-grid wide"><div class="pf-card"><div class="pf-ch"><div><h2>Where the lost marks are</h2><p class="pf-note">Out of ' + S.lost + ' marks lost on marked papers.</p></div></div>' + FX_KEY +
+    '<div class="fx-all">' + fxBar(S) + '<span class="n"><b>' + S.won + '</b> / ' + S.lost + ' won back</span></div>' +
+    (subRows.length > 1 ? '<div class="pf-over" style="margin-top:14px">By subject</div>' + fxRows(subRows) : '') +
+    '<div class="pf-over" style="margin-top:14px">Topics that lost the most</div>' + fxRows(topRows) + '<p class="pf-note" style="margin-bottom:0">Click a topic to see its questions in the question log.</p></div>';
+  h += '<div class="pf-card"><div class="pf-ch"><div><h2>Week by week</h2><p class="pf-note">Marks won back and locked in at the end of each week.</p></div></div>' +
+    (pts ? '<div class="fx-legend"><span><i class="u"></i>Won back (understood or locked in)</span><span><i class="l"></i>Locked in</span></div><div class="fx-wrap" data-who="' + w + '">' + fxChart(pts) + '</div>' + fxTable(pts)
+      : '<div class="pf-empty">The chart starts with the first question marked "Got it".</div>');
+  h += '<div class="pf-over" style="margin-top:14px">Checks coming up</div>' + (due.length ? '<ul class="fx-due">' + due.slice(0, 6).map(function (d) {
+    var P = qPaper(d.q); return '<li><span class="t"><b>' + esc(d.q.q) + '</b> · ' + esc(P.label) + '<small>' + esc(qTopic(d.q.t).n) + ' · ' + (d.n >= 2 ? '1-month check' : '1-week check') + '</small></span><span class="d' + (d.d <= TODAY ? ' now' : '') + '">' + (d.d <= TODAY ? 'Due now' : esc(fmtS(d.d))) + '</span></li>';
+  }).join('') + '</ul>' + (dueNow && STU[w] && writable(STU[w]) ? '<div class="sc-form" style="margin:8px 0 0"><button class="pf-btn" data-act="fxgo" data-w="' + w + '">Do ' + (dueNow === 1 ? 'the check' : 'the checks') + ' now</button></div>' : '')
+    : '<p class="pf-note">None in the next 7 days.</p>') + '</div></div>';
+  return h;
+}
+R.fixed = function () {
+  var el = document.getElementById('t-fixed'), ks = kids();
+  el.innerHTML = '<p class="pf-note fx-how">Every question that lost marks moves through three stages. Marking it "Got it" in the question log or on Today makes it <b>Understood</b>. Still getting it right at the 1-week and the 1-month check makes it <b>Locked in</b>. "Not yet" or "Shaky" sends it back to <b>To fix</b>, and it comes back the next day.</p>' +
+    ks.map(function (w) { return (ks.length > 1 ? '<div class="pf-over fx-who">' + esc(D.students[w].label) + '</div>' : '') + fixSection(w); }).join('');
+  fxHover(el);
+};
 
 /* ---------- Key dates ---------- */
 R.dates = function () {
@@ -1595,6 +1790,14 @@ function qMatch(q, f, text) {
   }
   return true;
 }
+// Where a lost question is on its way back: understood (and when its next check is) or locked in.
+function qStageTag(q, rd) {
+  if (rd !== 2) return '';
+  var s = spacedAll()[qid(q)];
+  if (s && s.n >= 3) return '<span class="fx-tag l" title="Still right at the 1-week and 1-month checks">Locked in</span>';
+  if (!s || !s.d) return '<span class="fx-tag u">Understood</span>';
+  return '<span class="fx-tag u" title="Marked Got it. Redo it at the check to lock it in.">Understood · ' + (s.n >= 2 ? '1-month' : '1-week') + ' check ' + (s.d <= TODAY ? 'due now' : esc(fmtS(s.d))) + '</span>';
+}
 function qCard(q) {
   var st = qStatus(q), P = qPaper(q), id = qid(q), rd = redoState()[id] || 0, mine = q.p === 'mine';
   var mk = q.x != null ? q.m + ' / ' + q.x : '';
@@ -1612,7 +1815,7 @@ function qCard(q) {
     (!mine && tutorOn(qWho(q)) ? '<button class="sc-tutor" data-act="chat" data-k="' + esc(id) + '">' + TUTOR_ICON + 'Ask the tutor</button>' : '') +
     (mine ? '<button class="pf-x" data-act="qdel" data-id="' + esc(id) + '">Delete</button>' : '') +
     (st !== 'correct' ? '<span class="pf-seg sc-redo" role="group" aria-label="Redo this question"><button disabled style="cursor:default;color:var(--pf-steel)">' + (st === 'todo' ? 'Done it?' : 'Redone?') + '</button>' + ['Not yet', 'Shaky', 'Got it'].map(function (l, k) {
-      return '<button class="r' + k + '" data-act="redo" data-k="' + esc(id) + '" data-v="' + k + '" aria-pressed="' + (rd === k) + '">' + l + '</button>'; }).join('') + '</span>' : '') +
+      return '<button class="r' + k + '" data-act="redo" data-k="' + esc(id) + '" data-v="' + k + '" aria-pressed="' + (rd === k) + '">' + l + '</button>'; }).join('') + '</span>' + qStageTag(q, rd) : '') +
     '</div></div>';
 }
 function rQList() {
@@ -1666,7 +1869,7 @@ R.qlog = function () {
       : kpi('Worksheet marks', String(mm), '/ ' + mx, 'all ' + all.filter(function (q) { return q.p !== 'mine'; }).length + ' questions, including ' + notyet + ' not tried yet') +
         kpi('On questions tried', String(tm), '/ ' + tx, Math.round(100 * tm / Math.max(1, tx)) + '% · ' + tried.length + ' questions tried')) +
     kpi('Questions to fix', String(tofix.length), '', who === 'a' ? 'marked wrong, partial or left blank' : 'wrong, partial or not tried yet') +
-    kpi('Fixed so far', String(fixed), '/ ' + tofix.length, 'redone and marked "Got it"') + '</div>';
+    (function () { var S = fixStats(who); return kpi('Marks won back', String(S.won), '/ ' + S.lost, S.wonN + ' of ' + S.n + ' questions marked "Got it" · ' + S.lock + ' locked in · <button class="sc-qlink" data-act="tab" data-tab="fixed">See progress</button>'); })() + '</div>';
   h += '<div class="pf-grid wide"><div class="pf-card"><div class="pf-ch"><div><h2>By topic</h2><p class="pf-note">Marks lost, largest first. Click a topic to see its questions below.</p></div>' +
     (who === 'a' ? '<span class="pf-seg" role="group" aria-label="Subject">' + [['all', 'All'], ['Chemistry', 'Chemistry'], ['Physics', 'Physics'], ['Maths', 'Maths']].map(function (o) { return '<button data-act="qsubj" data-v="' + o[0] + '" aria-pressed="' + (f.subj === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>' : '') + '</div>' +
     '<div class="pf-scroll" style="max-height:420px"><table class="pf-table"><thead><tr><th>Topic</th><th class="r">Questions</th><th class="r">Marks</th><th style="width:22%">Score</th><th class="r">Still to fix</th></tr></thead><tbody>' +
@@ -3032,6 +3235,8 @@ var BADGES = [
   { g: 'Focus', k: 'hours50', n: '50 hours of study', m: 'hours', t: 50 }, { g: 'Focus', k: 'hours100', n: '100 hours of study', m: 'hours', t: 100 },
   { g: 'Practice', k: 'fix5', n: '5 questions fixed', m: 'fixed', t: 5 }, { g: 'Practice', k: 'fix20', n: '20 questions fixed', m: 'fixed', t: 20 },
   { g: 'Practice', k: 'fix50', n: '50 questions fixed', m: 'fixed', t: 50 },
+  { g: 'Practice', k: 'lock5', n: '5 mistakes locked in', d: 'still right at the 1-month check', m: 'locked', t: 5 }, { g: 'Practice', k: 'lock20', n: '20 mistakes locked in', d: 'still right at the 1-month check', m: 'locked', t: 20 },
+  { g: 'Practice', k: 'won50', n: '50 marks won back', d: 'lost marks now marked Got it', m: 'wonMarks', t: 50 },
   { g: 'Practice', k: 'paper1', n: 'First timed paper', m: 'papers', t: 1 }, { g: 'Practice', k: 'paper5', n: '5 timed papers', m: 'papers', t: 5 },
   { g: 'Practice', k: 'paper10', n: '10 timed papers', m: 'papers', t: 10 }, { g: 'Practice', k: 'pb', n: 'Personal best', d: 'beat your best score on a paper', m: 'pbs', t: 1 },
   { g: 'Practice', w: 'a', k: 'cards25', n: '25 cards known', m: 'known', t: 25 }, { g: 'Practice', w: 'a', k: 'cards75', n: '75 cards known', m: 'known', t: 75 },
@@ -3057,6 +3262,7 @@ function metrics(w) {
   Object.keys(all).forEach(function (k) { if (k.indexOf(pre) === 0) { if (all[k].full) M.full++; if (all[k].p) M.potd++; } });
   M.hours = logFor(w).reduce(function (s, r) { return s + (r.min || 0); }, 0) / 60;
   var rd = redoState(); M.fixed = stuQs(w).filter(function (q) { return qStatus(q) !== 'correct' && rd[qid(q)] === 2; }).length;
+  var FS = fixStats(w); M.locked = FS.lock; M.wonMarks = FS.won;
   var pp = w === 'a' ? (sget('papers', []) || []) : (sget('bprac', []) || []);
   M.papers = pp.length; M.pbs = pp.filter(function (x) { return x.pb; }).length;
   M.perfect = w === 'b' ? pp.filter(function (x) { return x.kind === 'Quick set' && x.score === x.outof; }).length : 0;
@@ -3198,8 +3404,8 @@ function wellNotes(w, end) {
 function inlineRedo(w) {
   var id = TODAYQ[w]; if (!id) return '';
   var q = findQ(id); if (!q) { delete TODAYQ[w]; return ''; }
-  var P = qPaper(q), shown = TODAYQ[w + ':show'];
-  return '<div class="pf-card td-redo"><div class="pf-ch"><div><h2>' + esc(q.q) + ' · ' + esc(P.label) + '</h2><p class="pf-note">' + esc(qTopic(q.t).n) + (q.x != null ? ' · ' + q.x + ' marks' : '') + '. Do it on paper first, then check.</p></div><button class="sc-qlink" data-act="tqclose" data-w="' + w + '">Close</button></div>' +
+  var P = qPaper(q), shown = TODAYQ[w + ':show'], sp = spacedAll()[id], chk = sp && redoState()[id] === 2 && sp.n > 0 && sp.n < 3 ? (sp.n >= 2 ? '1-month check' : '1-week check') : sp && sp.l ? 'Second try' : '';
+  return '<div class="pf-card td-redo" data-k="' + esc(id) + '"><div class="pf-ch"><div><h2>' + esc(q.q) + ' · ' + esc(P.label) + (chk ? ' <span class="fx-tag u">' + chk + '</span>' : '') + '</h2><p class="pf-note">' + esc(qTopic(q.t).n) + (q.x != null ? ' · ' + q.x + ' marks' : '') + '. Do it on paper first, then check.</p></div><button class="sc-qlink" data-act="tqclose" data-w="' + w + '">Close</button></div>' +
     '<div class="pr td-pr">' + esc(q.pr) + '</div>' +
     (shown ? '<div class="sc-ans"><div><span class="sc-lab ok">Correct answer</span>' + esc(q.c || '—') + '</div>' + (q.f ? '<div><span class="sc-lab gold">Remember</span>' + esc(q.f) + '</div>' : '') + '</div>' +
       '<p class="pf-note" style="margin:10px 0 6px">How did it go?</p><div class="sc-form" style="margin:0">' +
@@ -3213,7 +3419,8 @@ function rateRedo(w, v) {
   var rr = {}, cur = redoState(); Object.keys(cur).forEach(function (k) { rr[k] = cur[k]; }); rr[id] = v; sset('redo', rr);
   var s = spacedAfter(id, v);
   dayBump(w, 'r'); delete TODAYQ[w]; delete TODAYQ[w + ':show'];
-  CELEB.push(v === 2 ? 'Fixed. It comes back in ' + (s.n === 1 ? 'a week' : 'a month') + ' to make sure it sticks.' : 'Noted. It comes back tomorrow.');
+  CELEB.push(v !== 2 ? 'Noted. It comes back tomorrow.' : s.n >= 3 ? 'Locked in: right again a month later. That one is fixed for good.'
+    : s.n === 2 ? 'Passed the 1-week check. One more in a month locks it in.' : 'Understood. It comes back in a week to make sure it sticks.');
 }
 function todayChild(w) {
   var tasks = todayTasks(w), done = tasks.filter(function (t) { return t.done; }).length, si = streakInfo(w), day = dayGet(w), off = !!day.off;
@@ -3488,6 +3695,9 @@ R.report = function () {
       ['Study time', '<b>' + h1(mins / 60) + ' h</b>' + (tgt ? ' of about ' + h1(tgt) + ' h planned' : '') + '<div class="bd-bar"><i style="width:' + Math.min(100, Math.round(100 * mins / 60 / Math.max(1, tgt))) + '%"></i></div>'],
       ['Practice', [w === 'a' ? sumDays(w, ws, end, 'c') + ' flashcards' : sumDays(w, ws, end, 'p') + ' daily problems solved', sumDays(w, ws, end, 'r') + ' questions redone', papers.length + ' timed paper' + (papers.length === 1 ? '' : 's')].join(' · ') +
         (papers.length ? '<small>' + papers.map(function (r) { return esc(r.n) + (r.label ? ' (' + esc(r.label) + ')' : '') + ': ' + (r.score != null ? r.score + '/' + r.max : r.pct + '%') + (r.pb ? ', personal best' : ''); }).join(' · ') + '</small>' : '')],
+      ['Mistakes fixed', (function () { var fw = fixWeek(w, ws, we), FS = fixStats(w), dn = ws === weekStart(TODAY) ? checksDue(w, 7).length : -1;
+        return '<b>' + fw.und + '</b> understood · <b>' + fw.lock + '</b> locked in' + (dn >= 0 ? ' · ' + dn + ' check' + (dn === 1 ? '' : 's') + ' due in the next 7 days' : '') +
+          '<small>' + FS.won + ' of ' + FS.lost + ' lost marks won back so far, ' + FS.lockM + ' locked in</small>'; })()],
       ['Puzzles', PZ ? (function () { var ph = pzGet(w, 'hist', []).filter(function (x) { return x[0] >= ws && x[0] <= we; }), wud = weekDays(ws).filter(function (d) { return d <= end && wuDoneOn(w, d); }).length;
         return ph.filter(function (x) { return x[3]; }).length + ' solved of ' + ph.length + ' tried · warm-up on ' + wud + ' day' + (wud === 1 ? '' : 's') + '<small>Levels: ' + PZ.AREAS.map(function (A) { return esc(A.n) + ' ' + pzLevel(w, A.k); }).join(' · ') + '</small>'; })() : '—'],
       ['Reading', readMin + ' min' + (books.length ? ' · finished ' + books.map(function (b) { return esc(b.title); }).join(', ') : '')],
@@ -4223,9 +4433,19 @@ function renderPuzzleChat() {
 /* ---------- the new pages' clicks and forms ---------- */
 function spacedAfter(id, v) {
   var sp = {}, all = spacedAll(); Object.keys(all).forEach(function (k) { sp[k] = all[k]; });
-  var s = sp[id] || { n: 0 };
-  s = v === 2 ? { n: s.n + 1, d: addDays(TODAY, s.n === 0 ? 7 : 30) } : { n: 0, d: addDays(TODAY, 1) };
-  s.l = TODAY; sp[id] = s; sset('spaced', sp); return s;
+  var o = sp[id] || { n: 0 }, n0 = o.n || 0, s;
+  // Rating history, kept for the Mistakes fixed page. Records from before the history began start from their last rating.
+  var h = o.h ? o.h.slice() : o.l ? [[o.l, n0 ? 2 : 0, n0]] : [];
+  if (v === 2) {
+    // A "Got it" counts as a check only the first time or once the check is due; earlier ones keep the schedule.
+    if (n0 >= 3) s = { n: n0, d: o.d };
+    else if (!n0 || !o.d || o.d <= TODAY) s = { n: n0 + 1, d: addDays(TODAY, n0 ? 30 : 7) };
+    else s = { n: n0, d: o.d };
+  } else s = { n: 0, d: addDays(TODAY, 1) };
+  s.l = TODAY;
+  if (h.length && h[h.length - 1][0] === TODAY) h.pop();
+  h.push([TODAY, v, s.n]); s.h = h.slice(-12);
+  sp[id] = s; sset('spaced', sp); return s;
 }
 function todayGo(w, k) {
   if (k === 'cards') { setNF({ u: 'all', k: 'all', t: 'all' }); ntStart(cardsTask().target || 10); return setTab('notes', true); }
@@ -4243,6 +4463,7 @@ function newClick(a, b, v) {
     setTab(SECLAST[sec[0]] && tabs.indexOf(SECLAST[sec[0]]) >= 0 ? SECLAST[sec[0]] : tabs[0], true); window.scrollTo(0, 0); return true;
   }
   if (a === 'tgo') { todayGo(w, v); return true; }
+  if (a === 'fxgo') { setTab('today', true); window.scrollTo(0, 0); todayGo(w, 'redo'); return true; }
   if (a === 'tqshow') { TODAYQ[w + ':show'] = 1; R.today(); return true; }
   if (a === 'tqrate') { rateRedo(w, Number(v)); refresh(); if (CELEB.length) celebrate(); return true; }
   if (a === 'tqclose') { delete TODAYQ[w]; delete TODAYQ[w + ':show']; R.today(); return true; }
