@@ -187,11 +187,12 @@ try {
   check("tutor is configured, and off for both children by default", meNow.body.chatConfigured === true && meNow.body.students.every((s) => s.chat === false));
   check("a child cannot chat until a parent turns it on", (await ask(kid, { studentId: "s2", paper: "zk1", q: zq.q, message: "Why did I lose marks?" })).body.error === "chat_off");
   check("a child cannot change tutor settings", (await setChat(kid, { studentId: "s2", enabled: true })).status === 403);
-  check("bad settings are refused", (await setChat(parent, { studentId: "s2", quiet_from: "25:00" })).status === 400 && (await setChat(parent, { studentId: "s2", daily_limit: 500 })).status === 400);
+  check("bad settings are refused", (await setChat(parent, { studentId: "s2", daily_limit: 500 })).status === 400 && (await setChat(parent, { studentId: "s2", monthly_cap_cents: 20000 })).status === 400);
   const d = new Date(Date.now() + 4 * 3600_000), hm = (m) => new Date(d.getTime() + m * 60_000).toISOString().slice(11, 16);
-  check("parent turns the tutor on for ZK", (await setChat(parent, { studentId: "s2", enabled: true, daily_limit: 4, quiet_from: hm(-1), quiet_to: hm(5) })).status === 200);
-  check("quiet hours block the child", (await ask(kid, { studentId: "s2", paper: "zk1", q: zq.q, message: "help" })).body.error === "quiet_hours");
-  await setChat(parent, { studentId: "s2", quiet_from: "00:00", quiet_to: "00:00" });
+  const on = await setChat(parent, { studentId: "s2", enabled: true, daily_limit: 4 });
+  check("parent turns the tutor on for ZK, with no time-of-day setting", on.status === 200 && !("quiet_from" in on.body.settings) && !("quiet_to" in on.body.settings), JSON.stringify(on.body));
+  // The old quiet-hours columns are still in the database; even a window around the current time must not block the child.
+  d1(["--command", "UPDATE chat_settings SET quiet_from='" + hm(-1) + "', quiet_to='" + hm(5) + "' WHERE student_id='s2'"]);
   let r = await ask(kid, { studentId: "s2", paper: "zk1", q: zq.q, message: "Why did I lose marks?", topic: "Percentages" });
   const tc = claudeCalls.filter((c) => c.kind === "tutor").pop();
   check("child gets a tutor reply", r.status === 200 && r.body.messages[1].role === "tutor" && r.body.messages[1].content.startsWith("Hint"), JSON.stringify(r.body));

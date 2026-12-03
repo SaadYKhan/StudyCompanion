@@ -3,7 +3,7 @@
 // general-knowledge question). Puzzle help uses the smaller, cheaper model and has its own switch.
 //
 // Every message goes through four steps:
-//   1. limits   chat switched on for this child, quiet hours, daily messages, monthly spend
+//   1. limits   chat switched on for this child, daily messages, monthly spend (no time-of-day limit)
 //   2. screen   a small, fast model sorts the child's message: study / off_topic / safety. Anything
 //               with a learning angle counts as study. Off-topic messages (no learning purpose at all)
 //               get a fixed reply; safety concerns get helplines and the chat is flagged.
@@ -15,7 +15,7 @@
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-const DEFAULTS = { enabled: 0, puzzle_help: 1, daily_limit: 100, quiet_from: "22:00", quiet_to: "06:00", monthly_cap_cents: 500 };
+const DEFAULTS = { enabled: 0, puzzle_help: 1, daily_limit: 100, monthly_cap_cents: 500 };
 const MAX_MESSAGE = 1200;
 const MAX_THREAD = 200;     // messages in one chat (a parent can see them all)
 const HISTORY = 40;         // messages the tutor remembers in a chat
@@ -39,10 +39,6 @@ export const NOTICE = {
 export function dubaiNow(now = Date.now()) {
   const d = new Date(now + 4 * 3600_000).toISOString();
   return { day: d.slice(0, 10), month: d.slice(0, 7), hhmm: d.slice(11, 16) };
-}
-export function inQuiet(hhmm, from, to) {
-  if (!from || !to || from === to) return false;
-  return from < to ? hhmm >= from && hhmm < to : hhmm >= from || hhmm < to;
 }
 
 /* ---------- Claude API ---------- */
@@ -276,8 +272,6 @@ export async function send(env, who, request, now = Date.now()) {
   const set = await settingsFor(env, s.id);
   const parent = isParentOf(s);
   if (!parent && !(puzzle ? set.puzzle_help : set.enabled)) return json({ error: puzzle ? "puzzle_help_off" : "chat_off" }, 403);
-  const t = dubaiNow(now);
-  if (!parent && inQuiet(t.hhmm, set.quiet_from, set.quiet_to)) return json({ error: "quiet_hours", from: set.quiet_from, to: set.quiet_to }, 403);
   const use = await usageFor(env, s.id, now);
   if (use.today >= set.daily_limit) return json({ error: "daily_limit", limit: set.daily_limit }, 429);
   if (use.monthMicros >= set.monthly_cap_cents * 10_000) return json({ error: "monthly_cap" }, 429);
@@ -424,8 +418,8 @@ export async function getSettings(env, who, url, now = Date.now()) {
   const set = await settingsFor(env, s.id), use = await usageFor(env, s.id, now);
   return json({ configured: !!env.ANTHROPIC_API_KEY, settings: pick(set), usage: { today: use.today, monthCents: Math.round(use.monthMicros / 10_000) } });
 }
-const pick = (x) => ({ enabled: !!x.enabled, puzzle_help: !!x.puzzle_help, daily_limit: x.daily_limit, quiet_from: x.quiet_from, quiet_to: x.quiet_to, monthly_cap_cents: x.monthly_cap_cents });
-const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+// The tutor has no time-of-day limit: the old quiet_from / quiet_to columns are no longer read or written.
+const pick = (x) => ({ enabled: !!x.enabled, puzzle_help: !!x.puzzle_help, daily_limit: x.daily_limit, monthly_cap_cents: x.monthly_cap_cents });
 
 export async function putSettings(env, who, request, audit) {
   let b; try { b = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
@@ -436,19 +430,16 @@ export async function putSettings(env, who, request, audit) {
     enabled: b.enabled === undefined ? cur.enabled : (b.enabled ? 1 : 0),
     puzzle_help: b.puzzle_help === undefined ? cur.puzzle_help : (b.puzzle_help ? 1 : 0),
     daily_limit: b.daily_limit === undefined ? cur.daily_limit : Number(b.daily_limit),
-    quiet_from: b.quiet_from === undefined ? cur.quiet_from : String(b.quiet_from),
-    quiet_to: b.quiet_to === undefined ? cur.quiet_to : String(b.quiet_to),
     monthly_cap_cents: b.monthly_cap_cents === undefined ? cur.monthly_cap_cents : Number(b.monthly_cap_cents),
   };
   if (!Number.isInteger(next.daily_limit) || next.daily_limit < 0 || next.daily_limit > 200) return json({ error: "bad_limit" }, 400);
   if (!Number.isInteger(next.monthly_cap_cents) || next.monthly_cap_cents < 0 || next.monthly_cap_cents > 10_000) return json({ error: "bad_cap" }, 400);
-  if (!HHMM.test(next.quiet_from) || !HHMM.test(next.quiet_to)) return json({ error: "bad_time" }, 400);
   await env.DB.prepare(
-    `INSERT INTO chat_settings (student_id, enabled, puzzle_help, daily_limit, quiet_from, quiet_to, monthly_cap_cents, updated_at, updated_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), ?)
-     ON CONFLICT (student_id) DO UPDATE SET enabled = excluded.enabled, puzzle_help = excluded.puzzle_help, daily_limit = excluded.daily_limit, quiet_from = excluded.quiet_from,
-       quiet_to = excluded.quiet_to, monthly_cap_cents = excluded.monthly_cap_cents, updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
-    .bind(s.id, next.enabled, next.puzzle_help, next.daily_limit, next.quiet_from, next.quiet_to, next.monthly_cap_cents, who.user.id).run();
+    `INSERT INTO chat_settings (student_id, enabled, puzzle_help, daily_limit, monthly_cap_cents, updated_at, updated_by)
+     VALUES (?, ?, ?, ?, ?, datetime('now'), ?)
+     ON CONFLICT (student_id) DO UPDATE SET enabled = excluded.enabled, puzzle_help = excluded.puzzle_help, daily_limit = excluded.daily_limit,
+       monthly_cap_cents = excluded.monthly_cap_cents, updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
+    .bind(s.id, next.enabled, next.puzzle_help, next.daily_limit, next.monthly_cap_cents, who.user.id).run();
   await audit(env, s.family_id, who.user.id, "chat_settings", "student", s.id, { student: s.display_name, ...pick(next) });
   return json({ ok: true, settings: pick(next) });
 }

@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS chat_settings (
   enabled           INTEGER NOT NULL DEFAULT 0,
   puzzle_help       INTEGER NOT NULL DEFAULT 1,       -- puzzle help on the Puzzles page (smaller model); v5
   daily_limit       INTEGER NOT NULL DEFAULT 100,     -- messages a day
-  quiet_from        TEXT NOT NULL DEFAULT '22:00',    -- Dubai time; no chat between these
+  quiet_from        TEXT NOT NULL DEFAULT '22:00',    -- no longer used: the tutor has no time-of-day limit
   quiet_to          TEXT NOT NULL DEFAULT '06:00',
   monthly_cap_cents INTEGER NOT NULL DEFAULT 500,     -- spend cap per calendar month
   updated_at        TEXT NOT NULL DEFAULT (datetime('now')),
