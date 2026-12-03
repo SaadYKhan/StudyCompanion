@@ -837,6 +837,44 @@ try:
             pg.click('[data-act="chatclose"]'); pg.wait_for_timeout(100)
         else:
             fails.append('SAT maths: Ask the tutor missing for a parent')
+        # skipping: the question waits under Skipped questions, can be tried again or its working seen, and doesn't count
+        n0 = hst['progress']['s_mk']['satm'].get('a:n', {}).get('q')
+        pg.click('#t-satm [data-act="smnext"]'); pg.wait_for_timeout(80)
+        k1 = pg.get_attribute('#t-satm .sm-card', 'data-qid')
+        about = pg.locator('#t-satm .sm-card .sm-about a.sm-khan')
+        if about.count() != 1 or not about.get_attribute('href').startswith('https://www.khanacademy.org/search?page_search_query=') or about.get_attribute('target') != '_blank':
+            fails.append('SAT maths: About this skill should link to Khan Academy')
+        if pg.locator('#t-satm .sm-skt a.sm-khan').count() != 19:
+            fails.append('SAT maths: every skill in the table should link to Khan Academy')
+        if pg.locator('#t-satm [data-act="smhint"]').count():
+            pg.click('#t-satm [data-act="smhint"]'); pg.wait_for_selector('#chatIn'); pg.wait_for_timeout(150)
+            d = pg.input_value('#chatIn')
+            if 'without telling me the answer' not in d or 'correct answer' in d:
+                fails.append('SAT maths: the hint request should not give the answer away')
+            pg.click('[data-act="chatclose"]'); pg.wait_for_timeout(100)
+        pg.click('#t-satm [data-act="smskip"]'); pg.wait_for_timeout(150)
+        k2 = pg.get_attribute('#t-satm .sm-card', 'data-qid')
+        pg.click('#t-satm [data-act="smskip"]'); pg.wait_for_timeout(150); wait_saved(pg)
+        sk = hst['progress']['s_mk']['satm'].get('a:sk', [])
+        if [x['id'] for x in sk] != [k1, k2] or any(x['st'] != 's' or x['m'] != 'p' for x in sk) or hst['progress']['s_mk']['satm'].get('a:n', {}).get('q') != n0:
+            fails.append('SAT maths: skipped questions should be saved without counting as answers: ' + json.dumps(sk)[:300])
+        if 'Skipped. It is saved' not in pg.inner_text('#t-satm') or pg.locator('#t-satm .sm-sklist li').count() != 2:
+            fails.append('SAT maths: the Skipped questions list should show both')
+        pg.click('#t-satm [data-act="smretry"][data-v="%s"]' % k1); pg.wait_for_timeout(150)
+        if pg.get_attribute('#t-satm .sm-card:not(.sm-ex)', 'data-qid') != k1 or 'trying again' not in pg.inner_text('#t-satm .sm-card:not(.sm-ex) .sm-hd'):
+            fails.append('SAT maths: Try again should bring back the skipped question')
+        sm_answer(True); wait_saved(pg)
+        sk = {x['id']: x for x in hst['progress']['s_mk']['satm'].get('a:sk', [])}
+        if sk.get(k1, {}).get('st') != 'r' or hst['progress']['s_mk']['satm'].get('a:n', {}).get('q') != n0 + 1:
+            fails.append('SAT maths: answering a skipped question should settle it and count: ' + json.dumps(sk.get(k1)))
+        pg.click('#t-satm [data-act="smskview"][data-v="%s"]' % k2); pg.wait_for_selector('#t-satm .sm-ex'); wait_saved(pg)
+        if 'A question you skipped' not in pg.inner_text('#t-satm .sm-ex') or pg.get_attribute('#t-satm .sm-ex', 'data-qid') != k2 or {x['id']: x for x in hst['progress']['s_mk']['satm']['a:sk']}[k2]['st'] != 'v':
+            fails.append('SAT maths: See the working should show the skipped question with its answer')
+        if 'working seen' not in pg.inner_text('#t-satm .sm-sklist'):
+            fails.append('SAT maths: the list should note the working was seen')
+        pg.click('#t-satm [data-act="smskdel"][data-v="%s"]' % k2); pg.wait_for_timeout(150); wait_saved(pg)
+        if any(x['id'] == k2 for x in hst['progress']['s_mk']['satm']['a:sk']) or pg.locator('#t-satm .sm-ex').count() or 'Nothing skipped' not in pg.inner_text('#t-satm .sm-skips') or 'Tried again later: 1, 1 right' not in pg.inner_text('#t-satm .sm-skips'):
+            fails.append('SAT maths: Remove should take the question off the list')
         # a timed module: 16 right, 6 left blank, then finish
         pg.click('#t-satm [data-act="smstart"][data-v="1"]'); pg.wait_for_selector('#smLefta')
         if pg.locator('#t-satm .sm-nav button').count() != 22 or not pg.inner_text('#smLefta').startswith(('35:', '34:')):
@@ -860,6 +898,8 @@ try:
         mods = sm.get('a:mods', [])
         if len(mods) != 1 or mods[0]['c'] != 16 or mods[0]['m'] != 1 or 'Start Module 2 (harder)' not in tx or len([e for e in sm.get('a:h', []) if e[4] == 'm']) != 22:
             fails.append('SAT maths: module 1 result not saved or harder Module 2 not offered: ' + json.dumps(mods) + tx[:300])
+        if len([x for x in sm.get('a:sk', []) if x['m'] == 'm' and x['st'] == 's']) != 6 or 'now under Skipped questions' not in tx:
+            fails.append('SAT maths: the 6 blank module questions should be added to Skipped questions')
         pg.click('#t-satm [data-act="smrev"][data-v="20"]'); pg.wait_for_timeout(100)
         if pg.locator('#t-satm .sm-revd .sm-sol').count() != 1 or 'No answer' not in pg.inner_text('#t-satm .sm-rev'):
             fails.append('SAT maths: review should open a question with its working')

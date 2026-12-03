@@ -327,6 +327,18 @@ a:hover { color: var(--pf-ivory); }
 .sm-chip small { color: var(--pf-steel); font-size: 10.5px; }
 .sm-chip.good { border-color: rgba(70,195,145,.45); }
 .sm-chip:hover { border-color: var(--pf-gold); }
+.sm-links { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.sm-khan::after { content: " \2197"; }
+.sm-stuck { margin: 12px 0 0; align-items: center; gap: 8px 12px; }
+.sm-stuck .pf-note { margin: 0; flex: 1 1 14rem; }
+.sm-flash { margin-bottom: 10px; }
+.sm-skips h2 .pf-badge { vertical-align: 3px; margin-left: 6px; }
+.sm-sklist { list-style: none; margin: 8px 0 6px; padding: 0; }
+.sm-sklist li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--pf-line); font-size: 12.5px; }
+.sm-sklist .t b { color: var(--pf-ivory); font-weight: 500; display: block; }
+.sm-sklist .t small { color: var(--pf-steel); font-size: 11px; }
+.sm-sklist .b { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sm-skdone { margin: 6px 0 0; }
 /* Mistakes fixed: two series colours checked against the dark card (lightness, colour-blind separation, contrast) */
 :root { --fx-lock: #3fb386; --fx-und: #bf9845; }
 .fx-how { margin: 0 0 var(--cds-gap-md); max-width: 62rem; }
@@ -3310,7 +3322,7 @@ function todayExtras(w) {
   if (dow0 === 6) ex.push({ k: 'mock', t: 'Saturday: one timed past paper', s: 'Sit it on the Mock exams page; the score feeds Goals.', go: 'Open' });
   if (w === 'a' && dow0 === 5) ex.push({ k: 'sat', t: 'Friday: 45 minutes of SAT practice', s: 'One Reading and Writing set and one Math set in Bluebook.', go: '' });
   if (PZ) { var wp = wuPlan(w), wn = wuCount(w); ex.push({ k: 'brain', t: 'Brain warm-up: 3 puzzles', s: (wn ? wn + ' of 3 done · ' : 'About 5 minutes · ') + listAnd(wp.k.map(function (k) { return PZ_AREA[PZ.KINDS[k].ar].n; })), done: wuDoneOn(w), go: wn ? 'Continue' : 'Start' }); }
-  if (SM && SMC[w]) { var sn = smToday(w); ex.push({ k: SMC[w].tab, t: SMC[w].title + ': 5 questions', s: (sn ? Math.min(sn, 5) + ' of 5 done · ' : 'About 8 minutes · ') + (w === 'b' ? 'your learning path, at your level' : 'mixed, at your level in each skill'), done: sn >= 5, go: sn ? 'Continue' : 'Start' }); }
+  if (SM && SMC[w]) { var sn = smToday(w); ex.push({ k: SMC[w].tab, t: SMC[w].title + ': 5 questions', s: (sn ? Math.min(sn, 5) + ' of 5 done · ' : 'About 8 minutes · ') + (w === 'b' ? 'your learning path, at your level' : 'mixed, at your level in each skill') + (smSkipWaiting(w).length ? ' · ' + smSkipWaiting(w).length + ' skipped to try again' : ''), done: sn >= 5, go: sn ? 'Continue' : 'Start' }); }
   if (w === 'b') ex.push({ k: 'read', t: 'Read for 15 minutes', s: 'Any book you enjoy. Log it on Reading & reports.', done: readFor(w).some(function (x) { return x.date === TODAY && x.min > 0; }), go: 'Log it' });
   if (P && P.stages[0]) {
     var dn = pathDone(), soon = P.stages[0].items.filter(function (it) { return it.d && !dn[w + ':' + it.id] && !isPast(it) && daysTo(first(it)) <= 21; })[0];
@@ -3811,7 +3823,7 @@ R.report = function () {
     ];
     if (SM && SMC[w]) { var sws = smStats(w, ws, we), smods = smGet(w, 'mods', []).filter(function (m) { return m.d >= ws && m.d <= we; }), weak = SM.SKILLS.map(function (s) { return { s: s, a: sws.sk[s.k] }; }).filter(function (x) { return x.a && x.a.n >= 3; }).sort(function (x, y) { return x.a.r / x.a.n - y.a.r / y.a.n; })[0];
       rows.splice(3, 0, [SMC[w].title, sws.all.n ? '<b>' + sws.all.n + '</b> question' + (sws.all.n === 1 ? '' : 's') + ' · ' + smPct(sws.all) + '% right' + (smods.length ? ' · ' + smods.length + ' timed module' + (smods.length === 1 ? '' : 's') + ', best ' + Math.max.apply(null, smods.map(function (m) { return m.c; })) + '/22' : '') +
-        (weak && weak.a.r / weak.a.n < 0.7 ? '<small>Weakest: ' + esc(weak.s.n) + ' (' + smPct(weak.a) + '% of ' + weak.a.n + ')</small>' : '') : 'none this week']); }
+        (weak && weak.a.r / weak.a.n < 0.7 ? '<small>Weakest: ' + esc(weak.s.n) + ' (' + smPct(weak.a) + '% of ' + weak.a.n + ')</small>' : '') + (function () { var sk1 = smSkips(w).filter(function (x) { return x.d >= ws && x.d <= we; }).length, sw = smSkipWaiting(w).length; return sk1 || sw ? '<small>Skipped: ' + sk1 + ' this week, ' + sw + ' still waiting to be tried again</small>' : ''; })() : 'none this week']); }
     if (w === 'a') { var ms = goalModels(w); if (ms.length) rows.push(['Goals', ms.map(function (m) { return esc(m.subj) + ': ' + (m.gap ? m.gap + ' marks to go' : 'reached') + ' (latest ' + m.last.m + '/' + m.last.x + ')'; }).join(' · ')]); }
     var up = upcoming(w, function (e) { return e.cat !== 'school' && !e.opt && daysTo(first(e)) <= 21; }).slice(0, 4);
     var flags = wn.notes.slice(); if (!last || dBetween(last, TODAY) >= 3) flags.unshift(last ? 'No study logged for ' + dBetween(last, TODAY) + ' days (last on ' + fmt(last) + ').' : 'Nothing logged on the site yet.');
@@ -4579,6 +4591,14 @@ var SMC = {
   a: { tab: 'satm', ex: 'sat', test: 'SAT', title: 'SAT maths', start: 2, def: 'mix' },
   b: { tab: 'psatm', ex: 'p89', test: 'PSAT 8/9', title: 'PSAT maths', start: 1, def: 'path' }
 };
+// Khan Academy: each skill opens Khan's search for its College Board skill name, which Khan's SAT lessons use.
+var SM_KHAN = { lin1: 'Linear equations in 1 variable', lin2: 'Linear equations in 2 variables', linf: 'Linear functions', sys: 'Systems of linear equations', ineq: 'Linear inequalities',
+  equiv: 'Equivalent expressions', nonlin: 'Nonlinear equations in 1 variable', nfun: 'Nonlinear functions', ratio: 'Ratios rates and proportions', pct: 'Percentages',
+  data1: 'One-variable data distributions and measures of center and spread', data2: 'Two-variable data models and scatterplots', prob: 'Probability and conditional probability',
+  infer: 'Inference from sample statistics and margin of error', claims: 'Evaluating statistical claims observational studies and experiments', area: 'Area and volume',
+  angles: 'Lines angles and triangles', trig: 'Right triangle trigonometry', circ: 'Circles', rtri: 'Pythagorean theorem' };
+function smKhanUrl(q) { return 'https://www.khanacademy.org/search?page_search_query=' + encodeURIComponent(q).replace(/%20/g, '+'); }
+function smKhan(w, sk, label) { return '<a class="sc-qlink sm-khan" href="' + smKhanUrl(SM_KHAN[sk] + ' SAT') + '" target="_blank" rel="noopener" title="Opens Khan Academy\'s search for this skill">' + (label || 'Learn this on Khan Academy') + '</a>'; }
 var SMUIS = {};
 function smU(w) { return SMUIS[w] = SMUIS[w] || { sel: SMC[w].def, cur: null, res: null, open: -1, conf: false, sess: [0, 0], msg: '', ex: null }; }
 function smWof(el) { var t = el && el.closest ? el.closest('.pf-tab') : null; return t && t.id === 't-psatm' ? 'b' : 'a'; }
@@ -4610,6 +4630,18 @@ function smStats(w, from, to) {
     if (from || all.n < 50) { all.n++; all.r += e[2]; all.t += e[3]; }
   }
   return { sk: sk, dm: dm, all: all };
+}
+// Skipped questions: 'w:sk' = [{ id, d skipped, m 'p' practice | 'm' left blank in a module, st 's' waiting | 'v' working seen | 'r' later right | 'w' later wrong, t date settled }], last 150.
+function smSkips(w) { return smGet(w, 'sk', []); }
+function smSkipWaiting(w) { return smSkips(w).filter(function (x) { return x.st === 's' || x.st === 'v'; }); }
+function smSkipAdd(w, ids, mode) {
+  var L = smSkips(w).filter(function (x) { return ids.indexOf(x.id) < 0 || (x.st !== 's' && x.st !== 'v'); });
+  ids.forEach(function (id) { L.push({ id: id, d: TODAY, m: mode, st: 's' }); });
+  smSet(w, 'sk', L.slice(-150));
+}
+function smSkipSet(w, id, st) {
+  var L = smSkips(w).map(function (x) { if (x.id !== id || (x.st !== 's' && x.st !== 'v')) return x; var y = cp(x); y.st = st; if (st !== 'v') y.t = TODAY; return y; });
+  smSet(w, 'sk', st === 'x' ? L.filter(function (x) { return x.id !== id || x.st !== 'x'; }) : L);
 }
 function smToday(w) { return smGet(w, 'h', []).filter(function (e) { return e[0] === TODAY; }).length; }
 function smPct(a) { return a && a.n ? Math.round(100 * a.r / a.n) : null; }
@@ -4649,23 +4681,24 @@ function smHd(w, q, extra) {
   return '<div class="sm-hd"><span class="pf-badge gold">' + esc(smDom(w, q.dm)) + '</span><span class="sm-sk">' + esc(SM.SK[q.sk].n) + '</span><span class="sm-lv">' + SM.LEVELS[q.l] + '</span>' + (extra || '') + '</div>';
 }
 function smAbout(w, sk) {
-  return '<details class="sm-about"><summary>About this skill</summary><p>' + esc(SM.INTRO[sk] || '') + '</p><button class="sc-qlink" data-act="smex" data-v="' + sk + '">Show a worked example</button></details>';
+  return '<details class="sm-about"><summary>About this skill</summary><p>' + esc(SM.INTRO[sk] || '') + '</p><div class="sm-links"><button class="sc-qlink" data-act="smex" data-v="' + sk + '">Show a worked example</button>' + smKhan(w, sk, w === 'b' ? 'Learn this on Khan Academy (start with Foundations)' : '') + '</div></details>';
 }
 function smSolution(q) { return '<ol class="sm-sol">' + q.s.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'; }
 function smRightAns(q) { return q.in === 'spr' ? esc(q.forms.join(' or ')) + (q.ans && q.ans !== q.forms[0] ? ' (' + q.ans + ')' : '') : '<b>' + 'ABCD'.charAt(q.a) + '</b> ' + q.o[q.a]; }
 function smExampleCard(w) {
   var U = smU(w), q = U.ex; if (!q) return '';
-  return '<div class="pf-card sm-card sm-ex" data-qid="' + esc(q.id) + '">' + smHd(w, q, '<span class="sm-ct">Worked example: not counted</span>') + smBody(q) +
+  return '<div class="pf-card sm-card sm-ex" data-qid="' + esc(q.id) + '">' + smHd(w, q, '<span class="sm-ct">' + (U.exSkip ? 'A question you skipped: the answer and working, not counted' : 'Worked example: not counted') + '</span>') + smBody(q) +
     (q.in === 'mc' ? '<ol class="sm-olist">' + q.o.map(function (o, k) { return '<li class="' + (k === q.a ? 'right' : '') + '"><b>' + 'ABCD'.charAt(k) + '</b> ' + o + '</li>'; }).join('') + '</ol>' : '') +
     '<p class="sm-typed">Answer: ' + smRightAns(q) + '</p>' + smSolution(q) +
-    '<div class="sc-form sm-btns"><button class="pf-btn" data-act="smtry" data-v="' + q.sk + '">Try one like this</button><button class="pf-btn ghost" data-act="smexx">Hide the example</button></div></div>';
+    '<div class="sc-form sm-btns"><button class="pf-btn" data-act="smtry" data-v="' + q.sk + '">Try one like this</button><button class="pf-btn ghost" data-act="smexx">Hide ' + (U.exSkip ? 'the working' : 'the example') + '</button>' + smKhan(w, q.sk) + '</div></div>';
 }
 
 /* practice */
 function smPracticeCard(w) {
   var U = smU(w), c = U.cur;
   if (!c || c.sel !== U.sel) { c = U.cur = { sel: U.sel, q: smPick(w, U.sel), t0: Date.now(), done: false }; U.msg = ''; }
-  var q = c.q, h = '<div class="pf-card sm-card" data-qid="' + esc(q.id) + '">' + smHd(w, q, '<span class="sm-ct">' + (U.sess[1] ? U.sess[0] + ' of ' + U.sess[1] + ' right this session' : 'One try, like the real test') + '</span>') + smAbout(w, q.sk) + smBody(q);
+  var q = c.q, sk0 = c.skip ? smSkips(w).filter(function (x) { return x.id === c.skip; })[0] : null;
+  var h = (U.flash ? '<div class="po-res sm-flash" role="status">' + esc(U.flash) + '</div>' : '') + '<div class="pf-card sm-card" data-qid="' + esc(q.id) + '">' + smHd(w, q, '<span class="sm-ct">' + (c.skip ? 'Skipped on ' + esc(fmtS(sk0 ? sk0.d : TODAY)) + ': trying again' : U.sess[1] ? U.sess[0] + ' of ' + U.sess[1] + ' right this session' : 'One try, like the real test') + '</span>') + smAbout(w, q.sk) + smBody(q);
   if (q.in === 'mc') {
     h += '<div class="po-opts sm-opts">' + q.o.map(function (o, i) {
       var cls = c.done ? (i === q.a ? ' right' : i === c.pick ? ' wrong' : '') : '';
@@ -4677,8 +4710,9 @@ function smPracticeCard(w) {
         '<p class="pf-note" id="smSprHelp' + w + '">Type a number, a fraction like 7/2 or a decimal like 3.5. No mixed numbers, as on the real test.</p>';
   }
   if (!c.done && U.msg) h += '<div class="po-res" role="status">' + esc(U.msg) + '</div>';
+  if (!c.done) h += '<div class="sc-form sm-stuck"><button class="pf-btn ghost" data-act="smskip">Skip for now</button>' + (tutorOn(w) ? '<button class="sc-tutor" data-act="smhint">' + TUTOR_ICON + 'Stuck? Ask the tutor for a hint</button>' : '') + '<span class="pf-note">Skipped questions wait under Skipped questions, so you can come back to them.</span></div>';
   if (c.done) {
-    h += '<div class="po-res' + (c.ok ? ' ok' : '') + '" role="status"><b>' + (c.ok ? 'Right.' : 'Not this time.') + '</b> ' + (c.ok ? '' : 'The answer is ' + smRightAns(q) + '.') + (c.lvl ? ' <span class="sm-up">' + esc(c.lvl) + '</span>' : '') + (c.unlock ? ' <span class="sm-up">' + esc(c.unlock) + '</span>' : '') + '</div>' + smSolution(q) +
+    h += '<div class="po-res' + (c.ok ? ' ok' : '') + '" role="status"><b>' + (c.ok ? 'Right.' : 'Not this time.') + '</b> ' + (c.ok ? '' : 'The answer is ' + smRightAns(q) + '. ' + smKhan(w, q.sk)) + (c.lvl ? ' <span class="sm-up">' + esc(c.lvl) + '</span>' : '') + (c.unlock ? ' <span class="sm-up">' + esc(c.unlock) + '</span>' : '') + '</div>' + smSolution(q) +
       '<div class="sc-form sm-btns"><button class="pf-btn" data-act="smnext">Next question</button>' + (tutorOn(w) ? '<button class="sc-tutor" data-act="smtutor">' + TUTOR_ICON + 'Ask the tutor about this</button>' : '') + '</div>';
   }
   return h + '</div>';
@@ -4688,11 +4722,12 @@ function smAnswer(w, inp) {
   var res = SM.check(c.q, inp);
   if (res.err) { U.msg = res.err; return smRender(w); }
   if (res.short) { U.msg = 'Close, but too few decimal places: give as many as fit (like .6667) or the exact fraction.'; return smRender(w); }
-  var before = smPath(w);
+  var before = smPath(w); U.flash = '';
   c.done = true; c.ok = !!res.ok; c.pick = c.q.in === 'mc' ? +inp : String(inp).trim(); U.msg = '';
   U.sess[1]++; if (c.ok) U.sess[0]++;
   if (smCanSave(w)) {
     smLog(w, [[c.q.id, c.ok, (Date.now() - c.t0) / 1000, 'p']]);
+    if (c.skip) smSkipSet(w, c.skip, c.ok ? 'r' : 'w');
     var mv = smStep(w, c.q.sk, c.ok);
     if (mv > 0) c.lvl = 'Moving up to ' + SM.LEVELS[mv].toLowerCase() + ' questions in this skill.'; else if (mv < 0) c.lvl = 'Next one in this skill will be ' + SM.LEVELS[-mv].toLowerCase() + '.';
     var after = smPath(w);
@@ -4701,11 +4736,11 @@ function smAnswer(w, inp) {
   }
   smRender(w);
 }
-function smTutor(w, q, given) {
+function smTutor(w, q, given, hint) {
   if (!STU[w]) return;
-  var t = 'Can you explain this ' + SMC[w].test + ' maths question?\n\n' + SM.plain(q.q) + (q.tab ? '\n' + SM.plain(q.tab) : '') + (q.fig ? '\n(Figure: ' + smFigAlt(q) + ')' : '');
+  var t = (hint ? 'I\'m stuck on this ' + SMC[w].test + ' maths question. Can you give me a hint to get started, without telling me the answer?\n\n' : 'Can you explain this ' + SMC[w].test + ' maths question?\n\n') + SM.plain(q.q) + (q.tab ? '\n' + SM.plain(q.tab) : '') + (q.fig ? '\n(Figure: ' + smFigAlt(q) + ')' : '');
   if (q.in === 'mc') t += '\n' + q.o.map(function (o, i) { return 'ABCD'.charAt(i) + ') ' + SM.plain(o); }).join('\n');
-  t += '\n\n' + (given ? 'My answer: ' + given + '. ' : '') + 'The correct answer is ' + SM.answerText(q) + '.';
+  if (!hint) t += '\n\n' + (given ? 'My answer: ' + given + '. ' : '') + 'The correct answer is ' + SM.answerText(q) + '.';
   if (t.length > 1150) t = t.slice(0, 1140) + '…';
   openAskChat(w, null, true); if (CHAT) { CHAT.draft = t; renderChat(); }
 }
@@ -4729,7 +4764,7 @@ function smStart(w, mod, kind, prev) {
 function smLeft(run) { return Math.max(0, run.min * 60 - (Date.now() - run.start) / 1000); }
 function smModuleHtml(w, run) {
   var U = smU(w), q = SM.fromId(run.ids[run.i]), a = run.ans[run.i], left = smLeft(run), nAns = Object.keys(run.ans).filter(function (k) { return run.ans[k] !== '' && run.ans[k] != null; }).length;
-  var h = '<div class="pf-card sm-mod"><div class="pf-ch"><div><h2>' + SMC[w].test + ' Module ' + run.mod + (run.mod === 2 ? ' · ' + (run.kind === 'hard' ? 'harder' : 'easier') : '') + ' · 22 questions</h2><p class="pf-note">' + nAns + ' of 22 answered. A calculator (Desmos) and the reference sheet are allowed, as on the real test.</p></div>' +
+  var h = '<div class="pf-card sm-mod"><div class="pf-ch"><div><h2>' + SMC[w].test + ' Module ' + run.mod + (run.mod === 2 ? ' · ' + (run.kind === 'hard' ? 'harder' : 'easier') : '') + ' · 22 questions</h2><p class="pf-note">' + nAns + ' of 22 answered. A calculator (Desmos) and the reference sheet are allowed, as on the real test. Stuck? Press Next to skip it and come back with the numbers below; anything left blank goes to Skipped questions when you finish.</p></div>' +
     '<div class="sm-clock"><span class="sm-left" id="smLeft' + w + '" role="timer" aria-label="Time left">' + tmFmt(left) + '</span><a class="sc-qlink" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos</a></div></div>' +
     '<div class="sm-nav" role="group" aria-label="Questions">' + run.ids.map(function (id, i) { var done = run.ans[i] !== undefined && run.ans[i] !== ''; return '<button data-act="smgo" data-v="' + i + '" class="' + (done ? 'done' : '') + (run.flag[i] ? ' flag' : '') + '" aria-current="' + (i === run.i) + '" aria-label="Question ' + (i + 1) + (done ? ', answered' : '') + (run.flag[i] ? ', marked for review' : '') + '">' + (i + 1) + '</button>'; }).join('') + '</div></div>';
   h += '<div class="pf-card sm-card" data-qid="' + esc(q.id) + '"><div class="sm-hd"><span class="sm-qn">Question ' + (run.i + 1) + ' of 22</span><button class="sc-qlink" data-act="smflag">' + (run.flag[run.i] ? 'Unmark' : 'Mark for review') + '</button></div>' + smBody(q);
@@ -4753,12 +4788,14 @@ function smFinish(w) {
     items.push({ id: id, a: a === undefined ? null : a, ok: ok });
   });
   var rec = { d: TODAY, m: run.mod, k: run.kind, n: 22, c: c, by: by, min: Math.round(used / 60) };
+  var blanks = items.filter(function (it) { return it.a === null || it.a === ''; }).map(function (it) { return it.id; });
   if (smCanSave(w)) {
     smLog(w, items.map(function (it) { return [it.id, it.ok, used / 22, 'm']; }));
+    if (blanks.length) smSkipAdd(w, blanks, 'm');
     smSet(w, 'mods', smGet(w, 'mods', []).concat([rec]).slice(-60));
   }
   var U = smU(w);
-  U.res = { mod: run.mod, kind: run.kind, c: c, by: by, mins: rec.min, items: items, next: run.mod === 1 ? (c >= 15 ? 'hard' : 'easy') : null, prev: run.prev || null };
+  U.res = { mod: run.mod, kind: run.kind, c: c, by: by, mins: rec.min, items: items, blanks: blanks.length, next: run.mod === 1 ? (c >= 15 ? 'hard' : 'easy') : null, prev: run.prev || null };
   U.open = -1; U.conf = false; setLocal('smrun:' + w, null);
   checkBadges(); smRender(w); if (sget('tab', '') === SMC[w].tab) window.scrollTo(0, 0);
 }
@@ -4772,6 +4809,7 @@ function smResultHtml(w) {
     (R0.next ? '<p class="pf-note">' + (R0.next === 'hard' ? R0.c + ' of 22 leads to the harder Module 2, as a strong Module 1 does on the real test: that is where the top scores are.' : R0.c + ' of 22 leads to the easier Module 2 here (15 or more leads to the harder one). Go through the misses below, then try again.') + '</p>' +
       '<div class="sc-form"><button class="pf-btn" data-act="smstart" data-v="2" data-k="' + R0.next + '">Start Module 2 (' + (R0.next === 'hard' ? 'harder' : 'easier') + ')</button><button class="pf-btn ghost" data-act="smdone">Back to practice</button></div>'
       : '<div class="sc-form"><button class="pf-btn" data-act="smdone">Back to practice</button></div>') +
+    (R0.blanks ? '<p class="pf-note">The ' + R0.blanks + ' question' + (R0.blanks === 1 ? '' : 's') + ' left blank ' + (R0.blanks === 1 ? 'is' : 'are') + ' now under Skipped questions, to try again later.</p>' : '') +
     '<p class="pf-note" style="margin-bottom:0">This is practice, not a scaled score: for a real ' + C.test + ' score, take a full practice test in Bluebook.</p></div>';
   h += '<div class="pf-card"><h2>Review</h2><p class="pf-note">Click a question to see the working.</p><ol class="sm-rev">' + R0.items.map(function (it, i) {
     var q = SM.fromId(it.id), open = U.open === i, given = it.a === null ? 'No answer' : q.in === 'mc' ? 'ABCD'.charAt(+it.a) : String(it.a);
@@ -4807,14 +4845,14 @@ function smProgressHtml(w) {
   var best = mods.reduce(function (m, x) { return Math.max(m, x.c); }, -1), lvl = smGet(w, 'lv', {}), E = SM.EXAMS[C.ex], tot = 0;
   Object.keys(E.mix).forEach(function (k) { tot += E.mix[k]; });
   var h = '<div class="pf-over">Progress</div><div class="pf-kpis">' +
-    kpi('Questions answered', String(n.q || 0), '', wk + ' this week · ' + smToday(w) + ' today') +
+    kpi('Questions answered', String(n.q || 0), '', wk + ' this week · ' + smToday(w) + ' today' + (smSkipWaiting(w).length ? ' · ' + smSkipWaiting(w).length + ' skipped, waiting' : '')) +
     kpi('Right', st.all.n ? smPct(st.all) + '%' : '—', '', st.all.n ? 'over the last ' + st.all.n + ' answers' : 'answer a few to see this') +
     kpi('Time per question', st.all.n ? String(Math.round(st.all.t / st.all.n)) : '—', st.all.n ? 'sec' : '', 'the ' + C.test + ' allows about ' + SM_PACE + ' seconds') +
     kpi('Best module', best >= 0 ? String(best) : '—', best >= 0 ? '/ 22' : '', mods.length ? mods.length + ' module' + (mods.length === 1 ? '' : 's') + ' done' : 'try one when ready') + '</div>';
   h += '<div class="pf-grid wide"><div class="pf-card"><h2>By area</h2><p class="pf-note">Share right over each area\'s last 40 answers. On the ' + C.test + ', about ' + SM.DOMAINS.map(function (d, i) { return E.pct[d.k] + '%' + (i ? ' ' : ' of questions are ') + smDom(w, d.k); }).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.</p><ul class="sm-rows">' + SM.DOMAINS.map(function (d) {
     var a = st.dm[d.k]; return '<li><span class="t">' + esc(smDom(w, d.k)) + '</span>' + smBar(a ? a.r : 0, a ? a.n : 0) + '<span class="n">' + (a ? '<b>' + smPct(a) + '%</b> of ' + a.n : 'not yet') + '</span><button class="sc-qlink" data-act="smsel" data-v="' + d.k + '">Practise</button></li>'; }).join('') + '</ul></div>';
   h += '<div class="pf-card"><h2>By skill</h2><div class="pf-scroll" style="max-height:440px"><table class="pf-table sm-skt"><thead><tr><th>Skill</th><th>Level</th><th class="r">Right</th><th></th></tr></thead><tbody>' +
-    smSkills(w).map(function (k) { var s = SM.SK[k], a = st.sk[k], p = smPct(a); return '<tr' + (a && a.n >= 3 && p < 60 ? ' class="weak"' : '') + '><td>' + esc(s.n) + '<small>' + esc(smDom(w, s.d)) + '</small></td><td>' + SM.LEVELS[lvl[k] ? lvl[k][0] : C.start] + '</td><td class="r">' + (a ? p + '% <small>of ' + a.n + '</small>' : '—') + '</td><td class="r"><button class="sc-qlink" data-act="smsel" data-v="' + k + '">Practise</button></td></tr>'; }).join('') +
+    smSkills(w).map(function (k) { var s = SM.SK[k], a = st.sk[k], p = smPct(a); return '<tr' + (a && a.n >= 3 && p < 60 ? ' class="weak"' : '') + '><td>' + esc(s.n) + '<small>' + esc(smDom(w, s.d)) + '</small></td><td>' + SM.LEVELS[lvl[k] ? lvl[k][0] : C.start] + '</td><td class="r">' + (a ? p + '% <small>of ' + a.n + '</small>' : '—') + '</td><td class="r nw"><button class="sc-qlink" data-act="smsel" data-v="' + k + '">Practise</button> ' + smKhan(w, k, 'Khan') + '</td></tr>'; }).join('') +
     '</tbody></table></div></div></div>';
   if (mods.length) h += '<div class="pf-card"><h2>Modules</h2><div class="pf-scroll"><table class="pf-table"><thead><tr><th>Date</th><th>Module</th><th class="r">Score</th><th class="r">Minutes</th>' + SM.DOMAINS.map(function (d) { return '<th class="r">' + esc(smDom(w, d.k).split(' ')[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
     mods.slice().reverse().slice(0, 12).map(function (m) { return '<tr><td class="nw">' + fmt(m.d) + '</td><td>' + m.m + (m.m === 2 ? ' · ' + (m.k === 'hard' ? 'harder' : 'easier') : '') + '</td><td class="r strong">' + m.c + ' / ' + m.n + '</td><td class="r">' + m.min + '</td>' + SM.DOMAINS.map(function (d) { var b = m.by[d.k]; return '<td class="r">' + (b ? b[0] + '/' + b[1] : '—') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div>';
@@ -4836,7 +4874,7 @@ function smRender(w) {
   if (U.res) { el.innerHTML = smResultHtml(w) + smProgressHtml(w); return; }
   var E = SM.EXAMS[C.ex], mods = smGet(w, 'mods', []), last = mods[mods.length - 1], next2 = last && last.m === 1 && last.d === TODAY ? (last.c >= 15 ? 'hard' : 'easy') : null;
   var h = w === 'b'
-    ? '<p class="pf-note sm-intro">Practice for the maths on the PSAT 8/9, the College Board test usually taken in Grade 8 or 9 (Year 9 or 10). You are starting early, so begin with the <b>Start here</b> topics, which most Year 7 classes cover; the next stage opens as you master them. Questions start at the easier level and move up as you get them right. Every question is made fresh and checked by computer, so they never run out.</p>'
+    ? '<p class="pf-note sm-intro">Practice for the maths on the PSAT 8/9, the College Board test usually taken in Grade 8 or 9 (Year 9 or 10). You are starting early, so begin with the <b>Start here</b> topics, which most Year 7 classes cover; the next stage opens as you master them. Questions start at the easier level and move up as you get them right. Every question is made fresh and checked by computer, so they never run out. If a topic is new, Khan Academy\'s <a class="sc-qlink" href="' + smKhanUrl('Get ready for SAT prep math') + '" target="_blank" rel="noopener">Get Ready for SAT Prep: Math</a> course teaches the basics in short videos.</p>'
     : '<p class="pf-note sm-intro">SAT-style maths questions in the four areas the SAT tests, made fresh every time and checked by computer, so they never run out. Practice moves up or down a level in each skill as you go; a timed module is 22 questions in 35 minutes, half of the real Math section.</p>';
   if (w === 'b') h += smPathHtml(w);
   h += '<div class="sm-top"><div><div class="sc-form sm-ctl"><label>Practise<select class="pf-select" data-act="smsel" aria-label="What to practise">' +
@@ -4847,8 +4885,20 @@ function smRender(w) {
     '</select></label><a class="sc-qlink" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos</a></div>' + smExampleCard(w) + smPracticeCard(w) + '</div>';
   h += '<div><div class="pf-card"><h2>Timed module</h2><p class="pf-note">22 questions in 35 minutes, about ' + SM_PACE + ' seconds each, with a calculator and the reference sheet, as on the ' + C.test + '. Module 1 mixes easier and harder questions. As on the real test, a strong Module 1 leads to a harder Module 2; the real cut-off isn\'t published, so here it is 15 of 22.' + (w === 'b' ? ' Some topics will be new to you: that is expected, and the review shows how each one is done.' : '') + '</p>' +
     (smCanSave(w) ? '<div class="sc-form">' + (next2 ? '<button class="pf-btn" data-act="smstart" data-v="2" data-k="' + next2 + '">Start Module 2 (' + (next2 === 'hard' ? 'harder' : 'easier') + ')</button><button class="pf-btn ghost" data-act="smstart" data-v="1">New Module 1</button>' : '<button class="pf-btn" data-act="smstart" data-v="1">Start Module 1</button>') + '</div>' : '<p class="pf-note">Only ' + esc(D.students[w].label) + ' or a parent can start a module.</p>') +
-    '</div>' + smRefSheet(w) + '</div></div>';
+    '</div>' + smSkipHtml(w) + smRefSheet(w) + '</div></div>';
   el.innerHTML = h + smProgressHtml(w);
+}
+function smSkipHtml(w) {
+  var U = smU(w), all = smSkips(w), wait = all.filter(function (x) { return x.st === 's' || x.st === 'v'; }).reverse(), done = all.filter(function (x) { return x.st === 'r' || x.st === 'w'; });
+  var show = U.skAll ? wait : wait.slice(0, 6), right = done.filter(function (x) { return x.st === 'r'; }).length;
+  return '<div class="pf-card sm-skips"><h2>Skipped questions' + (wait.length ? ' <span class="pf-badge">' + wait.length + '</span>' : '') + '</h2>' +
+    (wait.length ? '<p class="pf-note">Newest first. Try one again when you are ready, or look at the working if it still has you stuck.</p><ul class="sm-sklist">' + show.map(function (x) {
+      var sk = SM.skOf(x.id), lv = +String(x.id).split(':')[1];
+      return '<li><div class="t"><b>' + esc(SM.SK[sk] ? SM.SK[sk].n : sk) + '</b><small>' + SM.LEVELS[lv] + ' · skipped ' + esc(fmtS(x.d)) + (x.m === 'm' ? ' in a module' : '') + (x.st === 'v' ? ' · working seen' : '') + '</small></div>' +
+        '<div class="b"><button class="sc-qlink" data-act="smretry" data-v="' + esc(x.id) + '">Try again</button><button class="sc-qlink" data-act="smskview" data-v="' + esc(x.id) + '">See the working</button><button class="sc-qlink ghost" data-act="smskdel" data-v="' + esc(x.id) + '" aria-label="Remove from the list">Remove</button></div></li>';
+    }).join('') + '</ul>' + (wait.length > 6 ? '<button class="sc-qlink" data-act="smskall">' + (U.skAll ? 'Show fewer' : 'Show all ' + wait.length) + '</button>' : '')
+      : '<p class="pf-note">Nothing skipped. If a question has you stuck, press Skip for now and it will wait here.</p>') +
+    (done.length ? '<p class="pf-note sm-skdone">Tried again later: ' + done.length + ', ' + right + ' right.</p>' : '') + '</div>';
 }
 R.satm = function () { smRender('a'); };
 R.psatm = function () { smRender('b'); };
@@ -4856,11 +4906,17 @@ function smClick(a, b, v) {
   if (a.indexOf('sm') !== 0 || !SM) return false;
   var w = smWof(b), U = smU(w), run = smRun(w);
   if (a === 'smans') { smAnswer(w, v); return true; }
-  if (a === 'smnext') { U.cur = null; smRender(w); var cd = document.querySelector('#t-' + SMC[w].tab + ' .sm-card:not(.sm-ex)'); if (cd && cd.scrollIntoView) cd.scrollIntoView({ block: 'nearest' }); return true; }
+  if (a === 'smskip') { var cs = U.cur; if (cs && !cs.done) { if (smCanSave(w)) smSkipAdd(w, [cs.q.id], 'p'); U.flash = 'Skipped. It is saved under Skipped questions for later.'; U.cur = null; smRender(w); } return true; }
+  if (a === 'smhint') { var ch = U.cur; if (ch && !ch.done) smTutor(w, ch.q, '', true); return true; }
+  if (a === 'smretry') { var rq = SM.fromId(v); if (rq) { U.ex = null; U.exSkip = null; U.flash = ''; U.res = null; U.cur = { sel: U.sel, q: rq, t0: Date.now(), done: false, skip: v }; smRender(w); var rc = document.querySelector('#t-' + SMC[w].tab + ' .sm-card:not(.sm-ex)'); if (rc && rc.scrollIntoView) rc.scrollIntoView({ block: 'start' }); } return true; }
+  if (a === 'smskview') { var vq = SM.fromId(v); if (vq) { U.ex = vq; U.exSkip = v; if (smCanSave(w)) smSkipSet(w, v, 'v'); smRender(w); var vc = document.querySelector('#t-' + SMC[w].tab + ' .sm-ex'); if (vc && vc.scrollIntoView) vc.scrollIntoView({ block: 'start' }); } return true; }
+  if (a === 'smskdel') { if (smCanSave(w)) smSkipSet(w, v, 'x'); if (U.exSkip === v) { U.ex = null; U.exSkip = null; } smRender(w); return true; }
+  if (a === 'smskall') { U.skAll = !U.skAll; smRender(w); return true; }
+  if (a === 'smnext') { U.cur = null; U.flash = ''; smRender(w); var cd = document.querySelector('#t-' + SMC[w].tab + ' .sm-card:not(.sm-ex)'); if (cd && cd.scrollIntoView) cd.scrollIntoView({ block: 'nearest' }); return true; }
   if (a === 'smsel') { U.sel = v; U.cur = null; U.res = null; U.ex = null; if (sget('tab', '') !== SMC[w].tab) setTab(SMC[w].tab, true); else smRender(w); window.scrollTo(0, 0); return true; }
-  if (a === 'smex') { U.ex = SM.make(v, smLevel(w, v), smSeed(), SMC[w].ex); smRender(w); var ec = document.querySelector('#t-' + SMC[w].tab + ' .sm-ex'); if (ec && ec.scrollIntoView) ec.scrollIntoView({ block: 'start' }); return true; }
-  if (a === 'smexx') { U.ex = null; smRender(w); return true; }
-  if (a === 'smtry') { U.ex = null; U.sel = v; U.cur = null; smRender(w); return true; }
+  if (a === 'smex') { U.ex = SM.make(v, smLevel(w, v), smSeed(), SMC[w].ex); U.exSkip = null; smRender(w); var ec = document.querySelector('#t-' + SMC[w].tab + ' .sm-ex'); if (ec && ec.scrollIntoView) ec.scrollIntoView({ block: 'start' }); return true; }
+  if (a === 'smexx') { U.ex = null; U.exSkip = null; smRender(w); return true; }
+  if (a === 'smtry') { U.ex = null; U.exSkip = null; U.sel = v; U.cur = null; U.flash = ''; smRender(w); return true; }
   if (a === 'smtutor') { var c = U.cur; if (c && c.done) smTutor(w, c.q, c.q.in === 'mc' ? 'ABCD'.charAt(c.pick) : c.pick); return true; }
   if (a === 'smtutorrev') { var it = U.res && U.res.items[+v]; if (it) { var q = SM.fromId(it.id); smTutor(w, q, it.a === null ? '' : q.in === 'mc' ? 'ABCD'.charAt(+it.a) : String(it.a)); } return true; }
   if (a === 'smstart') { var mod = +v || 1, prev = null; if (mod === 2) { var mods = smGet(w, 'mods', []), l = mods[mods.length - 1]; prev = U.res && U.res.mod === 1 ? { c: U.res.c } : l && l.m === 1 ? { c: l.c } : null; }
