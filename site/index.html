@@ -526,6 +526,62 @@ details.sc-add[open] summary::after { content: " −"; }
   .pf > .pf-tab:not([hidden]) > * { animation: pf-rise var(--cds-dur-slow) var(--cds-ease-out) both; }
   @keyframes pf-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
+/* the children's layout: four places, Practice as tiles, combined pages, a folded Today, a bottom bar on phones */
+body.kid .pf-head h1 { font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem); }
+.pf-live.warn { color: var(--pf-warn); }
+.pf-live.warn::before { background: var(--pf-warn); }
+.pf-subtabs { align-items: center; }
+.pf-subtabs .kd-back { border-color: var(--pf-gold-lo); color: var(--pf-gold-hi); }
+.pf-subtabs .kd-now { font-size: 14px; color: var(--pf-ivory); margin-right: 12px; }
+.pf-subtabs .kd-on { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--pf-steel); margin: 0 2px; }
+.kd-h { scroll-margin-top: 14px; margin-bottom: calc(-1 * var(--cds-gap-sm)); }
+.kd-h h2 { display: flex; align-items: center; gap: .9rem; margin: var(--cds-gap-sm) 0 0; font-family: var(--font-serif); font-weight: 400; font-size: 1.5rem; color: var(--pf-ivory); }
+.kd-h h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--pf-gold-lo), rgba(138,106,40,0) 85%); }
+.pf-tab.kd-in > .pf-over:first-child { display: none; }
+.kd-intro h2 { margin: var(--cds-gap-sm) 0 4px; font-family: var(--font-serif); font-weight: 400; font-size: 1.5rem; }
+.kd-intro .pf-note { margin: 0; }
+.kd-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 12px; }
+.kd-tile { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: var(--pf-ivory); cursor: pointer; background: var(--pf-card);
+  border: 1px solid var(--pf-line); border-radius: var(--pf-radius); padding: 16px 18px 14px; box-shadow: var(--pf-shadow-card); transition: border-color .15s, transform .15s; }
+.kd-tile:hover, .kd-tile:focus-visible { border-color: var(--pf-gold-lo); transform: translateY(-1px); }
+.kd-tile b { font-size: 16.5px; font-weight: 500; color: var(--pf-ivory); }
+.kd-tile span { font-size: 13px; line-height: 1.45; color: var(--pf-steel-2); }
+.kd-tile em { margin-top: auto; padding-top: 6px; font-style: normal; font-size: 12.5px; color: var(--pf-steel); }
+.kd-tile em.due { color: var(--pf-gold-hi); }
+.kd-tile em.ok { color: var(--pf-ok); }
+.td-more { margin-top: 10px; border-top: 1px solid var(--pf-line); }
+.td-more > summary, .td-fold > summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; cursor: pointer; list-style: none; }
+.td-more > summary::-webkit-details-marker, .td-fold > summary::-webkit-details-marker { display: none; }
+.td-more > summary::before, .td-fold > summary::before { content: "›"; display: inline-block; width: .7em; color: var(--pf-gold); font-size: 1.2em; line-height: 1; transition: transform .15s; }
+.td-more[open] > summary::before, .td-fold[open] > summary::before { transform: rotate(90deg); }
+.td-more > summary { padding: 12px 0 4px; font-size: 14px; color: var(--pf-ivory); }
+.td-more > summary span, .td-fold > summary span { font-size: 12.5px; color: var(--pf-steel); }
+.td-fold { padding: 14px 18px; }
+.kd-all { margin-top: 14px; border-top: 1px solid var(--pf-line); }
+.kd-all > summary { padding: 12px 0 2px; cursor: pointer; color: var(--pf-gold-hi); font-size: 13.5px; }
+.td-fold > summary b { font-weight: 500; font-size: 15px; }
+.td-fold > .pf-card { border: 0; background: none; box-shadow: none; padding: 0; margin-top: 10px; }
+.td-fold > .pf-card > h2 { display: none; }
+.td-next, .td-new { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 12px 18px; }
+.td-next b, .td-new b { font-weight: 500; }
+.td-next > span:not(.pf-badge), .td-new span { color: var(--pf-steel-2); font-size: 13px; }
+.td-new > div { display: flex; flex-direction: column; }
+.td-next .sc-qlink, .td-new .sc-qlink { margin-left: auto; }
+.td-new svg { width: 34px; height: 34px; flex: none; }
+@media (max-width: 640px) {
+  body.kid .pf-head { padding-top: var(--cds-pad-lg); }
+  body.kid .sc-secs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0; padding: 0 4px env(safe-area-inset-bottom); gap: 0;
+    justify-content: space-around; background: var(--pf-ink); border-top: 1px solid var(--pf-line-2); box-shadow: 0 -6px 18px rgba(0,0,0,.35); }
+  body.kid .sc-secs button { flex: 1 1 0; flex-direction: column; gap: 3px; margin: 0; padding: 8px 2px 9px; font-size: 10.5px; letter-spacing: .05em;
+    border-bottom: 0; border-top: 2px solid transparent; }
+  body.kid .sc-secs button:first-child { padding-left: 2px; }
+  body.kid .sc-secs button[aria-selected="true"] { border-top-color: var(--pf-gold); }
+  body.kid .sc-secs svg { width: 21px; height: 21px; }
+  body.kid .pf { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body.kid .sc-toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .kd-tiles { grid-template-columns: 1fr; gap: 10px; }
+  .kd-tile { padding: 14px 16px 12px; }
+}
 /* account strip, child view, family page */
 .sc-acct { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 0; font-size: 12.5px; color: var(--pf-steel); }
 .sc-acct .chip { border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-pill); padding: 2px 10px; }
@@ -961,6 +1017,8 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-reading" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-report" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-apps" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-phub" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-kset" role="tabpanel" hidden></section>
 
   <aside class="sc-chat" id="chat" role="dialog" aria-label="AI tutor" hidden></aside>
 
@@ -1206,37 +1264,88 @@ function rHead() {
   if (brk) s.push((isNow(brk) ? '<b>' + esc(brk.t) + '</b> runs until ' + esc(fmt(brk.end)) + '.' : '<b>' + esc(brk.t) + '</b> starts ' + rel(brk) + '.'));
   if (na) s.push('MK next: <b>' + esc(na.t) + '</b>, ' + esc(fmtRange(na.d, na.end)) + ' (' + rel(na) + ').');
   if (nb) s.push('ZK next: <b>' + esc(nb.t) + '</b>, ' + esc(fmtRange(nb.d, nb.end)) + ' (' + rel(nb) + ').');
-  document.getElementById('take').innerHTML = s.join(' ');
-  document.getElementById('asof').textContent = 'Today in Dubai: ' + dow(TODAY) + ' ' + fmt(TODAY) + ' · Dates checked ' + fmt(D.updated) + (PW.checked ? ' · Roadmap rules ' + (pwStale() ? 'due for a re-check (last checked ' + fmt(PW.checked) + ')' : 'checked ' + fmt(PW.checked)) : '');
+  var kid = kidUI(), take = document.getElementById('take'), asof = document.getElementById('asof');
+  take.innerHTML = kid ? '' : s.join(' '); take.hidden = kid;
+  // The children's header keeps only what needs their attention: a line appears when dates or plan advice are out of date.
+  var warn = [];
+  if (kid && daysTo(D.updated) < -120) warn.push('The dates were last checked on ' + fmt(D.updated) + ', so some may have changed.');
+  if (kid && pwStale()) warn.push('Some plan advice is due for a re-check (last checked ' + fmt(PW.checked) + ').');
+  asof.classList.toggle('warn', warn.length > 0); asof.hidden = kid && !warn.length;
+  if (kid) asof.textContent = warn.join(' ');
+  else asof.textContent = 'Today in Dubai: ' + dow(TODAY) + ' ' + fmt(TODAY) + ' · Dates checked ' + fmt(D.updated) + (PW.checked ? ' · Roadmap rules ' + (pwStale() ? 'due for a re-check (last checked ' + fmt(PW.checked) + ')' : 'checked ' + fmt(PW.checked)) : '');
   document.getElementById('foot').innerHTML = 'Dates checked against Pearson, College Board, Princeton, Rutgers, KHDA, MAA and UKMT on ' + esc(fmt(D.updated)) +
-    '. Dates marked Expected follow the usual pattern and are confirmed when published; the school confirms exam entries and start times. ' + (SYNC_ON ? 'Progress is saved to each child\'s account, so it follows them to any device.' : 'Progress is saved in this browser on this device.') + ' For family use only.';
+    '. Dates marked Expected follow the usual pattern and are confirmed when published; the school confirms exam entries and start times. ' + (SYNC_ON ? 'Progress is saved to each child\'s account, so it follows them to any device.' : 'Progress is saved in this browser on this device.') + ' For family use only.' +
+    (kid ? ' <button class="sc-qlink" data-act="tab" data-tab="sources">Where the dates come from</button>' : '');
 }
 
 /* ---------- tabs ---------- */
 var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
   ['goals', 'Goals'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
-  ['report', 'Weekly report'], ['family', 'Family']];
+  ['report', 'Weekly report'], ['family', 'Family'], ['phub', 'Practice'], ['kset', 'Reminders']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
 var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'Progress', ['goals', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
-function tabLabel(id) { for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === id) return TABS[i][1]; return id; }
-function secOf(id) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i][2].indexOf(id) >= 0) return SECTIONS[i]; return SECTIONS[0]; }
+/* The children's layout (a child signed in, or a parent viewing "exactly what X sees"): four places instead of five
+   sections and twenty pages. Practice opens as a set of tiles; pages that belong together are shown one after
+   another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
+var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
+  ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
+var KCOMBO = { kfix: ['fixed', 'qlog'], kprog: ['goals', 'badges', 'log', 'sat', 'reading'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
+var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
+  log: 'Study time', dates: 'Dates', sat: 'SAT scores', reading: 'Reading', maths: 'Competitions', alevel: 'AS exams', puzzles: 'Brain puzzles', sources: 'Where the dates come from' };
+function kidUI() { return !!(VIEW && ACCT && ACCT.linked); }
+function secList() { return kidUI() ? KSECTIONS : SECTIONS; }
+function tabLabel(id) { if (kidUI() && KLABEL[id]) return KLABEL[id]; for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === id) return TABS[i][1]; return id; }
+function secOf(id) { var S = secList(); for (var i = 0; i < S.length; i++) if (S[i][2].indexOf(id) >= 0) return S[i]; return S[0]; }
 function secTabs(sec) { return sec[2].filter(function (t) { return R[t] && tabAllowed(t); }); }
+function comboShown(c) { return KCOMBO[c].filter(function (t) { return R[t] && tabAllowed(t); }); }
 function defaultTab() { return 'today'; }
 var R = {};
+Object.keys(KCOMBO).forEach(function (c) { R[c] = function () { comboShown(c).forEach(function (t) { R[t](); }); }; });
 function setTab(id, push) {
+  var kid = kidUI(), anchor = null, c;
+  if (kid) { for (c in KCOMBO) if (KCOMBO[c].indexOf(id) >= 0) { anchor = id; id = c; break; } }
+  else if (KCOMBO[id]) id = KCOMBO[id][0];
   if (!R[id] || !tabAllowed(id)) id = defaultTab();
   sset('tab', id);
   var sec = secOf(id), st = secTabs(sec), sub = document.getElementById('subtabs'); SECLAST[sec[0]] = id;
+  var show = KCOMBO[id] ? comboShown(id) : [id];
   Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-sec]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-sec') === sec[0] ? 'true' : 'false'); });
-  sub.innerHTML = st.length > 1 ? st.map(function (t) { return '<button data-act="tab" data-tab="' + t + '" aria-current="' + (t === id ? 'page' : 'false') + '">' + esc(tabLabel(t)) + '</button>'; }).join('') : '';
-  sub.hidden = st.length < 2;
-  TABS.forEach(function (t) { document.getElementById('t-' + t[0]).hidden = t[0] !== id; });
+  if (kid) { sub.innerHTML = kidSubHtml(id, sec, show); sub.hidden = !sub.innerHTML; }
+  else {
+    sub.innerHTML = st.length > 1 ? st.map(function (t) { return '<button data-act="tab" data-tab="' + t + '" aria-current="' + (t === id ? 'page' : 'false') + '">' + esc(tabLabel(t)) + '</button>'; }).join('') : '';
+    sub.hidden = st.length < 2;
+  }
+  TABS.forEach(function (t) { var el = document.getElementById('t-' + t[0]); el.hidden = show.indexOf(t[0]) < 0; el.classList.toggle('kd-in', show.length > 1); });
+  kidStack(id, show);
   R[id]();
-  if (push) { try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (e) { /* sandboxed */ } }
+  if (anchor && anchor !== show[0]) setTimeout(function () { var h = document.getElementById('kh-' + anchor); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }, 0);
+  if (push) { try { history.replaceState(null, '', location.pathname + location.search + '#' + (anchor || id)); } catch (e) { /* sandboxed */ } }
 }
+// The row under the four places: a way back to the Practice tiles, and on a combined page a link to each part of it.
+function kidSubHtml(id, sec, show) {
+  var h = '';
+  if (sec[0] === 'practice' && id !== 'phub') h += '<button class="kd-back" data-act="tab" data-tab="phub">← All practice</button><span class="kd-now">' + esc(tabLabel(id)) + '</span>';
+  if (sec[0] === 'plan' && !KCOMBO[id]) h += '<button class="kd-back" data-act="tab" data-tab="kplan">← My plan</button><span class="kd-now">' + esc(tabLabel(id)) + '</span>';
+  if (show.length > 1) h += '<span class="kd-on">On this page</span>' + show.map(function (t) { return '<button data-act="kjump" data-v="' + t + '">' + esc(tabLabel(t)) + '</button>'; }).join('');
+  return h;
+}
+// On a combined page the parts are put in order, each after a heading of its own; elsewhere the headings are hidden.
+function kidStack(id, show) {
+  Array.prototype.forEach.call(document.querySelectorAll('.kd-h'), function (h) { h.hidden = true; });
+  if (show.length < 2) return;
+  var end = document.getElementById('chat');
+  show.forEach(function (t) {
+    var sec = document.getElementById('t-' + t), h = document.getElementById('kh-' + t);
+    if (!h) { h = document.createElement('div'); h.className = 'kd-h'; h.id = 'kh-' + t; }
+    h.innerHTML = '<h2>' + esc(tabLabel(t)) + '</h2>'; h.hidden = false;
+    end.parentNode.insertBefore(h, end); end.parentNode.insertBefore(sec, end);
+  });
+}
+// A link to #page (or Back/Forward) opens that page, including ones not in the children's menu such as the Big picture.
+window.addEventListener('hashchange', function () { var h = (location.hash || '').replace('#', ''); if (ACCT && R[h] && sget('tab', '') !== h) { setTab(h, false); window.scrollTo(0, 0); } });
 function refresh() { rHead(); var t = sget('tab', 'today'); R[R[t] && tabAllowed(t) ? t : defaultTab()](); if (t !== 'today') checkBadges(); }
 
 /* ---------- Overview ---------- */
@@ -1665,16 +1774,21 @@ R.dates = function () {
     Object.keys(D.cats).map(function (k) { return '<option value="' + k + '"' + (cat === k ? ' selected' : '') + '>' + esc(D.cats[k]) + '</option>'; }).join('') + '</select>' +
     '<label class="pf-check" style="flex-direction:row;letter-spacing:0;text-transform:none;font-weight:400;font-size:12.5px"><input type="checkbox" data-act="dpast"' + (past ? ' checked' : '') + '> Show past dates</label>' +
     '<span class="pf-note" style="margin:0 0 0 auto">' + ev.length + ' dates</span></div>';
-  if (!ev.length) html += '<div class="pf-empty">No dates match these filters.</div>';
-  else {
+  // The children's layout lists the next twelve months; dates further ahead are folded underneath.
+  var horizon = addDays(TODAY, 365), soon = ev, later = [];
+  if (kidUI() && !past) { soon = ev.filter(function (e) { return first(e) <= horizon; }); later = ev.filter(function (e) { return first(e) > horizon; }); }
+  var list = function (xs) {
     var lastM = '', body = '';
-    ev.forEach(function (e) {
+    xs.forEach(function (e) {
       var p = parts(first(e)), mk = MON[p.m - 1] + ' ' + p.y;
       if (mk !== lastM) { body += (lastM ? '</ul>' : '') + '<div class="sc-month">' + MONTHS[p.m - 1] + ' ' + p.y + '</div><ul class="sc-evs">'; lastM = mk; }
       body += evRow(e, { who: true, cat: true, src: true });
     });
-    html += body + '</ul>';
-  }
+    return body + (xs.length ? '</ul>' : '');
+  };
+  if (!ev.length) html += '<div class="pf-empty">No dates match these filters.</div>';
+  else html += (soon.length ? list(soon) : '<div class="pf-empty">Nothing in the next twelve months.</div>') +
+    (later.length ? '<details class="kd-all" data-keep="dlater"' + (KEEP.dlater ? ' open' : '') + '><summary>Later dates · ' + later.length + ' more, from ' + esc(fmt(first(later[0]))) + '</summary>' + list(later) + '</details>' : '');
   html += '</div>';
   el.innerHTML = html;
 };
@@ -2230,12 +2344,15 @@ var TAB_WHO = { alevel: 'a', notes: 'a', sat: 'a', satm: 'a', psatm: 'b', formul
 
 function kids() { if (VIEW) return [VIEW]; return ['a', 'b'].filter(function (w) { return !ACCT || STU[w]; }); }
 function canSee(w) { return kids().indexOf(w) >= 0; }
-function tabAllowed(id) { if (id === 'family' || id === 'report') return IS_PARENT && !VIEW; if (id === 'apps') return kids().some(appsAllowed); if (id === 'mock') return kids().length === 1; return !TAB_WHO[id] || canSee(TAB_WHO[id]); }
+function tabAllowed(id) { if (id === 'phub' || KCOMBO[id]) return kidUI(); if (id === 'kset') return kidUI() && (PUSH.state === 'on' || PUSH.state === 'blocked'); if (id === 'family' || id === 'report') return IS_PARENT && !VIEW; if (id === 'apps') return kids().some(appsAllowed); if (id === 'mock') return kids().length === 1; return !TAB_WHO[id] || canSee(TAB_WHO[id]); }
 function logWho() { if (VIEW) return VIEW; var w = sget('logwho', 'a'); return canSee(w) ? w : (kids()[0] || 'a'); }
 function renderTabs() {
-  document.getElementById('tabs').innerHTML = SECTIONS.map(function (s) {
+  document.body.classList.toggle('kid', kidUI());
+  document.getElementById('tabs').innerHTML = secList().map(function (s) {
     var t = secTabs(s); if (!t.length) return '';
-    return '<button role="tab" data-act="sec" data-sec="' + s[0] + '" data-tabs="' + t.join(' ') + '" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">' + SEC_ICON[s[0]] + '</svg><span>' + s[1] + '</span></button>'; }).join('');
+    // data-tabs lists every page the place leads to, including the parts of a combined page.
+    var all = []; t.forEach(function (x) { all.push(x); if (KCOMBO[x]) all = all.concat(comboShown(x)); });
+    return '<button role="tab" data-act="sec" data-sec="' + s[0] + '" data-tabs="' + all.join(' ') + '" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">' + SEC_ICON[s[0]] + '</svg><span>' + s[1] + '</span></button>'; }).join('');
 }
 function api(method, path, body) {
   var init = { method: method, credentials: 'same-origin', headers: { accept: 'application/json' } };
@@ -2352,8 +2469,8 @@ function renderSyncSt() {
   var el = document.getElementById('syncSt'); if (!el) return;
   if (SYNCST.state === 'saving') el.innerHTML = 'Saving…';
   else if (SYNCST.state === 'error') el.innerHTML = '<span class="warn">Not saved online yet (' + esc(SYNCST.err) + '); retrying</span> <button type="button" class="sc-qlink" data-act="syncnow">Retry now</button>';
-  else el.innerHTML = 'Saved online' + (SYNCST.at ? ' · ' + ago(SYNCST.at) : '') +
-    (DATA_UPD ? ' · papers updated ' + esc(fmt(DATA_UPD.slice(0, 10))) : '') +
+  else el.innerHTML = (kidUI() ? '✓ Saved' : 'Saved online' + (SYNCST.at ? ' · ' + ago(SYNCST.at) : '') +
+    (DATA_UPD ? ' · papers updated ' + esc(fmt(DATA_UPD.slice(0, 10))) : '')) +
     (SYNCST.checkErr ? ' · <span class="warn">could not check for updates; showing what loaded at ' + esc(new Date(SYNCST.checked || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) + '</span>' : '');
 }
 function applyData(d) {
@@ -3550,20 +3667,28 @@ function todayChild(w) {
       (t.prog ? '<span class="td-prog">' + esc(t.prog) + '</span>' : '') + (!t.done && t.go ? '<button class="pf-btn" data-act="tgo" data-w="' + w + '" data-v="' + t.k + '">' + esc(t.go) + '</button>' : '') + '</li>';
   }).join('') + '</ul>';
   var ex = todayExtras(w).filter(function (x) { return !x.done; });
-  if (ex.length && !off) h += '<h3>If you have time</h3><ul class="td-tasks extra">' + ex.map(function (t) {
+  // Extras stay folded so the three tasks come first; "Today" for a child is the tasks, then one line each for the rest.
+  if (ex.length && !off) h += '<details class="td-more" data-keep="extras"' + (KEEP.extras ? ' open' : '') + '><summary>If you have time <span>' + ex.length + ' more</span></summary><ul class="td-tasks extra">' + ex.map(function (t) {
     return '<li><span class="td-tick" aria-hidden="true">+</span><div class="td-t"><b>' + esc(t.t) + '</b><span>' + esc(t.s) + '</span></div>' + (t.go ? '<button class="pf-btn ghost" data-act="tgo" data-w="' + w + '" data-v="' + t.k + '">' + esc(t.go) + '</button>' : '') + '</li>';
-  }).join('') + '</ul>';
+  }).join('') + '</ul></details>';
   h += '</div>' + inlineRedo(w);
   var wn = wellNotes(w);
   if (wn.notes.length) h += '<div class="pf-card td-well"><h2>Look after yourself</h2><ul class="sc-list">' + wn.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
-  h += '<div class="pf-grid">' + timerHtml(w) + checkinHtml(w) + '</div>';
-  var up = upcoming(w, function (e) { return e.cat !== 'school' && !e.opt; }).slice(0, 3);
-  h += '<div class="pf-grid"><div class="pf-card"><div class="pf-ch"><h2>Coming up</h2><button class="sc-qlink" data-act="tab" data-tab="dates">All dates</button></div><ul class="sc-evs">' + up.map(function (e) { return evRow(e, {}); }).join('') + '</ul></div>' +
-    '<div class="pf-card td-badges"><div class="pf-ch"><h2>Badges</h2><button class="sc-qlink" data-act="tab" data-tab="badges">See all</button></div>' +
-    (last ? '<div class="bd-row">' + medal(true) + '<div><b>' + esc(last.n) + '</b><span>Earned ' + esc(fmt(got[w + ':' + last.k])) + '</span></div></div>' : '<p class="pf-note">Your first badge comes with your first task.</p>') +
-    (next ? '<div class="bd-row next">' + medal(false) + '<div><b>Next: ' + esc(next.b.n) + '</b><span>' + bdProg(next.b, M) + '</span><div class="bd-bar"><i style="width:' + Math.round(100 * next.f) + '%"></i></div></div></div>' : '') + '</div></div>';
+  var tm = tmState(), run = tm && tm.w === w;
+  if (run) h += timerHtml(w);
+  var up = upcoming(w, function (e) { return e.cat !== 'school' && !e.opt; })[0];
+  if (up) h += '<div class="pf-card td-next"><span class="pf-badge">Next date</span><b>' + esc(up.t) + '</b><span>' + esc(fmtRange(up.d, up.end)) + ' · ' + esc(rel(up)) + '</span><button class="sc-qlink" data-act="tab" data-tab="dates">All dates</button></div>';
+  if (last && daysTo(got[w + ':' + last.k]) >= -6) h += '<div class="pf-card td-new">' + medal(true) + '<div><b>New badge: ' + esc(last.n) + '</b><span>Earned ' + esc(fmt(got[w + ':' + last.k])) + (next ? ' · next: ' + esc(next.b.n) : '') + '</span></div><button class="sc-qlink" data-act="tab" data-tab="badges">All badges</button></div>';
+  var d = dayGet(w), ck = off ? 'Rest day today' : (d.s || d.e != null ? [d.s ? 'Sleep ' + (d.s >= 9 ? '9+' : d.s) + ' h' : '', d.e != null ? (d.e ? 'exercise done' : 'no exercise yet') : ''].filter(Boolean).join(' · ') : 'Not done yet: two taps');
+  h += '<div class="pf-grid td-folds">' + (run ? '' : tdFold('tm', 'Focus timer', 'A timed session for any subject', timerHtml(w), false)) + tdFold('ck', 'Quick check-in', ck, checkinHtml(w), off) + '</div>';
   return h;
 }
+var KEEP = {};
+// A folded card: the title and one line of status, opening to the full card. Stays open across redraws once opened.
+function tdFold(k, title, line, inner, open) {
+  return '<details class="pf-card td-fold" data-keep="' + k + '"' + (open || KEEP[k] ? ' open' : '') + '><summary><b>' + esc(title) + '</b><span>' + esc(line) + '</span></summary>' + inner + '</details>';
+}
+document.addEventListener('toggle', function (ev) { var d = ev.target, k = d && d.getAttribute && d.getAttribute('data-keep'); if (k) KEEP[k] = d.open; }, true);
 function bdProg(b, M) { var v = M[b.m], t = badgeTarget(b); return (b.m === 'hours' ? h1(Math.min(v, t)) : Math.min(Math.floor(v), t)) + ' of ' + t + (b.d ? ' · ' + b.d : ''); }
 function todayFamily() {
   var h = '<div class="pf-grid">';
@@ -3581,8 +3706,45 @@ function todayFamily() {
 R.today = function () {
   var el = document.getElementById('t-today'), ks = kids();
   checkBadges();
-  el.innerHTML = (ks.length === 1 ? todayChild(ks[0]) : todayFamily()) + pushCardHtml();
+  el.innerHTML = (ks.length === 1 ? todayChild(ks[0]) : todayFamily()) + (kidUI() && !pushCanEnable() ? '' : pushCardHtml());
   if (CELEB.length) celebrate();
+};
+
+/* ---------- Practice (children's layout): a tile per activity, what it is for, and where it stands today ---------- */
+var PHUB = [
+  ['kfix', 'Fix my mistakes', 'Redo the questions you lost marks on until they stick.'],
+  ['notes', 'Flashcards', 'Key facts to learn, with reviews spaced out so they stay.'],
+  ['satm', 'SAT maths', 'Unlimited SAT-style questions, and timed modules like the real test.'],
+  ['psatm', 'PSAT maths', 'PSAT practice step by step, starting from Year 7 topics.'],
+  ['potd', 'Daily problem', 'One new problem every day, with hints if you need them.'],
+  ['puzzles', 'Brain puzzles', 'Short logic and number puzzles to warm up.'],
+  ['mock', 'Practice papers', 'Whole papers under timed conditions, then record your score.'],
+  ['ks3', 'Topic map', 'Every Key Stage 3 maths topic: rate each one once school covers it.'],
+  ['alevel', 'AS exams', 'Your AS papers, what each one covers and when it is.'],
+  ['formulas', 'Formulas & practicals', 'What to know by heart, and the practicals examiners ask about.'],
+  ['maths', 'Competitions', 'Maths competitions worth entering this year.']];
+function phubStatus(w, k) {
+  var n, x;
+  if (k === 'kfix') { n = redoQueue(w).length; return n ? [n + ' question' + (n === 1 ? '' : 's') + ' to redo', 'due'] : ['Nothing to redo right now', 'ok']; }
+  if (k === 'notes') { x = cardsTask(); return x.due ? [x.due + ' card' + (x.due === 1 ? '' : 's') + ' due today', 'due'] : x.fresh ? [x.fresh + ' new cards to learn', ''] : ['All caught up', 'ok']; }
+  if (k === 'potd') return dayGet(w).p ? ['Solved today', 'ok'] : ['Today\'s problem is waiting', 'due'];
+  if (k === 'puzzles') return !PZ ? null : wuDoneOn(w) ? ['Warm-up done today', 'ok'] : [wuCount(w) + ' of 3 warm-up puzzles done today', ''];
+  if (k === 'satm' || k === 'psatm') {
+    x = smGet(w, 'n', { q: 0, r: 0 }); n = smSkipWaiting(w).length;
+    var t = x.q ? x.q + ' answered' : 'Not started yet', path = k === 'psatm' ? smPath(w) : null, cur = path ? path.filter(function (o) { return o.open && !o.done; })[0] : null;
+    if (cur) t += ' · stage: ' + cur.n;
+    return [t + (n ? ' · ' + n + ' skipped to come back to' : ''), n ? 'due' : ''];
+  }
+  return null;
+}
+R.phub = function () {
+  var w = kids()[0], tiles = PHUB.filter(function (p) { return R[p[0]] && tabAllowed(p[0]); });
+  document.getElementById('t-phub').innerHTML = '<div class="kd-intro"><h2>Practice</h2><p class="pf-note">Pick one. It opens on its own page, and <b>← All practice</b> at the top brings you back here.</p></div>' +
+    '<div class="kd-tiles">' + tiles.map(function (p) {
+      var st = phubStatus(w, p[0]);
+      return '<button class="kd-tile" data-act="tab" data-tab="' + p[0] + '"><b>' + esc(p[1]) + '</b><span>' + esc(p[2]) + '</span>' +
+        (st ? '<em class="' + st[1] + '">' + (st[1] === 'ok' ? '✓ ' : '') + esc(st[0]) + '</em>' : '') + '</button>';
+    }).join('') + '</div>';
 };
 
 /* ---------- badges page ---------- */
@@ -3593,15 +3755,27 @@ R.badges = function () {
     list.forEach(function (b) { if (groups.indexOf(b.g) < 0) groups.push(b.g); });
     h += '<div class="pf-over">' + (kids().length > 1 ? esc(kidName(w)) + ' · ' : '') + 'Badges</div><div class="pf-card"><div class="pf-ch"><div><h2>' + n + ' of ' + list.length + ' earned</h2>' +
       '<p class="pf-note">Streak now ' + M.cur + ' (best ' + M.best + ') · ' + M.days + ' study days · ' + h1(M.hours) + ' hours logged. A streak counts any day with study; a planned rest day, or one missed day in a week, keeps it going.</p></div></div>' +
+      (kidUI() ? bdKidHtml(w, list, M, got) : '') +
+      (kidUI() ? '<details class="kd-all" data-keep="bdall"' + (KEEP.bdall ? ' open' : '') + '><summary>All ' + list.length + ' badges</summary>' : '') +
       groups.map(function (g) {
-        return '<h3>' + esc(g) + '</h3><div class="bd-grid">' + list.filter(function (b) { return b.g === g; }).map(function (b) {
-          var on = got[w + ':' + b.k], f = Math.min(1, M[b.m] / badgeTarget(b));
-          return '<div class="bd-tile' + (on ? ' on' : '') + '">' + medal(!!on) + '<b>' + esc(b.n) + '</b><span>' + (on ? 'Earned ' + esc(fmt(on)) : esc(bdProg(b, M))) + '</span>' + (on ? '' : '<div class="bd-bar"><i style="width:' + Math.round(100 * f) + '%"></i></div>') + '</div>';
-        }).join('') + '</div>';
-      }).join('') + '</div>';
+        return '<h3>' + esc(g) + '</h3><div class="bd-grid">' + list.filter(function (b) { return b.g === g; }).map(function (b) { return bdTile(w, b, M, got); }).join('') + '</div>';
+      }).join('') + (kidUI() ? '</details>' : '') + '</div>';
   });
   el.innerHTML = h;
 };
+
+function bdTile(w, b, M, got) {
+  var on = got[w + ':' + b.k], f = Math.min(1, M[b.m] / badgeTarget(b));
+  return '<div class="bd-tile' + (on ? ' on' : '') + '">' + medal(!!on) + '<b>' + esc(b.n) + '</b><span>' + (on ? 'Earned ' + esc(fmt(on)) : esc(bdProg(b, M))) + '</span>' + (on ? '' : '<div class="bd-bar"><i style="width:' + Math.round(100 * f) + '%"></i></div>') + '</div>';
+}
+// The children's layout shows the badges closest to being earned and the latest ones earned; the full set is folded.
+function bdKidHtml(w, list, M, got) {
+  var near = list.filter(function (b) { return !got[w + ':' + b.k]; }).map(function (b) { return { b: b, f: Math.min(1, M[b.m] / badgeTarget(b)) }; })
+    .sort(function (a, b) { return b.f - a.f; }).slice(0, 4).map(function (x) { return x.b; });
+  var won = list.filter(function (b) { return got[w + ':' + b.k]; }).sort(function (a, b) { return got[w + ':' + a.k] < got[w + ':' + b.k] ? 1 : -1; }).slice(0, 4);
+  return '<h3>Closest to earning</h3><div class="bd-grid">' + near.map(function (b) { return bdTile(w, b, M, got); }).join('') + '</div>' +
+    (won.length ? '<h3>Latest earned</h3><div class="bd-grid">' + won.map(function (b) { return bdTile(w, b, M, got); }).join('') + '</div>' : '');
+}
 
 /* ---------- daily problem (ZK) ---------- */
 function potdIndex(d) { return ((dBetween('2026-01-01', d || TODAY) % PR.problems.length) + PR.problems.length) % PR.problems.length; }
@@ -3941,9 +4115,18 @@ function pushCheck() {
     PUSH.state = sub ? 'on' : (Notification.permission === 'denied' ? 'blocked' : 'off'); rerenderPushCard();
   }, function () { PUSH.state = 'off'; rerenderPushCard(); });
 }
-function rerenderPushCard() { var el = document.getElementById('pushCard'); if (el) el.outerHTML = pushCardHtml(); }
+function rerenderPushCard() {
+  var els = document.querySelectorAll('[id="pushCard"]');
+  if (els.length) Array.prototype.forEach.call(els, function (el) { el.outerHTML = pushCardHtml(); });
+  else if (kidUI() && sget('tab', 'today') === 'today' && pushCanEnable()) R.today();
+}
+function pushIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function pushStandalone() { return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
+// The children's Today shows the reminders card only while reminders can still be turned on; once on, it lives in My plan.
+function pushCanEnable() { return PUSH.state === 'off' || (PUSH.state === 'unsupported' && pushIos() && !pushStandalone()); }
+R.kset = function () { document.getElementById('t-kset').innerHTML = pushCardHtml(); };
 function pushCardHtml() {
-  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  var ios = pushIos(), standalone = pushStandalone();
   var who = kids().length > 1 ? 'You get the weekly report on Sunday afternoon and each child\'s deadline reminders.' : 'A nudge in the afternoon if nothing is done yet, and reminders a week and a day before deadlines.';
   var body;
   if (PUSH.state === 'unsupported') body = ios && !standalone ? '<p class="pf-note">On iPhone or iPad: tap Share, then <b>Add to Home Screen</b>. Open Study Companion from the home screen and turn reminders on here.</p>' : '<p class="pf-note">This browser cannot show notifications. Try Chrome, Edge, or the app added to the home screen.</p>';
@@ -4947,9 +5130,12 @@ function newClick(a, b, v) {
   if (smClick(a, b, v)) return true;
   var w = b.getAttribute('data-w'), t, r;
   if (a === 'sec') {
-    var sec = SECTIONS.filter(function (s) { return s[0] === b.getAttribute('data-sec'); })[0], tabs = sec ? secTabs(sec) : [];
+    var sec = secList().filter(function (s) { return s[0] === b.getAttribute('data-sec'); })[0], tabs = sec ? secTabs(sec) : [];
     if (!tabs.length) return true;
-    setTab(SECLAST[sec[0]] && tabs.indexOf(SECLAST[sec[0]]) >= 0 ? SECLAST[sec[0]] : tabs[0], true); window.scrollTo(0, 0); return true;
+    // In the children's layout a place always opens at its start (the Practice tiles, the top of My progress).
+    setTab(!kidUI() && SECLAST[sec[0]] && tabs.indexOf(SECLAST[sec[0]]) >= 0 ? SECLAST[sec[0]] : tabs[0], true); window.scrollTo(0, 0); return true;
+  }
+  if (a === 'kjump') { var kh = document.getElementById('kh-' + v); if (kh && kh.scrollIntoView) kh.scrollIntoView({ block: 'start', behavior: 'smooth' }); return true;
   }
   if (a === 'tgo') { todayGo(w, v); return true; }
   if (a === 'fxgo') { setTab('today', true); window.scrollTo(0, 0); todayGo(w, 'redo'); return true; }
@@ -5039,7 +5225,7 @@ app.addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return;
   var a = b.getAttribute('data-act'), v = b.getAttribute('data-v');
   if (newClick(a, b, v)) return;
-  if (a === 'tab') return setTab(b.getAttribute('data-tab'), true);
+  if (a === 'tab') { setTab(b.getAttribute('data-tab'), true); if (kidUI()) window.scrollTo(0, 0); return; }
   if (a === 'retryboot') return boot();
   if (a === 'profedit') { var pw = b.getAttribute('data-w'); PROFOPEN[pw] = !PROFOPEN[pw]; PROFMSG[pw] = ''; return R.profile(); }
   if (a === 'goaledit') { var gw = b.getAttribute('data-w'); GOALOPEN[gw] = !GOALOPEN[gw]; return R.goals(); }
@@ -5186,7 +5372,7 @@ app.addEventListener('keydown', function (ev) {
   else if (ev.key === 'Escape' && CHAT) closeChat();
 });
 app.addEventListener('toggle', function (ev) { if (ev.target.classList && ev.target.classList.contains('sc-add')) sset('qaddOpen', ev.target.open); }, true);
-var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var t = sget('tab', 'overview'); if (t === 'sat' || t === 'maths' || t === 'log') R[t](); }, 200); });
+var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var t = sget('tab', 'overview'); (KCOMBO[t] && kidUI() ? comboShown(t) : [t]).forEach(function (x) { if (x === 'sat' || x === 'maths' || x === 'log') R[x](); }); }, 200); });
 
 /* ---------- boot ---------- */
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pullFresh(); });

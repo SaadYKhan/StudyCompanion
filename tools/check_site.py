@@ -133,12 +133,41 @@ def install_api(pg, role='parent', student='s_zk'):
     return st
 
 
+def is_kid(pg):
+    return pg.evaluate("document.body.classList.contains('kid')")
+
+
 def tabs_shown(pg):
-    return [t for b in pg.locator('#tabs [data-sec]').all() for t in b.get_attribute('data-tabs').split()]
+    """The pages a person can reach. In the children's layout the Practice tiles page is left out and each combined
+    page (My progress, My plan, Fix my mistakes) counts as the pages shown on it."""
+    ts = [t for b in pg.locator('#tabs [data-sec]').all() for t in b.get_attribute('data-tabs').split()]
+    if not is_kid(pg):
+        return ts
+    return [t for t in ts if t not in ('phub', 'overview', 'kfix', 'kprog', 'kplan', 'kset')]
+
+
+# In the children's layout: where each page lives (a combined page, or a tile on the Practice page).
+KID_HOME = {'fixed': 'kfix', 'qlog': 'kfix', 'goals': 'kprog', 'badges': 'kprog', 'log': 'kprog', 'sat': 'kprog', 'reading': 'kprog',
+            'dates': 'kplan', 'roadmap': 'kplan', 'apps': 'kplan', 'profile': 'kplan', 'kset': 'kplan'}
 
 
 def go(pg, tab):
-    """Open a page the way a person does: its section in the top bar, then the page in the row below."""
+    """Open a page the way a person does: its section in the top bar, then the page in the row below. In the children's
+    layout: the place in the top bar, then the tile on the Practice page; a page on a combined page is scrolled to."""
+    if is_kid(pg):
+        home = KID_HOME.get(tab, tab)
+        if tab == 'overview':   # not in the children's menu; reached by its link
+            pg.evaluate("location.hash = 'overview'"); pg.wait_for_timeout(120); return
+        if tab == 'sources':
+            pg.click('#tabs [data-sec="plan"]'); pg.click('#foot [data-tab="sources"]')
+        else:
+            pg.click(f'#tabs [data-sec][data-tabs~="{home}"]')
+            if pg.locator(f'.kd-tile[data-tab="{home}"]').count():
+                pg.click(f'.kd-tile[data-tab="{home}"]')
+            if home != tab and pg.locator(f'#subtabs [data-act="kjump"][data-v="{tab}"]').count():
+                pg.click(f'#subtabs [data-act="kjump"][data-v="{tab}"]')
+        pg.wait_for_timeout(60)
+        return
     pg.click(f'#tabs [data-sec][data-tabs~="{tab}"]')
     if pg.locator(f'#subtabs [data-tab="{tab}"]').count():
         pg.click(f'#subtabs [data-tab="{tab}"]')
@@ -184,8 +213,19 @@ def fx_kpis(pg):
     return out
 
 
+def today_text(pg):
+    """Everything on Today, folded parts included (inner_text leaves out what is folded away)."""
+    return pg.locator('#t-today').text_content()
+
+
+def open_fold(pg, k):
+    """Open a folded part of Today ('extras', 'tm' focus timer, 'ck' check-in) the way a person does: tap its title."""
+    if not pg.evaluate("(k) => { var d = document.querySelector('#t-today [data-keep=\"' + k + '\"]'); return !d || d.open; }", k):
+        pg.click(f'#t-today [data-keep="{k}"] > summary'); pg.wait_for_timeout(80)
+
+
 def wait_saved(pg):
-    pg.wait_for_function("(function(){var e=document.getElementById('syncSt');return e && /Saved online/.test(e.textContent);})()", timeout=5000)
+    pg.wait_for_function("(function(){var e=document.getElementById('syncSt');return e && /Saved/.test(e.textContent);})()", timeout=5000)
 
 try:
     with sync_playwright() as p:
@@ -402,9 +442,9 @@ try:
                     fails.append('ZK view: wrong tabs ' + str(t))
                 if 'of 39 questions' not in pg.inner_text('#qCount') or 'Whose questions' in pg.inner_text('#t-qlog'):
                     fails.append('ZK view: question log should show only ZK: ' + pg.inner_text('#qCount'))
-                go(pg, 'overview'); pg.wait_for_timeout(200)
-                if 'MK · Year 12' in pg.inner_text('#t-overview') or 'MK next' in pg.inner_text('.pf-head'):
-                    fails.append('ZK view: overview or header shows MK')
+                # The children's layout has no Big picture page: check the header and Today instead.
+                if 'MK · Year 12' in pg.inner_text('#t-today') or 'MK next' in pg.inner_text('.pf-head') or 'MK' in pg.inner_text('#tabs'):
+                    fails.append('ZK view: Today or header shows MK')
                 go(pg, 'log'); pg.wait_for_timeout(200)
                 pg.fill('form[data-form="log"] [name="note"]', 'Parent logged this as ZK')
                 pg.click('form[data-form="log"] button[type="submit"]'); wait_saved(pg)
@@ -608,7 +648,7 @@ try:
         if len(lg) != 1 or lg[0]['min'] != 45 or lg[0]['who'] != 'a' or pg.locator('#tmLeft').count():
             fails.append('focus timer: finished session not logged: ' + json.dumps(lg))
         # check-in
-        pg.click('#t-today [data-act="ckin"][data-f="s"][data-v="7"]'); pg.wait_for_timeout(200); wait_saved(pg)
+        open_fold(pg, 'ck'); pg.click('#t-today [data-act="ckin"][data-f="s"][data-v="7"]'); pg.wait_for_timeout(200); wait_saved(pg)
         if hst['progress']['s_mk'].get('days', {}).get('a:2026-11-26', {}).get('s') != 7:
             fails.append('check-in: sleep not saved')
         go(pg, 'badges'); pg.wait_for_timeout(200); bd = pg.inner_text('#t-badges')
@@ -685,7 +725,7 @@ try:
         if [x['kind'] for x in rd] != ['session', 'book'] or any(x['who'] != 'b' for x in rd) or [x['grade'] for x in rp] != ['Exceeding'] or hst['progress']['s_mk'].get('reading'):
             fails.append('reading and reports: not saved to ZK only')
         go(pg, 'today'); pg.wait_for_timeout(200)
-        if 'Read for 15 minutes' in pg.inner_text('#t-today') or pg.locator('#t-today .td-tasks:not(.extra) li.done').count() < 1:
+        if 'Read for 15 minutes' in today_text(pg) or pg.locator('#t-today .td-tasks:not(.extra) li.done').count() < 1:
             fails.append('today: ZK reading extra should be done and the daily problem ticked')
         # reminders: the next deadlines are worked out and saved for the server to send
         rem = hst['progress']['s_zk'].get('remind', {})
@@ -789,7 +829,7 @@ try:
         hst = install_api(pg, 'parent')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         pg.select_option('[data-act="view"]', 'a'); go(pg, 'today'); pg.wait_for_timeout(150)
-        if 'SAT maths: 5 questions' not in pg.inner_text('#t-today'):
+        if 'SAT maths: 5 questions' not in today_text(pg):
             fails.append('Today: MK should have the SAT maths task')
         go(pg, 'satm'); pg.wait_for_selector('#t-satm .sm-card')
         SMQ = "(id) => { var q = window.SATMATH.fromId(id); return { in: q.in, a: q.a, forms: q.forms || null, sk: q.sk, n: q.o ? q.o.length : 0 }; }"
@@ -925,7 +965,7 @@ try:
         if 'SAT maths practice on this site' not in pg.inner_text('#t-sat'):
             fails.append('SAT page: the SAT maths card is missing')
         go(pg, 'today'); pg.wait_for_timeout(200)
-        if 'SAT maths: 5 questions' in pg.inner_text('#t-today'):
+        if 'SAT maths: 5 questions' in today_text(pg):
             fails.append('Today: the SAT maths task should be done and hidden after 5 questions')
         if not hst['progress']['s_mk'].get('badges', {}).get('a:satmod'):
             fails.append('badges: the first module badge should be earned')
@@ -948,7 +988,7 @@ try:
         hst['progress'].setdefault('s_zk', {})['satm'] = {'b:h': seed_h, 'b:n': {'q': len(seed_h), 'r': len(seed_h)}}
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         pg.select_option('[data-act="view"]', 'b'); go(pg, 'today'); pg.wait_for_timeout(150)
-        if 'PSAT maths: 5 questions' not in pg.inner_text('#t-today'):
+        if 'PSAT maths: 5 questions' not in today_text(pg):
             fails.append('Today: ZK should have the PSAT maths task')
         go(pg, 'psatm'); pg.wait_for_selector('#t-psatm .sm-card')
         tx = pg.inner_text('#t-psatm')
@@ -1007,9 +1047,9 @@ try:
         zst = install_api(pg, 'parent')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         pg.select_option('[data-act="view"]', 'a'); go(pg, 'today'); pg.wait_for_timeout(200)
-        if 'Brain warm-up: 3 puzzles' not in pg.inner_text('#t-today'):
+        if 'Brain warm-up: 3 puzzles' not in today_text(pg):
             fails.append('puzzles: the warm-up is not on Today')
-        pg.click('#t-today [data-act="tgo"][data-v="brain"]'); pg.wait_for_selector('#t-puzzles .pz-wu .pz-card')
+        open_fold(pg, 'extras'); pg.click('#t-today [data-act="tgo"][data-v="brain"]'); pg.wait_for_selector('#t-puzzles .pz-wu .pz-card')
         if pg.locator('#t-puzzles .pz-dots button').count() != 3 or pg.locator('#t-puzzles .pz-area').count() != 7:
             fails.append('puzzles: warm-up dots or the seven areas missing')
         wait_saved(pg)
@@ -1041,7 +1081,7 @@ try:
         if 'a:puz1' not in zst['progress']['s_mk'].get('badges', {}):
             fails.append('puzzles: the first-puzzle badge was not earned')
         go(pg, 'today'); pg.wait_for_timeout(150)
-        if 'Brain warm-up' in pg.inner_text('#t-today'):
+        if 'Brain warm-up' in today_text(pg):
             fails.append('puzzles: a finished warm-up should leave the Today extras')
         # every kind, once, under More puzzles
         go(pg, 'puzzles')
@@ -1124,6 +1164,96 @@ try:
         fails.extend('puzzles: ' + e for e in errs)
         ctx.close()
 
+        # ---- the children's layout: four places, Practice tiles, combined pages, a short header, folded Today, a phone bar ----
+        for who, sid in (('ZK', 's_zk'), ('MK', 's_mk')):
+            for vw in (1280, 390):
+                ctx = br.new_context(viewport={'width': vw, 'height': 860}); pg = ctx.new_page(); errs = []
+                pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+                pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+                install_api(pg, 'student', sid)
+                pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+                tag = f'kid layout {who} {vw}px: '
+                names = [b.inner_text().strip().lower() for b in pg.locator('#tabs [data-sec]').all()]
+                if not is_kid(pg) or names != ['today', 'practice', 'my progress', 'my plan']:
+                    fails.append(tag + 'should have the four places: ' + str(names))
+                if pg.locator('#take').is_visible() or pg.locator('#asof').is_visible() or 'Saved' not in pg.inner_text('#syncSt'):
+                    fails.append(tag + 'header should be short: no exam lines or "today in Dubai" line, and a Saved mark')
+                td = pg.inner_text('#t-today').lower()
+                if pg.locator('#t-today .td-tasks:not(.extra) > li').count() != 3 or 'next date' not in td or 'coming up' in td:
+                    fails.append(tag + 'Today should lead with three tasks and one line for the next date')
+                if pg.evaluate("Array.from(document.querySelectorAll('#t-today details')).some(function (d) { return d.open; })") or pg.locator('#t-today [data-keep="ck"]').count() != 1 or pg.locator('#t-today [data-keep="tm"]').count() != 1:
+                    fails.append(tag + 'extras, focus timer and check-in should start folded')
+                if vw == 390 and pg.evaluate("getComputedStyle(document.getElementById('tabs')).position") != 'fixed':
+                    fails.append(tag + 'the four places should sit in a bar at the bottom of a phone screen')
+                if vw == 390 and pg.evaluate("document.getElementById('tabs').getBoundingClientRect().bottom") > 861:
+                    fails.append(tag + 'the bottom bar is off the screen')
+                # Practice: tiles, one per activity this child has, each opening its page with a way back
+                pg.click('#tabs [data-sec="practice"]'); pg.wait_for_timeout(150)
+                tiles = [t.get_attribute('data-tab') for t in pg.locator('#t-phub .kd-tile').all()]
+                mine, other = ('psatm', 'satm') if who == 'ZK' else ('satm', 'psatm')
+                if mine not in tiles or other in tiles or 'kfix' not in tiles or not pg.locator('#t-phub').is_visible() or not pg.locator('#subtabs').is_hidden():
+                    fails.append(tag + 'Practice should open as tiles: ' + str(tiles))
+                if who == 'ZK' and ('notes' in tiles or 'ks3' not in tiles) or who == 'MK' and ('notes' not in tiles or 'ks3' in tiles):
+                    fails.append(tag + 'Practice tiles are not this child\'s: ' + str(tiles))
+                if 'to redo' not in pg.inner_text('.kd-tile[data-tab="kfix"]'):
+                    fails.append(tag + 'the Fix my mistakes tile should say how many questions are waiting')
+                pg.click(f'.kd-tile[data-tab="{mine}"]'); pg.wait_for_timeout(150)
+                if not pg.locator(f'#t-{mine}').is_visible() or pg.locator('#t-phub').is_visible() or pg.locator('#subtabs .kd-back').count() != 1:
+                    fails.append(tag + 'a tile should open its page with "All practice" above it')
+                pg.click('#subtabs .kd-back'); pg.wait_for_timeout(150)
+                if not pg.locator('#t-phub').is_visible():
+                    fails.append(tag + '"All practice" should go back to the tiles')
+                pg.click('.kd-tile[data-tab="kfix"]'); pg.wait_for_timeout(150)
+                if not (pg.locator('#t-fixed').is_visible() and pg.locator('#t-qlog').is_visible()) or pg.locator('#kh-fixed').is_hidden():
+                    fails.append(tag + 'Fix my mistakes should show the mistakes-fixed counts and the question list together')
+                # My progress and My plan: the pages shown one after another, each under a heading, with links to each part
+                pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(200)
+                want = ['goals', 'badges', 'log', 'reading'] + (['sat'] if who == 'MK' else [])
+                shown = pg.evaluate("Array.from(document.querySelectorAll('.pf-tab:not([hidden])')).map(function (s) { return s.id.slice(2); })")
+                if sorted(shown) != sorted(want) or any(pg.locator('#kh-' + t).is_hidden() for t in want) or pg.locator('#subtabs [data-act="kjump"]').count() != len(want):
+                    fails.append(tag + 'My progress should stack ' + str(want) + ', got ' + str(shown))
+                if pg.locator('#t-badges .kd-all').count() != 1 or pg.evaluate("document.querySelector('#t-badges .kd-all').open") or 'closest to earning' not in pg.inner_text('#t-badges').lower():
+                    fails.append(tag + 'badges should show the nearest few, with the full set folded')
+                if pg.locator('#t-goals > .pf-over:first-child').count() and pg.locator('#t-goals > .pf-over:first-child').is_visible():
+                    fails.append(tag + 'a combined page should not repeat the small label above its own heading')
+                pg.click('#tabs [data-sec="plan"]'); pg.wait_for_timeout(200)
+                if not pg.locator('#t-dates').is_visible() or not pg.locator('#t-roadmap').is_visible() or not pg.locator('#t-profile').is_visible() or (who == 'MK') != pg.locator('#t-apps').is_visible():
+                    fails.append(tag + 'My plan should show dates, roadmap, profile (and applications for MK)')
+                later = pg.locator('#t-dates details.kd-all')
+                if later.count() != 1 or later.evaluate('d => d.open') or 'Later dates' not in later.inner_text():
+                    fails.append(tag + 'dates more than a year away should be folded')
+                # links from Today land on the right part of the right page
+                pg.click('#tabs [data-sec="home"]'); pg.wait_for_timeout(150)
+                pg.click('#t-today .td-next [data-tab="dates"]'); pg.wait_for_timeout(200)
+                if not pg.locator('#t-dates').is_visible() or pg.get_attribute('#tabs [data-sec="plan"]', 'aria-selected') != 'true':
+                    fails.append(tag + '"All dates" on Today should open My plan at the dates')
+                go(pg, 'sources')
+                if not pg.locator('#t-sources').is_visible() or 'My plan' not in pg.inner_text('#subtabs'):
+                    fails.append(tag + 'the sources link should open the sources page with a way back to My plan')
+                pg.evaluate("location.hash = 'overview'"); pg.wait_for_timeout(200)
+                if not pg.locator('#t-overview').is_visible():
+                    fails.append(tag + 'the Big picture should still open from its link')
+                fails.extend(tag + e for e in errs)
+                ctx.close()
+        # the parent's family view keeps the full layout; "exactly what ZK sees" shows the children's layout, and back
+        ctx = br.new_context(viewport={'width': 1280, 'height': 860}); pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        install_api(pg, 'parent')
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        full = [b.inner_text().strip().lower() for b in pg.locator('#tabs [data-sec]').all()]
+        if is_kid(pg) or full != ['today', 'practice', 'progress', 'plan', 'family'] or not pg.locator('#take').is_visible() or 'Saved online' not in pg.inner_text('#syncSt'):
+            fails.append('kid layout: the parent family view should keep the full layout: ' + str(full))
+        go(pg, 'goals'); pg.wait_for_timeout(150)
+        if pg.locator('#subtabs [data-tab="badges"]').count() != 1 or pg.locator('#t-badges').is_visible():
+            fails.append('kid layout: the parent view should keep pages in the row below the sections')
+        pg.select_option('[data-act="view"]', 'b'); pg.wait_for_timeout(300)
+        if not is_kid(pg) or pg.locator('#tabs [data-sec="family"]').count() or not pg.locator('#t-badges').is_visible():
+            fails.append('kid layout: "exactly what ZK sees" should show the children\'s layout, on My progress')
+        pg.select_option('[data-act="view"]', ''); pg.wait_for_timeout(300)
+        if is_kid(pg) or pg.locator('#tabs [data-sec="family"]').count() != 1 or pg.locator('.kd-h:not([hidden])').count() or pg.locator('.pf-tab:not([hidden])').count() != 1:
+            fails.append('kid layout: going back to the family view should restore the full layout')
+        fails.extend('kid layout parent: ' + e for e in errs)
+        ctx.close()
         # ---- a child signing in on their own device: sees only their own work, and old progress moves online ----
         ctx = br.new_context(viewport={'width': 1024, 'height': 900})
         ctx.add_init_script('''if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');
@@ -1136,7 +1266,7 @@ try:
         kid = install_api(pg, 'student', 's_zk')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         t = tabs_shown(pg)
-        if t != ['today', 'overview', 'qlog', 'potd', 'puzzles', 'psatm', 'mock', 'maths', 'ks3', 'goals', 'fixed', 'badges', 'log', 'reading', 'roadmap', 'dates', 'profile', 'sources']:
+        if t != ['today', 'fixed', 'qlog', 'potd', 'puzzles', 'psatm', 'mock', 'maths', 'ks3', 'goals', 'badges', 'log', 'reading', 'dates', 'roadmap', 'profile', 'sources']:
             fails.append('student ZK: wrong tabs ' + str(t))
         if pg.locator('[data-act="view"]').count():
             fails.append('student ZK: should not have the view switcher')
