@@ -224,6 +224,32 @@ def open_fold(pg, k):
         pg.click(f'#t-today [data-keep="{k}"] > summary'); pg.wait_for_timeout(80)
 
 
+def open_q(pg, qk=None):
+    """Open a question in the log the way a person does: show more until it is listed (or switch to All), then tap it.
+    With no id, opens the first question listed."""
+    if qk is None:
+        card = pg.locator('#qList details.sc-q').first
+    else:
+        sel = '#q-' + re.sub(r'[^A-Za-z0-9]', '-', qk)
+        for attempt in range(2):
+            while not pg.locator(sel).count() and pg.locator('#qList [data-act="qmore"]').count():
+                pg.click('#qList [data-act="qmore"]'); pg.wait_for_timeout(60)
+            if pg.locator(sel).count() or attempt:
+                break
+            pg.click('[data-act="qres"][data-v="all"]'); pg.wait_for_timeout(150)
+        card = pg.locator(sel)
+    if card.count() and not card.evaluate('d => d.open'):
+        card.locator(':scope > summary').click(); pg.wait_for_timeout(80)
+    return card
+
+
+def open_fx(pg):
+    """In the children's layout the charts and lists under Mistakes fixed are folded: open them as a person would."""
+    d = pg.locator('#t-fixed details[data-keep="fxmore"]')
+    if d.count() and not d.evaluate('d => d.open'):
+        d.locator(':scope > summary').click(); pg.wait_for_timeout(80)
+
+
 def wait_saved(pg):
     pg.wait_for_function("(function(){var e=document.getElementById('syncSt');return e && /Saved/.test(e.textContent);})()", timeout=5000)
 
@@ -323,7 +349,7 @@ try:
                 pg.click('tr[data-act="qtopic"][data-v="shape"]'); pg.wait_for_timeout(300)
                 if 'SF₄' not in pg.inner_text('#qList') or 'Mg(NO₃)₂' in pg.inner_text('#qList'):
                     fails.append('topic filter failed')
-                pg.click('[data-act="redo"][data-v="2"]'); pg.wait_for_timeout(200)
+                open_q(pg).locator('[data-act="redo"][data-v="2"]').click(); pg.wait_for_timeout(200)
                 pg.click('[data-act="qclear"]'); pg.wait_for_timeout(200)
                 pg.click('[data-act="qres"][data-v="open"]'); pg.wait_for_timeout(200)
                 n_open = pg.inner_text('#qCount')
@@ -333,8 +359,10 @@ try:
                 pg.fill('form[data-form="myq"] [name="m"]', '1'); pg.fill('form[data-form="myq"] [name="x"]', '3')
                 pg.fill('form[data-form="myq"] [name="pr"]', 'Explain the trend in boiling points of the halogens.')
                 pg.click('form[data-form="myq"] button[type="submit"]'); pg.wait_for_timeout(300)
-                if 'of 208 questions' not in pg.inner_text('#qCount') or 'added by you' not in pg.inner_text('#qList').lower():
+                pg.fill('#qSearch', 'boiling points of the halogens'); pg.wait_for_timeout(200)
+                if '1 of 208 questions' not in pg.inner_text('#qCount') or 'added by you' not in pg.inner_text('#qList').lower():
                     fails.append('added question did not appear')
+                pg.fill('#qSearch', ''); pg.wait_for_timeout(150)
                 if 'Fixed so far' not in pg.inner_text('#t-qlog') or n_open.startswith('41 of'):
                     pass
                 go(pg, 'maths'); pg.wait_for_timeout(400)
@@ -470,10 +498,11 @@ try:
                     fails.append('family page: recent changes missing')
                 # AI tutor: open from a question, use a starter, get guided steps, off-topic note, reopen keeps the chat
                 go(pg, 'qlog'); pg.click('[data-act="qwho"][data-v="a"]'); pg.wait_for_timeout(300)
-                if pg.locator('#qList .sc-tutor').count() < 100:
-                    fails.append('tutor: "Ask the tutor" missing on MK\'s questions for a parent: %d' % pg.locator('#qList .sc-tutor').count())
+                nrows = pg.locator('#qList details.sc-q').count()
+                if nrows < 12 or pg.locator('#qList .sc-tutor').count() != nrows:
+                    fails.append('tutor: "Ask the tutor" missing on MK\'s questions for a parent: %d of %d' % (pg.locator('#qList .sc-tutor').count(), nrows))
                 first_q = pg.locator('#qList .sc-tutor').first.get_attribute('data-k')
-                pg.locator('#qList .sc-tutor').first.click(); pg.wait_for_selector('#chat:not([hidden]) .ch-chips')
+                open_q(pg).locator('.sc-tutor').click(); pg.wait_for_selector('#chat:not([hidden]) .ch-chips')
                 head = pg.inner_text('#chat .ch-hd')
                 if 'AI tutor' not in head or 'not a person' not in head:
                     fails.append('tutor: panel header or AI notice missing')
@@ -745,7 +774,7 @@ try:
         hst = install_api(pg, 'parent')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         pg.select_option('[data-act="view"]', 'a')
-        go(pg, 'fixed'); pg.wait_for_timeout(200); fx = pg.inner_text('#t-fixed')
+        go(pg, 'fixed'); pg.wait_for_timeout(200); open_fx(pg); fx = pg.inner_text('#t-fixed')
         lost0 = fx_kpis(pg)['Marks won back'][1]
         if 'Marks won back' not in fx or 'The chart starts with the first question' not in fx or lost0 < 50 or pg.locator('#t-fixed .fx-rows li').count() < 4:
             fails.append('mistakes fixed: empty start should show lost marks, subjects and topics: ' + fx[:300])
@@ -759,26 +788,27 @@ try:
             fails.append('mistakes fixed: first Got it should start the history: ' + json.dumps(rec))
         # an early Got it in the question log is not the 1-week check
         go(pg, 'qlog'); pg.wait_for_timeout(200)
-        card = pg.locator('#q-' + re.sub(r'[^A-Za-z0-9]', '-', qk))
+        card = open_q(pg, qk)
         if 'Understood · 1-week check 3 Dec' not in card.inner_text():
             fails.append('question log: the stage tag should show the next check: ' + card.inner_text()[-200:])
         card.locator('[data-act="redo"][data-v="2"]').click(); pg.wait_for_timeout(200); wait_saved(pg)
         rec = hst['progress']['s_mk'].get('spaced', {}).get(qk, {})
         if rec.get('n') != 1 or rec.get('d') != '2026-12-03':
             fails.append('mistakes fixed: an early Got it moved the schedule: ' + json.dumps(rec))
-        go(pg, 'fixed'); pg.wait_for_timeout(200); fx = pg.inner_text('#t-fixed')
+        go(pg, 'fixed'); pg.wait_for_timeout(200); open_fx(pg); fx = pg.inner_text('#t-fixed')
         if pg.locator('#t-fixed .fx-chart').count() != 1 or ('Won back ' + str(qlost)) not in fx or '1-week check' not in fx or '3 Dec' not in fx:
             fails.append('mistakes fixed: chart and checks due should show the understood question: ' + fx[:500])
         if fx_kpis(pg)['Marks won back'][0] != qlost or fx_kpis(pg)['Locked in'][0] != 0:
             fails.append('mistakes fixed: won-back marks wrong: ' + json.dumps(fx_kpis(pg)))
         # the hover shows both values for a week
+        pg.locator('#t-fixed .fx-wrap').scroll_into_view_if_needed()
         box = pg.locator('#t-fixed .fx-hit').last.bounding_box(); pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); pg.wait_for_timeout(100)
         tip = pg.locator('#t-fixed .fx-wrap .pf-tip')
         if not tip.is_visible() or 'Won back' not in tip.inner_text() or 'Locked in' not in tip.inner_text():
             fails.append('mistakes fixed: chart hover tooltip missing')
         # day 8: the 1-week check is due; passing it schedules the 1-month check
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-03', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
-        pg.select_option('[data-act="view"]', 'a'); go(pg, 'fixed'); pg.wait_for_timeout(200)
+        pg.select_option('[data-act="view"]', 'a'); go(pg, 'fixed'); pg.wait_for_timeout(200); open_fx(pg)
         if 'Due now' not in pg.inner_text('#t-fixed') or not pg.locator('#t-fixed [data-act="fxgo"]').count():
             fails.append('mistakes fixed: the due check should offer a button')
         pg.click('#t-fixed [data-act="fxgo"]'); pg.wait_for_selector('.td-redo')
@@ -794,7 +824,7 @@ try:
         if '1-month check' not in pg.inner_text('.td-redo'):
             fails.append('today: the 1-month check should be labelled')
         pg.click('[data-act="tqshow"]'); pg.click('[data-act="tqrate"][data-v="2"]'); pg.wait_for_timeout(250); wait_saved(pg)
-        go(pg, 'fixed'); pg.wait_for_timeout(200); fx = pg.inner_text('#t-fixed')
+        go(pg, 'fixed'); pg.wait_for_timeout(200); open_fx(pg); fx = pg.inner_text('#t-fixed')
         K = fx_kpis(pg)
         if K['Locked in'][0] != qlost or K['Marks won back'][0] != qlost or ('Locked in ' + str(qlost)) not in fx or '1 question still right' not in fx:
             fails.append('mistakes fixed: the question should be locked in: ' + json.dumps(K))
@@ -807,16 +837,16 @@ try:
             fails.append('weekly report: the Mistakes fixed row should count the lock-in: ' + rp[:600])
         # a Not yet sends it back to To fix and it comes back tomorrow
         pg.select_option('[data-act="view"]', 'a'); go(pg, 'qlog'); pg.wait_for_timeout(200)
-        card = pg.locator('#q-' + re.sub(r'[^A-Za-z0-9]', '-', qk))
+        card = open_q(pg, qk)
         if 'Locked in' not in card.inner_text():
             fails.append('question log: locked-in tag missing')
         card.locator('[data-act="redo"][data-v="0"]').click(); pg.wait_for_timeout(200); wait_saved(pg)
         rec = hst['progress']['s_mk'].get('spaced', {}).get(qk, {})
-        go(pg, 'fixed'); pg.wait_for_timeout(200)
+        go(pg, 'fixed'); pg.wait_for_timeout(200); open_fx(pg)
         if rec.get('n') != 0 or rec.get('d') != '2027-01-03' or fx_kpis(pg)['Marks won back'][0] != 0:
             fails.append('mistakes fixed: Not yet should send it back: ' + json.dumps(rec))
         # both children in the family view; no errors
-        pg.select_option('[data-act="view"]', ''); go(pg, 'fixed'); pg.wait_for_timeout(200)
+        pg.select_option('[data-act="view"]', ''); go(pg, 'fixed'); pg.wait_for_timeout(200); open_fx(pg)
         if pg.locator('#t-fixed .fx-who').count() != 2:
             fails.append('mistakes fixed: the family view should show both children')
         fails.extend('mistakes fixed: ' + e for e in errs)
@@ -1208,6 +1238,22 @@ try:
                 pg.click('.kd-tile[data-tab="kfix"]'); pg.wait_for_timeout(150)
                 if not (pg.locator('#t-fixed').is_visible() and pg.locator('#t-qlog').is_visible()) or pg.locator('#kh-fixed').is_hidden():
                     fails.append(tag + 'Fix my mistakes should show the mistakes-fixed counts and the question list together')
+                # the question list: questions still to fix, one line each, a page at a time; the breakdowns folded
+                rows = pg.locator('#qList details.sc-q')
+                if rows.count() != 12 or pg.locator('#qList details.sc-q[open]').count() or pg.locator('#qList [data-act="qmore"]').count() != 1:
+                    fails.append(tag + 'question list should show 12 folded questions and "Show more": %d' % rows.count())
+                if pg.get_attribute('[data-act="qres"][aria-pressed="true"]', 'data-v') != 'open' or 'to fix' not in pg.inner_text('#t-qlog .ql-lead'):
+                    fails.append(tag + 'question list should start on the questions not fixed yet, with one line saying how many')
+                if pg.locator('#t-qlog .ql-break').evaluate('d => d.open') or pg.locator('#t-fixed .ql-break').evaluate('d => d.open') or pg.locator('#t-qlog .pf-kpis').is_visible():
+                    fails.append(tag + 'figures and breakdowns on Fix my mistakes should start folded')
+                if pg.locator('#t-qlog .ql-more').evaluate('d => d.open'):
+                    fails.append(tag + 'the extra filters should start folded')
+                rows.first.locator('summary').click(); pg.wait_for_timeout(100)
+                if not rows.first.evaluate('d => d.open') or not rows.first.locator('[data-act="redo"][data-v="2"]').is_visible():
+                    fails.append(tag + 'tapping a question should open it with the redo buttons')
+                pg.click('#qList [data-act="qmore"]'); pg.wait_for_timeout(100)
+                if pg.locator('#qList details.sc-q').count() <= 12 or not pg.locator('#qList details.sc-q').first.evaluate('d => d.open'):
+                    fails.append(tag + '"Show more" should add questions and keep the open one open')
                 # My progress and My plan: the pages shown one after another, each under a heading, with links to each part
                 pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(200)
                 want = ['goals', 'badges', 'log', 'reading'] + (['sat'] if who == 'MK' else [])
@@ -1284,7 +1330,7 @@ try:
         kid = install_api(pg, 'student', 's_zk')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         t = tabs_shown(pg)
-        if t != ['today', 'fixed', 'qlog', 'potd', 'puzzles', 'psatm', 'mock', 'maths', 'ks3', 'goals', 'badges', 'log', 'reading', 'dates', 'roadmap', 'profile', 'sources']:
+        if t != ['today', 'qlog', 'fixed', 'potd', 'puzzles', 'psatm', 'mock', 'maths', 'ks3', 'goals', 'badges', 'log', 'reading', 'dates', 'roadmap', 'profile', 'sources']:
             fails.append('student ZK: wrong tabs ' + str(t))
         if pg.locator('[data-act="view"]').count():
             fails.append('student ZK: should not have the view switcher')
@@ -1308,9 +1354,9 @@ try:
         go(pg, 'qlog'); pg.wait_for_timeout(200)
         if 'of 39 questions' not in pg.inner_text('#qCount'):
             fails.append('student ZK: question log wrong: ' + pg.inner_text('#qCount'))
-        if pg.locator('#qList .sc-tutor').count() != 39:
-            fails.append('student ZK: tutor button should be on all 39 questions: %d' % pg.locator('#qList .sc-tutor').count())
-        pg.locator('#qList .sc-tutor').first.click(); pg.wait_for_selector('#chat .ch-chips')
+        if pg.locator('#qList .sc-tutor').count() != pg.locator('#qList details.sc-q').count():
+            fails.append('student ZK: tutor button should be on every question: %d' % pg.locator('#qList .sc-tutor').count())
+        open_q(pg).locator('.sc-tutor').click(); pg.wait_for_selector('#chat .ch-chips')
         pg.fill('#chatIn', 'Why did I lose marks here?'); pg.click('#chat button[type="submit"]'); pg.wait_for_selector('#chat .ch-m.tutor ol')
         if 'your parent can read these chats' not in pg.inner_text('#chat .ch-hd') or 'you\n' not in pg.inner_text('#chatBody').lower():
             fails.append('student ZK: chat panel notice or message missing')

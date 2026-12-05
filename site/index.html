@@ -438,8 +438,39 @@ button.sc-box { cursor: pointer; } button.sc-box:hover { border-color: var(--pf-
 .sc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--cds-gap-md); }
 
 /* question log */
-.sc-qs { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-.sc-q { border: 1px solid var(--pf-line); border-left: 3px solid var(--pf-line-2); border-radius: var(--pf-radius); background: var(--pf-card-2); padding: 10px 14px; }
+.sc-qs { display: flex; flex-direction: column; gap: 6px; }
+.sc-q { border: 1px solid var(--pf-line); border-left: 3px solid var(--pf-line-2); border-radius: var(--pf-radius); background: var(--pf-card-2); padding: 0; }
+.sc-q > summary { list-style: none; cursor: pointer; padding: 10px 14px; flex-wrap: nowrap !important; }
+.sc-q > summary::-webkit-details-marker { display: none; }
+.sc-q > summary::after { content: "›"; flex: none; color: var(--pf-gold); font-size: 1.25em; line-height: 1; transition: transform .15s; }
+.sc-q[open] > summary::after { transform: rotate(90deg); }
+.sc-q > summary:hover { background: rgba(255,255,255,.02); }
+.sc-q .hd .qt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pf-ivory); font-size: 15.5px; }
+.sc-q[open] .hd .qt { white-space: normal; }
+.sc-q .hd .tags { display: flex; gap: .8rem; flex: none; align-items: baseline; font-size: 13px; color: var(--pf-steel); }
+.sc-q .hd .qst { font-weight: 500; color: var(--pf-steel-2); }
+.sc-q .hd .qst.ok { color: var(--pf-ok); } .sc-q .hd .qst.warn { color: var(--pf-warn); } .sc-q .hd .qst.bad { color: var(--pf-bad); }
+.sc-q .qb { padding: 0 14px 12px; border-top: 1px solid var(--pf-line); padding-top: 10px; }
+.sc-q .qb .meta { font-size: 13px; color: var(--pf-steel); margin-bottom: 8px; }
+.sc-qmore { margin-top: 10px; }
+.ql-lead { margin: 0; font-size: 17px; color: var(--pf-steel-2); max-width: 70ch; }
+.ql-lead b { color: var(--pf-gold-hi); font-weight: 500; }
+.ql-find .ql-bar { margin-top: 0; align-items: flex-end; }
+.ql-more > summary, .ql-break > summary { cursor: pointer; color: var(--pf-gold-hi); font-size: 14.5px; padding: 2px 0; }
+.ql-more > .sc-form { margin-top: 8px; }
+.ql-count { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 10px 0 6px; }
+.ql-count .pf-note { margin: 0; }
+.ql-break > summary { font-size: 15.5px; }
+.ql-break[open] > summary { margin-bottom: 12px; }
+.fx-callout { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-color: rgba(201,162,78,.45); }
+@media (max-width: 640px) {
+  /* on a phone the question gets the full width; the result and marks sit on a second line */
+  .sc-q > summary { display: grid !important; grid-template-columns: auto 1fr auto auto; grid-template-areas: "qn qt qt ch" ". tg mk ch"; column-gap: 10px; row-gap: 4px; align-items: baseline; }
+  .sc-q > summary::after { grid-area: ch; align-self: center; }
+  .sc-q .hd .qn { grid-area: qn; } .sc-q .hd .qt { grid-area: qt; } .sc-q .hd .tags { grid-area: tg; } .sc-q .hd .mk { grid-area: mk; margin-left: 0; }
+  .sc-q .hd .qtopic { display: none; }
+  .sc-q .hd .qt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .sc-q[open] .hd .qt { display: block; }
+}
 .sc-q.correct { border-left-color: var(--pf-ok); } .sc-q.partial { border-left-color: var(--pf-warn); } .sc-q.wrong, .sc-q.blank { border-left-color: var(--pf-bad); }
 .sc-q .hd { display: flex; flex-wrap: wrap; gap: .35rem .55rem; align-items: center; font-size: 13px; color: var(--pf-steel); }
 .sc-q .hd .qn { font-family: var(--font-serif); font-size: 17px; color: var(--pf-ivory); margin-right: .2rem; }
@@ -456,7 +487,8 @@ button.sc-box { cursor: pointer; } button.sc-box:hover { border-color: var(--pf-
 .sc-redo button.r2[aria-pressed="true"] { background: rgba(70,195,145,.16); color: var(--pf-ok); }
 .sc-redo button.r1[aria-pressed="true"] { background: rgba(236,154,82,.18); color: var(--pf-warn); }
 .sc-redo button.r0[aria-pressed="true"] { background: var(--pf-card); color: var(--pf-ivory); }
-.sc-pgroup { font-size: 13px; font-weight: 500; color: var(--pf-table-head); padding: 10px 0 2px; border-bottom: 1px solid var(--pf-gold-lo); margin-bottom: 4px; }
+.sc-pgroup span { margin-left: .6rem; color: var(--pf-steel); font-weight: 400; white-space: nowrap; }
+.sc-pgroup { font-size: 14.5px; font-weight: 500; color: var(--pf-table-head); padding: 10px 0 2px; border-bottom: 1px solid var(--pf-gold-lo); margin-bottom: 4px; }
 .sc-chipx { display: inline-flex; align-items: center; gap: .4rem; font-size: 13px; color: var(--pf-gold-hi); border: 1px solid var(--pf-gold); background: var(--pf-gold-tint); border-radius: var(--pf-radius-pill); padding: 2px 4px 2px 10px; }
 .sc-chipx button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0 4px; }
 .pf-table tr.pick { cursor: pointer; } .pf-table tr.pick.on td { background: var(--pf-gold-tint); } .pf-table tr.pick.on td:first-child { box-shadow: inset 3px 0 0 var(--pf-gold); }
@@ -1283,7 +1315,7 @@ var SECLAST = {};
    another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
 var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
-var KCOMBO = { kfix: ['fixed', 'qlog'], kprog: ['goals', 'badges', 'log', 'sat', 'reading'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
+var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['goals', 'badges', 'log', 'sat', 'reading'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
 var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
   log: 'Study time', dates: 'Dates', sat: 'SAT scores', reading: 'Reading', maths: 'Competitions', alevel: 'AS exams', puzzles: 'Brain puzzles', sources: 'Where the dates come from' };
 function kidUI() { return !!(VIEW && ACCT && ACCT.linked); }
@@ -1722,11 +1754,15 @@ function fixSection(w) {
   if (!S.n) return '<div class="pf-empty">No lost marks yet. Questions appear here once a paper is marked.</div>';
   var due = checksDue(w, 7), dueNow = due.filter(function (d) { return d.d <= TODAY; }).length, pts = fixTrend(w, 8);
   FX_PTS[w] = pts;
+  var kid = kidUI();
   var h = '<div class="pf-kpis">' +
     kpi('Marks won back', String(S.won), '/ ' + S.lost, S.wonN + ' of ' + S.n + ' question' + (S.n === 1 ? '' : 's') + ' understood or locked in') +
     kpi('Locked in', String(S.lockM), S.lockM === 1 ? 'mark' : 'marks', S.lock + ' question' + (S.lock === 1 ? '' : 's') + ' still right at the 1-month check') +
     kpi('Checks due', String(dueNow), 'today', due.length + ' in the next 7 days', dueNow > 0) +
     kpi('Still to fix', String(S.lost - S.won), S.lost - S.won === 1 ? 'mark' : 'marks', S.fixN + ' question' + (S.fixN === 1 ? '' : 's')) + '</div>';
+  // A child sees the four figures (and the checks button when one is due); the charts and lists are folded.
+  if (kid && dueNow && STU[w] && writable(STU[w])) h += '<div class="pf-card fx-callout"><span><b>' + dueNow + '</b> check' + (dueNow === 1 ? '' : 's') + ' due today: redo ' + (dueNow === 1 ? 'it' : 'them') + ' to lock the marks in.</span><button class="pf-btn" data-act="fxgo" data-w="' + w + '">Do ' + (dueNow === 1 ? 'the check' : 'the checks') + '</button></div>';
+  if (kid) h += '<details class="pf-card ql-break" data-keep="fxmore"' + (KEEP.fxmore ? ' open data-drawn="1"' : '') + '><summary>Where the marks are, week by week, and checks coming up</summary><p class="pf-note">' + FX_HOW + '</p>';
   var subs = {}; stuQs(w).forEach(function (q) { if (qStatus(q) !== 'correct') subs[qPaper(q).subj] = 1; });
   var subRows = Object.keys(subs).sort().map(function (sj) { return { t: sj, s: fixStats(w, function (q) { return qPaper(q).subj === sj; }) }; });
   var tops = {}; stuQs(w).forEach(function (q) { if (qStatus(q) !== 'correct' && lostMarks(q)) tops[q.t] = (tops[q.t] || 0) + lostMarks(q); });
@@ -1742,11 +1778,13 @@ function fixSection(w) {
     var P = qPaper(d.q); return '<li><span class="t"><b>' + esc(d.q.q) + '</b> · ' + esc(P.label) + '<small>' + esc(qTopic(d.q.t).n) + ' · ' + (d.n >= 2 ? '1-month check' : '1-week check') + '</small></span><span class="d' + (d.d <= TODAY ? ' now' : '') + '">' + (d.d <= TODAY ? 'Due now' : esc(fmtS(d.d))) + '</span></li>';
   }).join('') + '</ul>' + (dueNow && STU[w] && writable(STU[w]) ? '<div class="sc-form" style="margin:8px 0 0"><button class="pf-btn" data-act="fxgo" data-w="' + w + '">Do ' + (dueNow === 1 ? 'the check' : 'the checks') + ' now</button></div>' : '')
     : '<p class="pf-note">None in the next 7 days.</p>') + '</div></div>';
+  if (kid) h += '</details>';
   return h;
 }
+var FX_HOW = 'Every question that lost marks moves through three stages. Marking it "Got it" in the question log or on Today makes it <b>Understood</b>. Still getting it right at the 1-week and the 1-month check makes it <b>Locked in</b>. "Not yet" or "Shaky" sends it back to <b>To fix</b>, and it comes back the next day.';
 R.fixed = function () {
   var el = document.getElementById('t-fixed'), ks = kids();
-  el.innerHTML = '<p class="pf-note fx-how">Every question that lost marks moves through three stages. Marking it "Got it" in the question log or on Today makes it <b>Understood</b>. Still getting it right at the 1-week and the 1-month check makes it <b>Locked in</b>. "Not yet" or "Shaky" sends it back to <b>To fix</b>, and it comes back the next day.</p>' +
+  el.innerHTML = (kidUI() ? '' : '<p class="pf-note fx-how">' + FX_HOW + '</p>') +
     ks.map(function (w) { return (ks.length > 1 ? '<div class="pf-over fx-who">' + esc(D.students[w].label) + '</div>' : '') + fixSection(w); }).join('');
   fxHover(el);
 };
@@ -1984,8 +2022,11 @@ function qTopic(k) { return QL.topics[k] || { n: k || 'Other', subj: '' }; }
 function qHas(q, t) { return q.t === t || (q.also || []).indexOf(t) >= 0; }
 function qCountChk(k) { return stuQs('a').filter(function (q) { return qTopic(q.t).chk === k || (q.also || []).some(function (t) { return qTopic(t).chk === k; }); }).length; }
 function redoState() { return sget('redo', {}); }
-function qFilters() { return sget('qf', { subj: 'all', paper: 'all', res: 'all', topic: 'all', why: 'all', chk: '', sort: 'paper' }); }
-function setQF(patch) { var f = qFilters(); for (var k in patch) f[k] = patch[k]; sset('qf', f); }
+function qf0() { return { subj: 'all', paper: 'all', res: kidUI() ? 'open' : 'all', topic: 'all', why: 'all', chk: '', sort: 'paper' }; }
+function qFilters() { return sget('qf', qf0()); }
+function setQF(patch) { var f = qFilters(); for (var k in patch) f[k] = patch[k]; sset('qf', f); QMORE = QPAGE; }
+// The list shows a page of questions at a time, each folded to one line until opened.
+var QPAGE = 12, QMORE = QPAGE;
 function qMatch(q, f, text) {
   var P = qPaper(q), st = qStatus(q), rd = redoState()[qid(q)] || 0;
   if (f.subj !== 'all' && P.subj !== f.subj) return false;
@@ -2013,14 +2054,14 @@ function qStageTag(q, rd) {
   return '<span class="fx-tag u" title="Marked Got it. Redo it at the check to lock it in.">Understood · ' + (s.n >= 2 ? '1-month' : '1-week') + ' check ' + (s.d <= TODAY ? 'due now' : esc(fmtS(s.d))) + '</span>';
 }
 function qCard(q) {
-  var st = qStatus(q), P = qPaper(q), id = qid(q), rd = redoState()[id] || 0, mine = q.p === 'mine';
-  var mk = q.x != null ? q.m + ' / ' + q.x : '';
-  return '<div class="sc-q ' + st + '" id="q-' + esc(id.replace(/[^A-Za-z0-9]/g, '-')) + '"><div class="hd"><span class="qn">' + esc(q.q) + '</span><span>' + esc(P.label) + '</span>' +
-    (q.s && q.s !== '—' ? '<span class="pf-badge">Section ' + esc(q.s) + '</span>' : '') +
-    '<span class="pf-badge gold">' + esc(qTopic(q.t).n) + '</span><span class="pf-badge ' + QST[st][1] + '">' + QST[st][0] + '</span>' + (mine ? '<span class="pf-badge">Added by you</span>' : '') +
-    (q.tm != null && q.tm !== q.m ? '<span class="pf-badge" title="Mark in the tutor\'s review">Tutor gave ' + q.tm + '</span>' : '') +
-    (mk ? '<span class="mk">' + mk + '</span>' : '') + '</div>' +
-    '<div class="pr">' + esc(q.pr) + '</div>' +
+  var st = qStatus(q), P = qPaper(q), id = qid(q), rd = redoState()[id] || 0, mine = q.p === 'mine', key = 'q:' + id;
+  var mk = q.x != null ? q.m + ' / ' + q.x : '', ss = spacedAll()[id];
+  var state = rd === 2 ? (ss && ss.n >= 3 ? '<span class="qst ok">Locked in</span>' : '<span class="qst ok">Understood</span>') : '<span class="qst ' + QST[st][1] + '">' + QST[st][0] + '</span>';
+  return '<details class="sc-q ' + st + '" id="q-' + esc(id.replace(/[^A-Za-z0-9]/g, '-')) + '" data-keep="' + esc(key) + '"' + (KEEP[key] ? ' open' : '') + '>' +
+    '<summary class="hd"><span class="qn">' + esc(q.q) + '</span><span class="qt">' + esc(q.pr) + '</span><span class="tags"><span class="qtopic">' + esc(qTopic(q.t).n) + '</span>' + state +
+    (mine ? '<span class="qst">Added by you</span>' : '') + '</span>' + (mk ? '<span class="mk">' + mk + '</span>' : '') + '</summary>' +
+    '<div class="qb"><div class="meta">' + esc(P.label) + (q.s && q.s !== '—' ? ', section ' + esc(q.s) : '') +
+    (q.tm != null && q.tm !== q.m ? '. The tutor\'s review gave ' + q.tm : '') + '</div>' +
     '<div class="sc-ans"><div><span class="sc-lab ' + (st === 'correct' ? 'ok' : st === 'todo' ? '' : 'bad') + '">Your answer</span>' + esc(q.a || '—') + '</div><div><span class="sc-lab ok">Correct answer</span>' + esc(q.c || '—') + '</div></div>' +
     (q.e ? '<div class="ex"><span class="sc-lab">' + (st === 'correct' ? 'Examiner\'s view' : 'What went wrong') + '</span>' + esc(q.e) + '</div>' : '') +
     (q.f ? '<div class="fx"><span class="sc-lab gold">' + (st === 'correct' ? 'Keep doing' : 'Next time') + '</span>' + esc(q.f) + '</div>' : '') +
@@ -2030,7 +2071,7 @@ function qCard(q) {
     (mine ? '<button class="pf-x" data-act="qdel" data-id="' + esc(id) + '">Delete</button>' : '') +
     (st !== 'correct' ? '<span class="pf-seg sc-redo" role="group" aria-label="Redo this question"><button disabled style="cursor:default;color:var(--pf-steel)">' + (st === 'todo' ? 'Done it?' : 'Redone?') + '</button>' + ['Not yet', 'Shaky', 'Got it'].map(function (l, k) {
       return '<button class="r' + k + '" data-act="redo" data-k="' + esc(id) + '" data-v="' + k + '" aria-pressed="' + (rd === k) + '">' + l + '</button>'; }).join('') + '</span>' + qStageTag(q, rd) : '') +
-    '</div></div>';
+    '</div></div></details>';
 }
 function rQList() {
   var host = document.getElementById('qList'); if (!host) return;
@@ -2039,14 +2080,14 @@ function rQList() {
   if (f.sort === 'lost') list.sort(function (a, b) { return ((b.x || 0) - (b.m || 0)) - ((a.x || 0) - (a.m || 0)); });
   else list = list.map(function (q, i) { return { q: q, i: i }; }).sort(function (a, b) { return (order.indexOf(a.q.p) - order.indexOf(b.q.p)) || (a.i - b.i); }).map(function (x) { return x.q; });
   var lost = list.reduce(function (s, q) { return s + (q.x != null ? q.x - q.m : 0); }, 0);
-  document.getElementById('qCount').textContent = list.length + ' of ' + stuQs(qStu()).length + ' questions' + (lost ? ' · ' + lost + ' marks lost in these' : '');
-  if (!list.length) { host.innerHTML = '<div class="pf-empty">No questions match. Clear a filter or the search.</div>'; return; }
-  var h = '', last = '';
-  list.forEach(function (q) {
-    if (f.sort !== 'lost' && q.p !== last) { var P = qPaper(q); h += '<div class="sc-pgroup">' + esc(P.label) + (P.score ? ' · ' + esc(P.score) : '') + '</div>'; last = q.p; }
+  document.getElementById('qCount').textContent = list.length + ' of ' + stuQs(qStu()).length + ' questions' + (lost ? ', ' + lost + ' marks lost in these' : '');
+  if (!list.length) { host.innerHTML = '<div class="pf-empty">' + (f.res === 'open' && !text ? 'Nothing left to fix here. Well done.' : 'No questions match. Clear a filter or the search.') + '</div>'; return; }
+  var h = '', last = '', rest = list.length - QMORE;
+  list.slice(0, QMORE).forEach(function (q) {
+    if (f.sort !== 'lost' && q.p !== last) { var P = qPaper(q); h += '<div class="sc-pgroup">' + esc(P.label) + (P.score ? '<span>' + esc(P.score) + '</span>' : '') + '</div>'; last = q.p; }
     h += qCard(q);
   });
-  host.innerHTML = '<div class="sc-qs">' + h + '</div>';
+  host.innerHTML = '<div class="sc-qs">' + h + '</div>' + (rest > 0 ? '<button class="pf-btn ghost sc-qmore" data-act="qmore">Show ' + Math.min(15, rest) + ' more of the ' + rest + ' left</button>' : '');
 }
 R.qlog = function () {
   var el = document.getElementById('t-qlog'), f = qFilters(), who = qStu(), all = stuQs(who), rd = redoState();
@@ -2075,7 +2116,8 @@ R.qlog = function () {
 
   var h = VIEW ? '' : '<div class="pf-card" style="padding:10px 16px"><div class="pf-ch" style="align-items:center"><span class="pf-note" style="margin:0">Whose questions</span><span class="pf-seg" role="group" aria-label="Student">' +
     [['a', 'MK · Year 12'], ['b', 'ZK · Year 7']].map(function (o) { return '<button data-act="qwho" data-v="' + o[0] + '" aria-pressed="' + (who === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></div></div>';
-  h += '<div class="pf-kpis">' +
+  var kid = kidUI(), notFixed = tofix.length - fixed;
+  var kp = '<div class="pf-kpis">' +
     (who === 'a'
       ? kpi('Questions logged', String(all.length), '', nPapers + ' papers · Chemistry and Physics question by question') +
         (function () { var c = marked.filter(function (q) { return qPaper(q).subj === 'Chemistry'; }), cm = c.reduce(function (a, q) { return a + q.m; }, 0), cx = c.reduce(function (a, q) { return a + q.x; }, 0); return kpi('Chemistry marks', String(cm), '/ ' + cx, (100 * cm / Math.max(1, cx)).toFixed(1) + '% across the two Jan papers'); })() +
@@ -2084,7 +2126,7 @@ R.qlog = function () {
         kpi('On questions tried', String(tm), '/ ' + tx, Math.round(100 * tm / Math.max(1, tx)) + '% · ' + tried.length + ' questions tried')) +
     kpi('Questions to fix', String(tofix.length), '', who === 'a' ? 'marked wrong, partial or left blank' : 'wrong, partial or not tried yet', tofix.length > 0) +
     (function () { var S = fixStats(who); return kpi('Marks won back', String(S.won), '/ ' + S.lost, S.wonN + ' of ' + S.n + ' questions marked "Got it" · ' + S.lock + ' locked in · <button class="sc-qlink" data-act="tab" data-tab="fixed">See progress</button>'); })() + '</div>';
-  h += '<div class="pf-grid wide"><div class="pf-card"><div class="pf-ch"><div><h2>By topic</h2><p class="pf-note">Marks lost, largest first. Click a topic to see its questions below.</p></div>' +
+  var bd = '<div class="pf-grid wide"><div class="pf-card"><div class="pf-ch"><div><h2>By topic</h2><p class="pf-note">Marks lost, largest first. Click a topic to see its questions below.</p></div>' +
     (who === 'a' ? '<span class="pf-seg" role="group" aria-label="Subject">' + [['all', 'All'], ['Chemistry', 'Chemistry'], ['Physics', 'Physics'], ['Maths', 'Maths']].map(function (o) { return '<button data-act="qsubj" data-v="' + o[0] + '" aria-pressed="' + (f.subj === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>' : '') + '</div>' +
     '<div class="pf-scroll" style="max-height:420px"><table class="pf-table"><thead><tr><th>Topic</th><th class="r">Questions</th><th class="r">Marks</th><th style="width:22%">Score</th><th class="r">Still to fix</th></tr></thead><tbody>' +
     trows.map(function (t) {
@@ -2100,19 +2142,25 @@ R.qlog = function () {
 
   var paperOpts = Object.keys(QL.papers).filter(function (k) { return QL.papers[k].who === who; }).map(function (k) { return [k, QL.papers[k].label]; }); if (myQs().some(function (q) { return qWho(q) === who; })) paperOpts.push(['mine', 'Added by you']);
   var topicOpts = Object.keys(QL.topics).filter(function (k) { return QL.topics[k].who === who && (who !== 'a' || f.subj === 'all' || QL.topics[k].subj === f.subj); });
-  h += '<div class="pf-card"><div class="pf-ch"><div><h2>Find a question</h2><p class="pf-note">' + (who === 'a' ? 'Search any word: a topic, a chemical, a mistake ("ions", "E/Z", "VSEPR", "blank").' : 'Search any word: a topic or an idea ("LCM", "VAT", "brackets", "not tried").') + ' Mark each question "Got it" once you can do it without help.</p></div>' +
-    '<span class="pf-note" id="qCount" style="margin:0"></span></div>' +
-    '<div class="sc-form" style="margin-top:0"><label class="grow">Search<input class="pf-input" id="qSearch" type="search" placeholder="' + (who === 'a' ? 'e.g. isomer, moles of ions, pV = nRT' : 'e.g. LCM, VAT, fractions, brackets') + '" value="' + esc(sget('qtext', '')) + '"></label>' +
-    '<label>Show<span class="pf-seg" role="group">' + [['all', 'All'], ['fix', 'To fix'], ['open', 'Not fixed yet'], ['correct', 'Correct']].map(function (o) { return '<button type="button" data-act="qres" data-v="' + o[0] + '" aria-pressed="' + (f.res === o[0]) + '" style="padding:6px 10px">' + o[1] + '</button>'; }).join('') + '</span></label>' +
+  // Search and "show" stay in view; the rest of the filters fold away (open while one of them is in use).
+  var more = f.paper !== 'all' || f.topic !== 'all' || f.why !== 'all' || f.sort === 'lost';
+  var fl = '<div class="pf-card ql-find">' + (kid ? '' : '<div class="pf-ch"><div><h2>Find a question</h2><p class="pf-note">' + (who === 'a' ? 'Search any word: a topic, a chemical, a mistake ("ions", "E/Z", "VSEPR", "blank").' : 'Search any word: a topic or an idea ("LCM", "VAT", "brackets", "not tried").') + ' Mark each question "Got it" once you can do it without help.</p></div></div>') +
+    '<div class="sc-form ql-bar"><label class="grow">Search<input class="pf-input" id="qSearch" type="search" placeholder="' + (who === 'a' ? 'e.g. isomer, moles of ions, pV = nRT' : 'e.g. LCM, VAT, fractions, brackets') + '" value="' + esc(sget('qtext', '')) + '"></label>' +
+    '<label>Show<span class="pf-seg" role="group">' + [['open', 'Not fixed yet'], ['fix', 'To fix'], ['all', 'All'], ['correct', 'Correct']].map(function (o) { return '<button type="button" data-act="qres" data-v="' + o[0] + '" aria-pressed="' + (f.res === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></label></div>' +
+    '<details class="ql-more" data-keep="qmf"' + (more || KEEP.qmf ? ' open' : '') + '><summary>More filters' + (more ? ' (in use)' : '') + '</summary><div class="sc-form">' +
     '<label>Paper<select class="pf-select" data-act="qpaper"><option value="all">All papers</option>' + paperOpts.map(function (o) { return '<option value="' + o[0] + '"' + (f.paper === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>' +
     '<label>Topic<select class="pf-select" data-act="qtopicsel"><option value="all">All topics</option>' + topicOpts.map(function (k) { return '<option value="' + k + '"' + (f.topic === k ? ' selected' : '') + '>' + esc(QL.topics[k].n) + '</option>'; }).join('') + '</select></label>' +
     '<label>Mistake<select class="pf-select" data-act="qwhysel"><option value="all">Any</option>' + Object.keys(QL.why).map(function (k) { return '<option value="' + k + '"' + (f.why === k ? ' selected' : '') + '>' + esc(QL.why[k]) + '</option>'; }).join('') + '</select></label>' +
     '<label>Order<select class="pf-select" data-act="qsort"><option value="paper"' + (f.sort !== 'lost' ? ' selected' : '') + '>By paper</option><option value="lost"' + (f.sort === 'lost' ? ' selected' : '') + '>Most marks lost</option></select></label>' +
-    '<button class="pf-btn ghost" type="button" data-act="qclear">Clear</button></div>' +
-    (f.chk || focusItem(f.focus) ? '<div style="margin:-4px 0 10px;display:flex;gap:6px;flex-wrap:wrap">' +
+    '</div></details>' +
+    (f.chk || focusItem(f.focus) ? '<div style="margin:4px 0 10px;display:flex;gap:6px;flex-wrap:wrap">' +
       (focusItem(f.focus) ? '<span class="sc-chipx">' + (String(f.focus).indexOf(':s') > 0 ? 'Checklist: ' : 'Focus area: ') + esc(focusItem(f.focus).t) + '<button data-act="qfocusx" aria-label="Remove">✕</button></span>' : '') +
       (f.chk ? '<span class="sc-chipx">From the topic checklist: ' + esc(chkName(f.chk)) + '<button data-act="qchkx" aria-label="Remove">✕</button></span>' : '') + '</div>' : '') +
-    '<div id="qList"></div></div>';
+    '<div class="ql-count"><span class="pf-note" id="qCount"></span>' + (more || f.subj !== 'all' || f.chk || f.focus || f.res !== qf0().res || sget('qtext', '') ? '<button class="sc-qlink" type="button" data-act="qclear">Clear filters</button>' : '') + '</div><div id="qList"></div></div>';
+  // A child sees one line on where things stand, then the list; the figures and the breakdown by topic and mistake are folded.
+  if (kid) h += '<p class="ql-lead">' + (notFixed ? '<b>' + notFixed + '</b> question' + (notFixed === 1 ? '' : 's') + ' to fix' + (fixed ? ', and ' + fixed + ' fixed so far' : '') + '. Open one, redo it on paper, then say how it went.' : 'Every question you lost marks on is fixed. Well done.') + '</p>' +
+    fl + '<details class="pf-card ql-break" data-keep="qbreak"' + (KEEP.qbreak ? ' open' : '') + '><summary>Marks by topic and type of mistake</summary>' + kp + bd + '</details>';
+  else h += kp + bd + fl;
 
   h += '<div class="pf-card"><details class="sc-add"' + (sget('qaddOpen', false) ? ' open' : '') + '><summary>Add a question you got wrong</summary><p class="pf-note">For new papers marked at school or at home. It is saved in this browser and appears in the log with the rest.</p>' +
     '<form class="sc-form" data-form="myq"><label>Subject<select class="pf-select" name="subj">' + (who === 'a' ? '<option>Chemistry</option><option>Physics</option><option>Maths</option>' : '<option>Maths</option>') + '</select></label>' +
@@ -3679,7 +3727,11 @@ var KEEP = {};
 function tdFold(k, title, line, inner, open) {
   return '<details class="pf-card td-fold" data-keep="' + k + '"' + (open || KEEP[k] ? ' open' : '') + '><summary><b>' + esc(title) + '</b><span>' + esc(line) + '</span></summary>' + inner + '</details>';
 }
-document.addEventListener('toggle', function (ev) { var d = ev.target, k = d && d.getAttribute && d.getAttribute('data-keep'); if (k) KEEP[k] = d.open; }, true);
+document.addEventListener('toggle', function (ev) {
+  var d = ev.target, k = d && d.getAttribute && d.getAttribute('data-keep'); if (!k) return; KEEP[k] = d.open;
+  // charts are drawn at the width they are shown, so a chart folded away when the page was drawn is drawn again on opening
+  if (k === 'fxmore' && d.open && !d.getAttribute('data-drawn')) R.fixed();
+}, true);
 function bdProg(b, M) { var v = M[b.m], t = badgeTarget(b); return (b.m === 'hours' ? h1(Math.min(v, t)) : Math.min(Math.floor(v), t)) + ' of ' + t + (b.d ? ' · ' + b.d : ''); }
 function todayFamily() {
   var h = '<div class="pf-grid">';
@@ -5248,7 +5300,8 @@ app.addEventListener('click', function (ev) {
   if (a === 'qtopic') { var cur = qFilters().topic; setQF({ topic: cur === v ? 'all' : v, chk: '' }); refresh(); var ql = document.getElementById('qList'); if (ql && cur !== v) ql.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (a === 'qwhy') { var cw = qFilters().why; setQF({ why: cw === v ? 'all' : v }); refresh(); var q2 = document.getElementById('qList'); if (q2 && cw !== v) q2.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (a === 'qres') { setQF({ res: v }); return refresh(); }
-  if (a === 'qclear') { sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: 'all', why: 'all', chk: '', sort: 'paper' }); sset('qtext', ''); return refresh(); }
+  if (a === 'qclear') { sset('qf', qf0()); sset('qtext', ''); QMORE = QPAGE; return refresh(); }
+  if (a === 'qmore') { QMORE += 15; var yq = window.scrollY; rQList(); window.scrollTo(0, yq); return; }
   if (a === 'qchk') { sset('qwho', 'a'); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: 'all', why: 'all', chk: b.getAttribute('data-k'), sort: 'paper' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
   if (a === 'qchkx') { setQF({ chk: '' }); return refresh(); }
   if (a === 'qfocus') { sset('qwho', v.split(':')[0]); sset('qf', { subj: 'all', paper: 'all', res: 'fix', topic: 'all', why: 'all', chk: '', focus: v, sort: 'lost' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
@@ -5357,7 +5410,7 @@ app.addEventListener('submit', function (ev) {
   }
   refresh();
 });
-app.addEventListener('input', function (ev) { var ct = ev.target; if (ct.classList && ct.classList.contains('kk-in')) return pzInputEv(ct); if (ct.getAttribute && ct.getAttribute('data-cc')) { var cl = ct.form && ct.form.querySelector('.ap-cc[data-for="' + ct.name + '"]'); if (cl) cl.textContent = ct.value.length + ' / ' + ct.getAttribute('data-cc'); } if (ct.getAttribute && ct.getAttribute('data-wc')) { var wl = ct.form && ct.form.querySelector('.ap-cc[data-wfor="' + ct.name + '"]'); if (wl) wl.textContent = wc(ct.value) + ' words'; } if (ev.target.id === 'qSearch') { sset('qtext', ev.target.value); rQList(); } if (ev.target.id === 'chatIn' && CHAT) CHAT.draft = ev.target.value; if (ev.target.classList && ev.target.classList.contains('sm-sprin')) smTyped(ev.target); });
+app.addEventListener('input', function (ev) { var ct = ev.target; if (ct.classList && ct.classList.contains('kk-in')) return pzInputEv(ct); if (ct.getAttribute && ct.getAttribute('data-cc')) { var cl = ct.form && ct.form.querySelector('.ap-cc[data-for="' + ct.name + '"]'); if (cl) cl.textContent = ct.value.length + ' / ' + ct.getAttribute('data-cc'); } if (ct.getAttribute && ct.getAttribute('data-wc')) { var wl = ct.form && ct.form.querySelector('.ap-cc[data-wfor="' + ct.name + '"]'); if (wl) wl.textContent = wc(ct.value) + ' words'; } if (ev.target.id === 'qSearch') { sset('qtext', ev.target.value); QMORE = QPAGE; rQList(); } if (ev.target.id === 'chatIn' && CHAT) CHAT.draft = ev.target.value; if (ev.target.classList && ev.target.classList.contains('sm-sprin')) smTyped(ev.target); });
 app.addEventListener('keydown', function (ev) {
   if (ev.target.id === 'chatIn' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); sendChat(ev.target.value); }
   else if (ev.key === 'Escape' && CHAT) closeChat();
