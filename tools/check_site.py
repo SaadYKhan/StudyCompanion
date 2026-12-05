@@ -1200,6 +1200,8 @@ try:
                 pg.click(f'.kd-tile[data-tab="{mine}"]'); pg.wait_for_timeout(150)
                 if not pg.locator(f'#t-{mine}').is_visible() or pg.locator('#t-phub').is_visible() or pg.locator('#subtabs .kd-back').count() != 1:
                     fails.append(tag + 'a tile should open its page with "All practice" above it')
+                if pg.locator(f'#kh-{mine}').is_hidden() or pg.inner_text(f'#kh-{mine}').strip() != ('SAT maths' if mine == 'satm' else 'PSAT maths'):
+                    fails.append(tag + 'a practice page should open with its name as a heading')
                 pg.click('#subtabs .kd-back'); pg.wait_for_timeout(150)
                 if not pg.locator('#t-phub').is_visible():
                     fails.append(tag + '"All practice" should go back to the tiles')
@@ -1235,6 +1237,22 @@ try:
                     fails.append(tag + 'the Big picture should still open from its link')
                 fails.extend(tag + e for e in errs)
                 ctx.close()
+        # design rules on every page: no text set in capitals, no slide-in when a page opens, nothing under 13px
+        ctx = br.new_context(viewport={'width': 1280, 'height': 860}); pg = ctx.new_page()
+        install_api(pg, 'parent')
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        for t in tabs_shown(pg):
+            go(pg, t); pg.wait_for_timeout(80)
+            bad = pg.evaluate("""() => { var caps = 0, anim = 0, small = [];
+              document.querySelectorAll('.pf-head *, .pf-tab:not([hidden]) *, .pf-foot *').forEach(function (el) {
+                if (!el.offsetParent && el.tagName !== 'text') return;
+                var cs = getComputedStyle(el); if (cs.textTransform === 'uppercase') caps++; if (cs.animationName && cs.animationName !== 'none') anim++;
+                var own = Array.from(el.childNodes).some(function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+                if (own && parseFloat(cs.fontSize) < 12.9 && !el.closest('svg') && small.length < 3) small.push(el.className + ' ' + cs.fontSize); });
+              return [caps, anim, small]; }""")
+            if bad[0] or bad[1] or bad[2]:
+                fails.append(f'design rules on {t}: {bad[0]} in capitals, {bad[1]} animated, small text {bad[2]}')
+        ctx.close()
         # the parent's family view keeps the full layout; "exactly what ZK sees" shows the children's layout, and back
         ctx = br.new_context(viewport={'width': 1280, 'height': 860}); pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
@@ -1250,7 +1268,7 @@ try:
         if not is_kid(pg) or pg.locator('#tabs [data-sec="family"]').count() or not pg.locator('#t-badges').is_visible():
             fails.append('kid layout: "exactly what ZK sees" should show the children\'s layout, on My progress')
         pg.select_option('[data-act="view"]', ''); pg.wait_for_timeout(300)
-        if is_kid(pg) or pg.locator('#tabs [data-sec="family"]').count() != 1 or pg.locator('.kd-h:not([hidden])').count() or pg.locator('.pf-tab:not([hidden])').count() != 1:
+        if is_kid(pg) or pg.locator('#tabs [data-sec="family"]').count() != 1 or pg.locator('.kd-h:not([hidden])').count() > 1 or pg.locator('.pf-tab:not([hidden])').count() != 1:
             fails.append('kid layout: going back to the family view should restore the full layout')
         fails.extend('kid layout parent: ' + e for e in errs)
         ctx.close()
@@ -1270,7 +1288,7 @@ try:
             fails.append('student ZK: wrong tabs ' + str(t))
         if pg.locator('[data-act="view"]').count():
             fails.append('student ZK: should not have the view switcher')
-        if 'MK · Year 12' in pg.inner_text('#t-overview') or 'MK next' in pg.inner_text('.pf-head') or 'Signed in · ZK' not in pg.inner_text('.pf-head'):
+        if 'MK · Year 12' in pg.inner_text('#t-overview') or 'MK next' in pg.inner_text('.pf-head') or 'Signed in as ZK' not in pg.inner_text('.pf-head'):
             fails.append('student ZK: sees MK on the overview or header')
         wait_saved(pg)
         zk = kid['progress']['s_zk']
