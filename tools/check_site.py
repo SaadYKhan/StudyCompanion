@@ -31,7 +31,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 httpd = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=site))
 port = httpd.server_address[1]
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
-TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'fixed', 'potd', 'puzzles', 'satm', 'psatm', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
+TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'fixed', 'potd', 'puzzles', 'satm', 'psatm', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'topics', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
 BAD = ('undefined', 'NaN', '[object Object]', 'Invalid Date')
 fails = []
 
@@ -303,9 +303,21 @@ try:
                 pg.click('form[data-form="sat"] button[type="submit"]')
                 if '1420' not in pg.inner_text('#t-sat') or pg.locator('#satChart circle').count() != 2:
                     fails.append('SAT score did not appear in table and chart: circles=%d has1420=%s' % (pg.locator('#satChart circle').count(), '1420' in pg.inner_text('#t-sat')))
-                go(pg, 'alevel'); pg.wait_for_timeout(400)
+                # the AS and A level topics have a page of their own, by subject, with the AS page pointing to it
+                go(pg, 'alevel'); pg.wait_for_timeout(300)
+                pg.click('#t-alevel .tp-link [data-tab="topics"]'); pg.wait_for_timeout(300)
+                tp = pg.inner_text('#t-topics')
+                if not pg.locator('#t-topics').is_visible() or 'AS units' not in tp or 'A level units' not in tp or pg.locator('#t-topics .sc-topics').count() < 10:
+                    fails.append('topics page: AS and Year 13 topic lists missing')
+                if not all(x in tp for x in ('Physics Unit 1', 'Chemistry Unit 1', 'Mathematics P1', 'Physics Unit 5')):
+                    fails.append('topics page: units missing: ' + tp[:300])
+                pg.click('#t-topics [data-act="tpsubj"][data-v="Chemistry"]'); pg.wait_for_timeout(200); tp = pg.inner_text('#t-topics')
+                if 'Physics Unit 1' in tp or 'Chemistry Unit 1' not in tp or 'Chemistry Unit 4' not in tp:
+                    fails.append('topics page: the subject filter did not work')
+                pg.click('#t-topics [data-act="tpsubj"][data-v="all"]'); pg.wait_for_timeout(200)
                 pg.click('[data-act="topic"][data-k="WPH11:0"][data-v="2"]')
                 pg.click('[data-act="topic"][data-k="WPH11:1"][data-v="1"]')
+                go(pg, 'alevel'); pg.wait_for_timeout(300)
                 pg.fill('form[data-form="paper"] [name="paper"]', 'Jan 2024'); pg.fill('form[data-form="paper"] [name="pct"]', '72')
                 pg.click('form[data-form="paper"] button[type="submit"]')
                 if 'Jan 2024' not in pg.inner_text('#t-alevel'):
@@ -315,11 +327,12 @@ try:
                 at = pg.inner_text('#t-alevel')
                 if '37/80' not in at.replace(' ', '') or '45/80' not in at.replace(' ', '') or '40/80' not in at.replace(' ', '') or 'Path to an A in Physics' not in at:
                     fails.append('Physics re-mark section missing or wrong total')
-                pg.click('[data-act="route"][data-v="M1"]')
+                pg.click('#t-alevel [data-act="route"][data-v="M1"]')
                 if 'Mechanics 1' not in pg.inner_text('#t-alevel'):
                     fails.append('M1 route did not switch the timetable')
-                pg.click('[data-act="route"][data-v="S1"]')
+                pg.click('#t-alevel [data-act="route"][data-v="S1"]')
                 # question log: link from the checklist, search, topic filter, redo, add-your-own
+                go(pg, 'topics'); pg.wait_for_timeout(200)
                 pg.click('.sc-qlink[data-k="WCH11:7"]'); pg.wait_for_timeout(400)
                 if 'From the topic checklist' not in pg.inner_text('#t-qlog') or 'Q18(c)' not in pg.inner_text('#qList'):
                     fails.append('checklist link did not open the filtered question log')
@@ -1223,7 +1236,7 @@ try:
                 mine, other = ('psatm', 'satm') if who == 'ZK' else ('satm', 'psatm')
                 if mine not in tiles or other in tiles or 'kfix' not in tiles or not pg.locator('#t-phub').is_visible() or not pg.locator('#subtabs').is_hidden():
                     fails.append(tag + 'Practice should open as tiles: ' + str(tiles))
-                if who == 'ZK' and ('notes' in tiles or 'ks3' not in tiles) or who == 'MK' and ('notes' not in tiles or 'ks3' in tiles):
+                if who == 'ZK' and ('notes' in tiles or 'ks3' not in tiles or 'topics' in tiles) or who == 'MK' and ('notes' not in tiles or 'ks3' in tiles or 'topics' not in tiles):
                     fails.append(tag + 'Practice tiles are not this child\'s: ' + str(tiles))
                 if 'to redo' not in pg.inner_text('.kd-tile[data-tab="kfix"]'):
                     fails.append(tag + 'the Fix my mistakes tile should say how many questions are waiting')

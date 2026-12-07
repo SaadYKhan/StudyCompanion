@@ -462,6 +462,10 @@ button.sc-box { cursor: pointer; } button.sc-box:hover { border-color: var(--pf-
 .ql-count .pf-note { margin: 0; }
 .ql-break > summary { font-size: 15.5px; }
 .ql-break[open] > summary { margin-bottom: 12px; }
+.tp-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.tp-link .pf-note { margin-bottom: 0; }
+.tp-ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.tp-route { display: inline-flex; align-items: center; gap: 8px; }
 .fx-callout { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-color: rgba(201,162,78,.45); }
 @media (max-width: 640px) {
   /* on a phone the question gets the full width; the result and marks sit on a second line */
@@ -1017,6 +1021,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-overview" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-dates" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-alevel" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-topics" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-qlog" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-notes" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-sat" role="tabpanel" hidden></section>
@@ -1304,20 +1309,20 @@ function rHead() {
 /* ---------- tabs ---------- */
 var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
   ['goals', 'Goals'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
-  ['report', 'Weekly report'], ['family', 'Family'], ['phub', 'Practice'], ['kset', 'Reminders']];
+  ['report', 'Weekly report'], ['family', 'Family'], ['phub', 'Practice'], ['kset', 'Reminders'], ['topics', 'Topics']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
-var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
+var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'topics', 'formulas']],
   ['progress', 'Progress', ['goals', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
 /* The children's layout (a child signed in, or a parent viewing "exactly what X sees"): four places instead of five
    sections and twenty pages. Practice opens as a set of tiles; pages that belong together are shown one after
    another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
-var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
+var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
 var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['goals', 'badges', 'log', 'sat', 'reading'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
 var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
-  log: 'Study time', dates: 'Dates', sat: 'SAT scores', reading: 'Reading', maths: 'Competitions', alevel: 'AS exams', puzzles: 'Brain puzzles', sources: 'Where the dates come from' };
+  log: 'Study time', dates: 'Dates', sat: 'SAT scores', reading: 'Reading', maths: 'Competitions', alevel: 'AS exams', topics: 'AS and A level topics', puzzles: 'Brain puzzles', sources: 'Where the dates come from' };
 function kidUI() { return !!(VIEW && ACCT && ACCT.linked); }
 function secList() { return kidUI() ? KSECTIONS : SECTIONS; }
 function tabLabel(id) { if (kidUI() && KLABEL[id]) return KLABEL[id]; for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === id) return TABS[i][1]; return id; }
@@ -1858,7 +1863,8 @@ R.alevel = function () {
     }).join('') + '</tbody></table></div>' +
     '<p class="pf-note" style="margin-bottom:0">Physics is the priority subject this year: it carries the astrophysics application. The applied maths unit is the school\'s choice; M1 (mechanics) supports Physics best.</p></div>';
 
-  html += '<div class="pf-over">Topic confidence · AS units</div><p class="pf-note" style="margin:0">Starting ratings come from the papers marked in November 2026; change them as you go. "Shaky" counts as half. Fix "Not yet" and "Shaky" topics before moving to full past papers.</p><div class="pf-grid">' + asUnits().map(unitCard).join('') + '</div>';
+  var tt = topicTotals(asUnits());
+  html += '<div class="pf-card tp-link"><div><h2>AS and A level topics</h2><p class="pf-note">' + tt.secure + ' of ' + tt.n + ' AS topics are rated Secure. Every topic for each AS and Year 13 unit, with your ratings, is on its own page.</p></div><button class="pf-btn" data-act="tab" data-tab="topics">Open the topics</button></div>';
 
   // paper log
   var all = D.alevel.as.concat(D.alevel.a2), logs = sget('papers', []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
@@ -1884,8 +1890,32 @@ R.alevel = function () {
      'Keep an error log and redo those questions a week later.', 'Sleep is part of revision: memory is consolidated overnight.'].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
     '</ul></div><div class="pf-card"><h2>Resources</h2>' + linkList(D.resourcesA.slice(0, 2)) + '</div></div></div>';
 
-  html += '<div class="pf-over">Year 13 units · preview</div><p class="pf-note" style="margin:0">A2 units sat in Year 13 (May/June 2028). Physics Unit 5 includes stars and cosmology. Confirm the maths applied unit for Year 13 with the school.</p><div class="pf-grid">' + D.alevel.a2.map(unitCard).join('') + '</div>';
   el.innerHTML = html;
+};
+// Topic ratings across units: Secure counts 1, Shaky a half.
+function topicTotals(units) {
+  var st = topicState(), t = { n: 0, secure: 0, shaky: 0, notyet: 0 };
+  units.forEach(function (u) { u.topics.forEach(function (x, i) { var v = rating(st, u.code + ':' + i); t.n++; if (v === 2) t.secure++; else if (v === 1) t.shaky++; else t.notyet++; }); });
+  t.pct = t.n ? Math.round(100 * (t.secure + t.shaky / 2) / t.n) : 0;
+  return t;
+}
+/* ---------- AS and A level topics (MK): every unit's topic list, rated Not yet / Shaky / Secure, by subject ---------- */
+var TP_SUBJ = [['all', 'All'], ['Physics', 'Physics'], ['Chemistry', 'Chemistry'], ['Mathematics', 'Maths']];
+R.topics = function () {
+  var r = route(), sub = sget('tpsubj', 'all'), pick = function (us) { return us.filter(function (u) { return sub === 'all' || u.subj === sub; }); };
+  var as = asUnits(), a2 = D.alevel.a2;
+  var h = '<div class="pf-kpis">' + TP_SUBJ.slice(1).map(function (o) {
+    var t = topicTotals(as.filter(function (u) { return u.subj === o[0]; }));
+    return kpi(o[1] + ' · AS', t.pct + '%', 'ready', t.secure + ' of ' + t.n + ' topics secure, ' + t.shaky + ' shaky');
+  }).join('') + '</div>' +
+    '<div class="pf-card tp-bar"><p class="pf-note" style="margin:0">Rate each topic as you go: Not yet, Shaky (counts as half) or Secure. The starting ratings come from the papers marked in November 2026. Fix Not yet and Shaky topics before moving on to full past papers. A topic with questions in the question log links to them.</p>' +
+    '<div class="tp-ctl"><span class="pf-seg" role="group" aria-label="Subject">' + TP_SUBJ.map(function (o) { return '<button data-act="tpsubj" data-v="' + o[0] + '" aria-pressed="' + (sub === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>' +
+    '<span class="tp-route"><span class="pf-note">Applied maths unit</span><span class="pf-seg" role="group" aria-label="Applied maths unit">' + ['M1', 'S1'].map(function (o) { return '<button data-act="route" data-v="' + o + '" aria-pressed="' + (r === o) + '">' + o + '</button>'; }).join('') + '</span></span></div></div>';
+  var asP = pick(as), a2P = pick(a2);
+  h += '<div class="pf-over">AS units · Year 12, exams May/June 2027</div>' + (asP.length ? '<div class="pf-grid">' + asP.map(unitCard).join('') + '</div>' : '<div class="pf-empty">No AS units for this subject.</div>');
+  h += '<div class="pf-over">A level units · Year 13, exams May/June 2028</div><p class="pf-note" style="margin:0">Physics Unit 5 includes stars and cosmology. Confirm the Year 13 applied maths unit with the school.</p>' +
+    (a2P.length ? '<div class="pf-grid">' + a2P.map(unitCard).join('') + '</div>' : '<div class="pf-empty">No Year 13 units for this subject.</div>');
+  document.getElementById('t-topics').innerHTML = h;
 };
 function physScore(id, sec) {
   var P = D.assessment && D.assessment.physics, m = 0, x = 0, pid = id || (P && (P.latest || P.paper));
@@ -2379,7 +2409,7 @@ var OWNER = { route: 'a', papers: 'a', sat: 'a', cards: 'a', topics: 'a', bprac:
 var ARR = { papers: 1, sat: 1, bprac: 1, log: 1, myq: 1, reading: 1, reports: 1 };                                          // lists; log and myq carry .who
 var SERVER = {}, DIRTY = {}, FIRST = {}, SYNCST = { state: 'ok', at: null, err: '', checked: null, checkErr: false }, FLUSH_T = null;
 var FAM = null, UNLINK = null, FAMMSG = '', FAMBAD = false;
-var TAB_WHO = { alevel: 'a', notes: 'a', sat: 'a', satm: 'a', psatm: 'b', formulas: 'a', maths: 'b', potd: 'b', ks3: 'b' };
+var TAB_WHO = { alevel: 'a', topics: 'a', notes: 'a', sat: 'a', satm: 'a', psatm: 'b', formulas: 'a', maths: 'b', potd: 'b', ks3: 'b' };
 
 function kids() { if (VIEW) return [VIEW]; return ['a', 'b'].filter(function (w) { return !ACCT || STU[w]; }); }
 function canSee(w) { return kids().indexOf(w) >= 0; }
@@ -3756,6 +3786,7 @@ R.today = function () {
 /* ---------- Practice (children's layout): a tile per activity, what it is for, and where it stands today ---------- */
 var PHUB = [
   ['kfix', 'Fix my mistakes', 'Redo the questions you lost marks on until they stick.'],
+  ['topics', 'AS and A level topics', 'Every Physics, Chemistry and Maths topic: rate each one Not yet, Shaky or Secure.'],
   ['notes', 'Flashcards', 'Key facts to learn, with reviews spaced out so they stay.'],
   ['satm', 'SAT maths', 'Unlimited SAT-style questions, and timed modules like the real test.'],
   ['psatm', 'PSAT maths', 'PSAT practice step by step, starting from Year 7 topics.'],
@@ -3770,6 +3801,7 @@ function phubStatus(w, k) {
   var n, x;
   if (k === 'kfix') { n = redoQueue(w).length; return n ? [n + ' question' + (n === 1 ? '' : 's') + ' to redo', 'due'] : ['Nothing to redo right now', 'ok']; }
   if (k === 'notes') { x = cardsTask(); return x.due ? [x.due + ' card' + (x.due === 1 ? '' : 's') + ' due today', 'due'] : x.fresh ? [x.fresh + ' new cards to learn', ''] : ['All caught up', 'ok']; }
+  if (k === 'topics') { x = topicTotals(asUnits()); return [x.secure + ' of ' + x.n + ' AS topics secure' + (x.notyet ? ', ' + x.notyet + ' not started' : ''), ''];  }
   if (k === 'potd') return dayGet(w).p ? ['Solved today', 'ok'] : ['Today\'s problem is waiting', 'due'];
   if (k === 'puzzles') return !PZ ? null : wuDoneOn(w) ? ['Warm-up done today', 'ok'] : [wuCount(w) + ' of 3 warm-up puzzles done today', ''];
   if (k === 'satm' || k === 'psatm') {
@@ -5301,6 +5333,7 @@ app.addEventListener('click', function (ev) {
   if (a === 'qwhy') { var cw = qFilters().why; setQF({ why: cw === v ? 'all' : v }); refresh(); var q2 = document.getElementById('qList'); if (q2 && cw !== v) q2.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (a === 'qres') { setQF({ res: v }); return refresh(); }
   if (a === 'qclear') { sset('qf', qf0()); sset('qtext', ''); QMORE = QPAGE; return refresh(); }
+  if (a === 'tpsubj') { sset('tpsubj', v); return R.topics(); }
   if (a === 'qmore') { QMORE += 15; var yq = window.scrollY; rQList(); window.scrollTo(0, yq); return; }
   if (a === 'qchk') { sset('qwho', 'a'); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: 'all', why: 'all', chk: b.getAttribute('data-k'), sort: 'paper' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
   if (a === 'qchkx') { setQF({ chk: '' }); return refresh(); }
