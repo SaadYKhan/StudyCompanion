@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS papers (
   marks_total  REAL,
   source       TEXT NOT NULL DEFAULT 'manual',  -- manual | legacy-import | claude
   position     INTEGER NOT NULL DEFAULT 0,      -- display order of papers
+  kind         TEXT NOT NULL DEFAULT 'paper',   -- paper (past paper or worksheet) | school (a school classroom test)
   created_at   TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at   TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (student_id, code)
@@ -188,3 +189,4 @@ CREATE TABLE IF NOT EXISTS app_keys (
 INSERT INTO schema_version (version) SELECT 4 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 4);
 
 INSERT INTO schema_version (version) SELECT 5 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 5);
+INSERT INTO schema_version (version) SELECT 6 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 6);

@@ -2045,6 +2045,8 @@ function qStatus(q) {
 }
 var QST = { correct: ['Correct', 'ok'], partial: ['Partial', 'warn'], wrong: ['Wrong', 'bad'], blank: ['Left blank', 'bad'], todo: ['Not tried yet', ''] };
 function qPaper(q) { return QL.papers[q.p] || { who: q.who || 'a', subj: q.subj || 'Other', label: (q.paperLabel || 'Added by you') }; }
+// A school classroom test, as opposed to a Pearson past paper or worksheet.
+function isSchoolTest(P) { return !!P && P.kind === 'school'; }
 function qWho(q) { return qPaper(q).who || 'a'; }
 function qStu() { if (VIEW) return VIEW; var w = sget('qwho', 'a'); return canSee(w) ? w : (kids()[0] || 'a'); }
 function stuQs(w) { return allQs().filter(function (q) { return qWho(q) === w; }); }
@@ -2114,7 +2116,7 @@ function rQList() {
   if (!list.length) { host.innerHTML = '<div class="pf-empty">' + (f.res === 'open' && !text ? 'Nothing left to fix here. Well done.' : 'No questions match. Clear a filter or the search.') + '</div>'; return; }
   var h = '', last = '', rest = list.length - QMORE;
   list.slice(0, QMORE).forEach(function (q) {
-    if (f.sort !== 'lost' && q.p !== last) { var P = qPaper(q); h += '<div class="sc-pgroup">' + esc(P.label) + (P.score ? '<span>' + esc(P.score) + '</span>' : '') + '</div>'; last = q.p; }
+    if (f.sort !== 'lost' && q.p !== last) { var P = qPaper(q); h += '<div class="sc-pgroup">' + esc(P.label) + (P.score ? '<span>' + esc(P.score) + (isSchoolTest(P) && P.sat ? ', ' + esc(P.sat) : '') + '</span>' : '') + '</div>'; last = q.p; }
     h += qCard(q);
   });
   host.innerHTML = '<div class="sc-qs">' + h + '</div>' + (rest > 0 ? '<button class="pf-btn ghost sc-qmore" data-act="qmore">Show ' + Math.min(15, rest) + ' more of the ' + rest + ' left</button>' : '');

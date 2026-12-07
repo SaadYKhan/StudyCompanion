@@ -136,6 +136,11 @@ try {
   const sample = legacy.q.find((q) => q.also && q.w), got = pd.body.q.find((q) => q.p === sample.p && q.q === sample.q);
   check("parent data: a question round-trips intact", JSON.stringify(got) === JSON.stringify(Object.fromEntries(Object.entries(sample).sort())) || JSON.stringify(Object.fromEntries(Object.entries(got).sort())) === JSON.stringify(Object.fromEntries(Object.entries(sample).sort())), JSON.stringify(got));
   check("unchanged data is not sent again", (await call("/api/data?since=" + encodeURIComponent(pd.body.sig), parent)).body.unchanged === true);
+  // a paper's kind: past papers and worksheets are 'paper'; a school classroom test is 'school'
+  check("papers are past papers by default", Object.values(pd.body.papers).every((p) => p.kind === "paper"));
+  d1(["--command=UPDATE papers SET kind = 'school' WHERE code = 'c24'"]);
+  check("a school classroom test is marked as one", (await call("/api/data", parent)).body.papers.c24.kind === "school");
+  d1(["--command=UPDATE papers SET kind = 'paper' WHERE code = 'c24'"]);
   const kd = await call("/api/data", kid);
   check("student data: only their own paper and 39 questions", JSON.stringify(Object.keys(kd.body.papers)) === '["zk1"]' && kd.body.q.length === 39 && kd.body.q.every((q) => q.p === "zk1"));
 
