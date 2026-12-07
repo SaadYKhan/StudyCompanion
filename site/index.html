@@ -2108,7 +2108,8 @@ function qCard(q) {
 function rQList() {
   var host = document.getElementById('qList'); if (!host) return;
   var f = qFilters(), text = sget('qtext', ''), list = stuQs(qStu()).filter(function (q) { return qMatch(q, f, text); });
-  var order = Object.keys(QL.papers).concat(['mine']);
+  // newest paper first (papers arrive in the order they were added), then questions added by hand
+  var order = Object.keys(QL.papers).reverse().concat(['mine']);
   if (f.sort === 'lost') list.sort(function (a, b) { return ((b.x || 0) - (b.m || 0)) - ((a.x || 0) - (a.m || 0)); });
   else list = list.map(function (q, i) { return { q: q, i: i }; }).sort(function (a, b) { return (order.indexOf(a.q.p) - order.indexOf(b.q.p)) || (a.i - b.i); }).map(function (x) { return x.q; });
   var lost = list.reduce(function (s, q) { return s + (q.x != null ? q.x - q.m : 0); }, 0);
@@ -2183,7 +2184,7 @@ R.qlog = function () {
     '<label>Paper<select class="pf-select" data-act="qpaper"><option value="all">All papers</option>' + paperOpts.map(function (o) { return '<option value="' + o[0] + '"' + (f.paper === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>' +
     '<label>Topic<select class="pf-select" data-act="qtopicsel"><option value="all">All topics</option>' + topicOpts.map(function (k) { return '<option value="' + k + '"' + (f.topic === k ? ' selected' : '') + '>' + esc(QL.topics[k].n) + '</option>'; }).join('') + '</select></label>' +
     '<label>Mistake<select class="pf-select" data-act="qwhysel"><option value="all">Any</option>' + Object.keys(QL.why).map(function (k) { return '<option value="' + k + '"' + (f.why === k ? ' selected' : '') + '>' + esc(QL.why[k]) + '</option>'; }).join('') + '</select></label>' +
-    '<label>Order<select class="pf-select" data-act="qsort"><option value="paper"' + (f.sort !== 'lost' ? ' selected' : '') + '>By paper</option><option value="lost"' + (f.sort === 'lost' ? ' selected' : '') + '>Most marks lost</option></select></label>' +
+    '<label>Order<select class="pf-select" data-act="qsort"><option value="paper"' + (f.sort !== 'lost' ? ' selected' : '') + '>Newest paper first</option><option value="lost"' + (f.sort === 'lost' ? ' selected' : '') + '>Most marks lost</option></select></label>' +
     '</div></details>' +
     (f.chk || focusItem(f.focus) ? '<div style="margin:4px 0 10px;display:flex;gap:6px;flex-wrap:wrap">' +
       (focusItem(f.focus) ? '<span class="sc-chipx">' + (String(f.focus).indexOf(':s') > 0 ? 'Checklist: ' : 'Focus area: ') + esc(focusItem(f.focus).t) + '<button data-act="qfocusx" aria-label="Remove">✕</button></span>' : '') +
