@@ -1267,6 +1267,33 @@ try:
                 pg.click('#qList [data-act="qmore"]'); pg.wait_for_timeout(100)
                 if pg.locator('#qList details.sc-q').count() <= 12 or not pg.locator('#qList details.sc-q').first.evaluate('d => d.open'):
                     fails.append(tag + '"Show more" should add questions and keep the open one open')
+                # the Subject filter (MK has three subjects; ZK one, so no filter) narrows the other filters' choices
+                subj = pg.locator('#t-qlog .ql-bar [data-act="qsubj"]')
+                if who == 'ZK' and subj.count():
+                    fails.append(tag + 'ZK has one subject, so there should be no Subject filter')
+                if who == 'MK':
+                    if [b.inner_text() for b in subj.all()] != ['All', 'Chemistry', 'Physics', 'Maths']:
+                        fails.append(tag + 'Subject filter should offer All, Chemistry, Physics, Maths: ' + str([b.inner_text() for b in subj.all()]))
+                    opts = lambda act: pg.evaluate("(a) => Array.from(document.querySelectorAll('#t-qlog select[data-act=\"' + a + '\"] option')).map(function (o) { return o.textContent; })", act)
+                    all_papers, all_topics = opts('qpaper'), opts('qtopicsel')
+                    pg.click('#t-qlog .ql-bar [data-act="qsubj"][data-v="Physics"]'); pg.wait_for_timeout(200)
+                    papers, topics, whys = opts('qpaper'), opts('qtopicsel'), opts('qwhysel')
+                    if papers[0] != 'All Physics papers' or not all('Physics' in x for x in papers[1:]) or len(papers) >= len(all_papers):
+                        fails.append(tag + 'with Physics chosen, Paper should list only Physics papers: ' + str(papers))
+                    if topics[0] != 'All Physics topics' or len(topics) >= len(all_topics) or any('Moles' in x or 'Probability' in x for x in topics):
+                        fails.append(tag + 'with Physics chosen, Topic should list only Physics topics: ' + str(topics))
+                    if not all(re.search(r'\(\d+\)$', x) for x in topics[1:] + whys[1:]):
+                        fails.append(tag + 'topic and mistake choices should show how many questions each has')
+                    qps = set(pg.evaluate("Array.from(document.querySelectorAll('#qList .sc-pgroup')).map(function (g) { return g.textContent; })"))
+                    if not qps or any('Physics' not in x for x in qps):
+                        fails.append(tag + 'with Physics chosen, only Physics questions should be listed: ' + str(qps))
+                    # a Physics paper, then switching subject: the paper choice starts again
+                    pg.locator('#t-qlog .ql-more > summary').click(); pg.wait_for_timeout(80)
+                    pg.select_option('#t-qlog select[data-act="qpaper"]', index=1); pg.wait_for_timeout(200)
+                    pg.click('#t-qlog .ql-bar [data-act="qsubj"][data-v="Chemistry"]'); pg.wait_for_timeout(200)
+                    if pg.eval_on_selector('#t-qlog select[data-act="qpaper"]', 'e => e.value') != 'all' or not all('Chemistry' in x for x in opts('qpaper')[1:]):
+                        fails.append(tag + 'changing subject should clear the paper choice and list that subject\'s papers')
+                    pg.click('#t-qlog .ql-bar [data-act="qsubj"][data-v="all"]'); pg.wait_for_timeout(200)
                 # My progress and My plan: the pages shown one after another, each under a heading, with links to each part
                 pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(200)
                 want = ['goals', 'badges', 'log', 'reading'] + (['sat'] if who == 'MK' else [])

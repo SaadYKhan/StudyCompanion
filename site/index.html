@@ -2054,6 +2054,12 @@ function qTopic(k) { return QL.topics[k] || { n: k || 'Other', subj: '' }; }
 function qHas(q, t) { return q.t === t || (q.also || []).indexOf(t) >= 0; }
 function qCountChk(k) { return stuQs('a').filter(function (q) { return qTopic(q.t).chk === k || (q.also || []).some(function (t) { return qTopic(t).chk === k; }); }).length; }
 function redoState() { return sget('redo', {}); }
+// The subjects this child has questions in, in a fixed order (only shown as a filter when there is more than one).
+function qSubjects(who) {
+  var seen = {}; stuQs(who).forEach(function (q) { seen[qPaper(q).subj] = 1; });
+  var order = ['Chemistry', 'Physics', 'Maths'];
+  return order.filter(function (s) { return seen[s]; }).concat(Object.keys(seen).filter(function (s) { return order.indexOf(s) < 0; }).sort());
+}
 function qf0() { return { subj: 'all', paper: 'all', res: kidUI() ? 'open' : 'all', topic: 'all', why: 'all', chk: '', sort: 'paper' }; }
 function qFilters() { return sget('qf', qf0()); }
 function setQF(patch) { var f = qFilters(); for (var k in patch) f[k] = patch[k]; sset('qf', f); QMORE = QPAGE; }
@@ -2159,31 +2165,47 @@ R.qlog = function () {
         kpi('On questions tried', String(tm), '/ ' + tx, Math.round(100 * tm / Math.max(1, tx)) + '% · ' + tried.length + ' questions tried')) +
     kpi('Questions to fix', String(tofix.length), '', who === 'a' ? 'marked wrong, partial or left blank' : 'wrong, partial or not tried yet', tofix.length > 0) +
     (function () { var S = fixStats(who); return kpi('Marks won back', String(S.won), '/ ' + S.lost, S.wonN + ' of ' + S.n + ' questions marked "Got it" · ' + S.lock + ' locked in · <button class="sc-qlink" data-act="tab" data-tab="fixed">See progress</button>'); })() + '</div>';
-  var bd = '<div class="pf-grid wide"><div class="pf-card"><div class="pf-ch"><div><h2>By topic</h2><p class="pf-note">Marks lost, largest first. Click a topic to see its questions below.</p></div>' +
-    (who === 'a' ? '<span class="pf-seg" role="group" aria-label="Subject">' + [['all', 'All'], ['Chemistry', 'Chemistry'], ['Physics', 'Physics'], ['Maths', 'Maths']].map(function (o) { return '<button data-act="qsubj" data-v="' + o[0] + '" aria-pressed="' + (f.subj === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>' : '') + '</div>' +
+  var bd = '<div class="pf-grid wide"><div class="pf-card"><div class="pf-ch"><div><h2>By topic' + (bySubj ? ' · ' + esc(f.subj) : '') + '</h2><p class="pf-note">Marks lost, largest first. Click a topic to see its questions below.</p></div>' +
+    '</div>' +
     '<div class="pf-scroll" style="max-height:420px"><table class="pf-table"><thead><tr><th>Topic</th><th class="r">Questions</th><th class="r">Marks</th><th style="width:22%">Score</th><th class="r">Still to fix</th></tr></thead><tbody>' +
     trows.map(function (t) {
       var pc = t.x ? Math.round(100 * t.m / t.x) : null, col = pc == null ? 'var(--pf-line-2)' : pc >= 80 ? 'var(--pf-ok)' : pc >= 60 ? 'var(--pf-warn)' : 'var(--pf-bad)';
       return '<tr class="pick' + (f.topic === t.k ? ' on' : '') + '" data-act="qtopic" data-v="' + t.k + '"><td class="strong">' + esc(qTopic(t.k).n) + '</td><td class="r">' + t.n + '</td><td class="r nw">' + (t.x ? t.m + ' / ' + t.x : '—') + '</td>' +
         '<td><div class="sc-track"><span style="width:' + (pc == null ? 100 : pc) + '%;background:' + col + (pc == null ? ';opacity:.4' : '') + '"></span></div></td><td class="r">' + (t.open ? '<span class="warn">' + t.open + '</span>' : '<span class="pos">0</span>') + '</td></tr>';
     }).join('') + '</tbody></table></div></div>' +
-    '<div class="pf-card"><h2>Why marks were lost' + (bySubj ? ' · ' + esc(f.subj) : '') + '</h2><p class="pf-note">' + (bySubj ? esc(f.subj) + ' questions only; switch subject in the topic table. ' : '') + 'Each mistake is tagged with its cause. Concept gaps need re-learning; the rest are technique and are the quickest marks to win back. Click one to filter.' +
+    '<div class="pf-card"><h2>Why marks were lost' + (bySubj ? ' · ' + esc(f.subj) : '') + '</h2><p class="pf-note">' + (bySubj ? esc(f.subj) + ' questions only (the subject filter below). ' : '') + 'Each mistake is tagged with its cause. Concept gaps need re-learning; the rest are technique and are the quickest marks to win back. Click one to filter.' +
     (notyet ? ' Not counted here: ' + notyet + ' questions (' + notyetM + ' marks) not tried yet.' : '') + '</p><div class="sc-sbars">' +
     wrows.map(function (w) {
       return '<div class="sc-sbar pick" data-act="qwhy" data-v="' + w.k + '" style="cursor:pointer' + (f.why === w.k ? ';outline:1px solid var(--pf-gold);outline-offset:3px;border-radius:2px' : '') + '"><span>' + esc(QL.why[w.k] || w.k) + '</span><div class="sc-track"><span style="width:' + (100 * w.lost / wmax) + '%;background:' + (w.k === 'concept' ? 'var(--pf-bad)' : 'var(--pf-warn)') + '"></span></div><span class="num"><b>' + w.lost + '</b> mark' + (w.lost === 1 ? '' : 's') + ' · ' + w.n + ' Q</span></div>';
     }).join('') + (wrows.length ? '' : '<div class="pf-empty" style="padding:12px 0">No marks lost on ' + (bySubj ? esc(f.subj) + ' ' : '') + 'questions logged so far.</div>') + '</div></div></div>';
 
-  var paperOpts = Object.keys(QL.papers).filter(function (k) { return QL.papers[k].who === who; }).map(function (k) { return [k, QL.papers[k].label]; }); if (myQs().some(function (q) { return qWho(q) === who; })) paperOpts.push(['mine', 'Added by you']);
-  var topicOpts = Object.keys(QL.topics).filter(function (k) { return QL.topics[k].who === who && (who !== 'a' || f.subj === 'all' || QL.topics[k].subj === f.subj); });
+  // Paper, Topic and Mistake offer only what exists in the chosen subject, each with its number of questions.
+  var subs = qSubjects(who), inSubj = function (q) { return f.subj === 'all' || qPaper(q).subj === f.subj; }, sq = all.filter(inSubj);
+  var pc = {}, tc = {}, wc = {}; sq.forEach(function (q) {
+    pc[q.p] = (pc[q.p] || 0) + 1; tc[q.t] = (tc[q.t] || 0) + 1;
+    (q.also || []).forEach(function (t) { if (t !== q.t) tc[t] = (tc[t] || 0) + 1; });
+    if (qStatus(q) !== 'correct') (q.w || []).forEach(function (w) { wc[w] = (wc[w] || 0) + 1; });
+  });
+  var paperOpts = Object.keys(QL.papers).filter(function (k) { return QL.papers[k].who === who && pc[k]; }).map(function (k) { return [k, QL.papers[k].label]; }); if (pc.mine) paperOpts.push(['mine', 'Added by you']);
+  var topicOpts = Object.keys(QL.topics).filter(function (k) { return QL.topics[k].who === who && tc[k]; });
+  var whyOpts = Object.keys(QL.why).filter(function (k) { return wc[k]; });
+  // a choice that does not exist in this subject (or any more) is dropped rather than silently hiding everything
+  var fix = {};
+  if (f.subj !== 'all' && subs.indexOf(f.subj) < 0) fix.subj = 'all';
+  if (f.paper !== 'all' && !paperOpts.some(function (o) { return o[0] === f.paper; })) fix.paper = 'all';
+  if (f.topic !== 'all' && topicOpts.indexOf(f.topic) < 0) fix.topic = 'all';
+  if (f.why !== 'all' && whyOpts.indexOf(f.why) < 0) fix.why = 'all';
+  if (Object.keys(fix).length) { setQF(fix); return R.qlog(); }
   // Search and "show" stay in view; the rest of the filters fold away (open while one of them is in use).
   var more = f.paper !== 'all' || f.topic !== 'all' || f.why !== 'all' || f.sort === 'lost';
   var fl = '<div class="pf-card ql-find">' + (kid ? '' : '<div class="pf-ch"><div><h2>Find a question</h2><p class="pf-note">' + (who === 'a' ? 'Search any word: a topic, a chemical, a mistake ("ions", "E/Z", "VSEPR", "blank").' : 'Search any word: a topic or an idea ("LCM", "VAT", "brackets", "not tried").') + ' Mark each question "Got it" once you can do it without help.</p></div></div>') +
-    '<div class="sc-form ql-bar"><label class="grow">Search<input class="pf-input" id="qSearch" type="search" placeholder="' + (who === 'a' ? 'e.g. isomer, moles of ions, pV = nRT' : 'e.g. LCM, VAT, fractions, brackets') + '" value="' + esc(sget('qtext', '')) + '"></label>' +
+    '<div class="sc-form ql-bar"><label class="grow">Search<input class="pf-input" id="qSearch" type="search" placeholder="' + (who !== 'a' ? 'e.g. LCM, VAT, fractions, brackets' : ({ Physics: 'e.g. moments, projectile, Young modulus', Maths: 'e.g. probability, normal distribution, integration' })[f.subj] || 'e.g. isomer, moles of ions, pV = nRT') + '" value="' + esc(sget('qtext', '')) + '"></label>' +
+    (subs.length > 1 ? '<label>Subject<span class="pf-seg" role="group" aria-label="Subject">' + [['all', 'All']].concat(subs.map(function (x) { return [x, x]; })).map(function (o) { return '<button type="button" data-act="qsubj" data-v="' + o[0] + '" aria-pressed="' + (f.subj === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></label>' : '') +
     '<label>Show<span class="pf-seg" role="group">' + [['open', 'Not fixed yet'], ['fix', 'To fix'], ['all', 'All'], ['correct', 'Correct']].map(function (o) { return '<button type="button" data-act="qres" data-v="' + o[0] + '" aria-pressed="' + (f.res === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></label></div>' +
     '<details class="ql-more" data-keep="qmf"' + (more || KEEP.qmf ? ' open' : '') + '><summary>More filters' + (more ? ' (in use)' : '') + '</summary><div class="sc-form">' +
-    '<label>Paper<select class="pf-select" data-act="qpaper"><option value="all">All papers</option>' + paperOpts.map(function (o) { return '<option value="' + o[0] + '"' + (f.paper === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>' +
-    '<label>Topic<select class="pf-select" data-act="qtopicsel"><option value="all">All topics</option>' + topicOpts.map(function (k) { return '<option value="' + k + '"' + (f.topic === k ? ' selected' : '') + '>' + esc(QL.topics[k].n) + '</option>'; }).join('') + '</select></label>' +
-    '<label>Mistake<select class="pf-select" data-act="qwhysel"><option value="all">Any</option>' + Object.keys(QL.why).map(function (k) { return '<option value="' + k + '"' + (f.why === k ? ' selected' : '') + '>' + esc(QL.why[k]) + '</option>'; }).join('') + '</select></label>' +
+    '<label>Paper<select class="pf-select" data-act="qpaper"><option value="all">' + (f.subj === 'all' ? 'All papers' : 'All ' + esc(f.subj) + ' papers') + '</option>' + paperOpts.map(function (o) { return '<option value="' + o[0] + '"' + (f.paper === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>' +
+    '<label>Topic<select class="pf-select" data-act="qtopicsel"><option value="all">' + (f.subj === 'all' ? 'All topics' : 'All ' + esc(f.subj) + ' topics') + '</option>' + topicOpts.map(function (k) { return '<option value="' + k + '"' + (f.topic === k ? ' selected' : '') + '>' + esc(QL.topics[k].n) + ' (' + tc[k] + ')</option>'; }).join('') + '</select></label>' +
+    '<label>Mistake<select class="pf-select" data-act="qwhysel"><option value="all">Any</option>' + whyOpts.map(function (k) { return '<option value="' + k + '"' + (f.why === k ? ' selected' : '') + '>' + esc(QL.why[k]) + ' (' + wc[k] + ')</option>'; }).join('') + '</select></label>' +
     '<label>Order<select class="pf-select" data-act="qsort"><option value="paper"' + (f.sort !== 'lost' ? ' selected' : '') + '>Newest paper first</option><option value="lost"' + (f.sort === 'lost' ? ' selected' : '') + '>Most marks lost</option></select></label>' +
     '</div></details>' +
     (f.chk || focusItem(f.focus) ? '<div style="margin:4px 0 10px;display:flex;gap:6px;flex-wrap:wrap">' +
@@ -5331,7 +5353,7 @@ app.addEventListener('click', function (ev) {
   if (a === 'redo') { var rk = b.getAttribute('data-k'), rr = redoState(); rr[rk] = Number(v); sset('redo', rr); spacedAfter(rk, Number(v)); dayBump(ownerOf('redo', rk), 'r'); var y = window.scrollY; rQList(); rHead(); window.scrollTo(0, y); checkBadges(); return; }
   if (a === 'qwho') { sset('qwho', v); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: 'all', why: 'all', chk: '', sort: 'paper' }); sset('qtext', ''); return refresh(); }
   if (a === 'qopen') { sset('qwho', v); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: 'all', why: 'all', chk: '', sort: 'paper' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
-  if (a === 'qsubj') { setQF({ subj: v, topic: 'all', chk: '' }); return refresh(); }
+  if (a === 'qsubj') { setQF({ subj: v, paper: 'all', topic: 'all', chk: '', focus: '' }); return refresh(); }
   if (a === 'qtopic') { var cur = qFilters().topic; setQF({ topic: cur === v ? 'all' : v, chk: '' }); refresh(); var ql = document.getElementById('qList'); if (ql && cur !== v) ql.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (a === 'qwhy') { var cw = qFilters().why; setQF({ why: cw === v ? 'all' : v }); refresh(); var q2 = document.getElementById('qList'); if (q2 && cw !== v) q2.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (a === 'qres') { setQF({ res: v }); return refresh(); }
