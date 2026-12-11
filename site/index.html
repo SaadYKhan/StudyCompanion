@@ -664,7 +664,60 @@ body.kid .pf-head h1 { font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem); }
 .sc-tutor svg, .sc-chat h2 svg { width: 14px; height: 14px; flex: none; }
 .sc-chat { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); z-index: 60; display: flex; flex-direction: column; background: var(--pf-card); border-left: 1px solid var(--pf-line-2); box-shadow: var(--pf-shadow-popover); }
 .sc-chat[hidden] { display: none; }
-#chat { margin: 0; }   /* not the page's side margins: the panel sits flush against the right edge */
+#chat, #prac { margin: 0; }   /* not the page's side margins: the panel sits flush against the right edge */
+/* practice questions: a wider panel so a graph is readable; figures sit on white like an exam paper */
+.sc-pracp { width: min(620px, 100vw); }
+.sc-chat .sc-pq { gap: 14px; }
+.sc-pqq { color: var(--pf-ivory); }
+.sc-pqq p { margin: 0 0 10px; font-size: var(--fs-3); line-height: 1.55; }
+.sc-pqmk { float: right; margin: 2px 0 6px 12px; font-size: 13px; color: var(--pf-steel); }
+.sc-fig { margin: 8px 0 12px; padding: 10px; background: #fff; border-radius: var(--pf-radius-sm); }
+.sc-fig svg { display: block; width: 100%; height: auto; max-height: 440px; }
+.sc-fig figcaption { color: #333; font-size: 13px; text-align: right; padding: 2px 2px 0; }
+.sc-graph .mi { stroke: #dde2ea; stroke-width: .6; }
+.sc-graph .ma { stroke: #aab3c2; stroke-width: 1; }
+.sc-graph .ax { stroke: #111; stroke-width: 1.4; }
+.sc-graph text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; fill: #111; }
+.sc-graph .tl { font-size: 14px; }
+.sc-graph .ln { fill: none; stroke: #0b1d44; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.sc-diagram { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.sc-pqa { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.sc-pqa .sc-form { width: 100%; }
+.sc-pqopts { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.sc-pqopts legend { color: var(--pf-steel); font-size: 14px; margin-bottom: 6px; padding: 0; }
+.sc-pqopts label { display: flex; gap: 10px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-sm); cursor: pointer; font-size: var(--fs-3); color: var(--pf-ivory); }
+.sc-pqopts label:has(input:checked) { border-color: var(--pf-gold); }
+.sc-pqopts label.right { border-color: var(--pf-ok); }
+.sc-pqopts label.wrong { border-color: var(--pf-bad); }
+.sc-pqopts input { accent-color: var(--pf-gold); }
+.sc-pqunit { align-self: flex-end; padding-bottom: 10px; font-size: var(--fs-3); color: var(--pf-ivory); }
+.sc-pqwork { display: flex; flex-direction: column; gap: 4px; width: 100%; font-size: 14px; color: var(--pf-ivory); }
+.sc-pqwork .pf-note { display: inline; }
+.sc-pqres { border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-sm); padding: 12px 14px; color: var(--pf-ivory); font-size: var(--fs-2); }
+.sc-pqres b { font-size: var(--fs-3); }
+.sc-pqres.ok { border-color: var(--pf-ok); }
+.sc-pqres.part { border-color: var(--pf-warn); }
+.sc-pqres.none { border-color: var(--pf-bad); }
+.sc-pqres p { margin: 6px 0 0; }
+.sc-pqpts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-2); color: var(--pf-ivory); }
+.sc-pqpts li span { display: inline-block; width: 1.2em; font-weight: 600; }
+.sc-pqpts li.ok span { color: var(--pf-ok); }
+.sc-pqpts li.no span { color: var(--pf-bad); }
+.sc-pqpts em { color: var(--pf-steel); font-style: normal; }
+.sc-pqans, .sc-pqsol { margin: 0; font-size: var(--fs-2); color: var(--pf-ivory); line-height: 1.55; }
+.sc-pqsol p { margin: 0 0 6px; }
+.sc-pqnext { margin: 4px 0 0; }
+.sc-prac { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0 4px; font-size: 14px; color: var(--pf-steel); }
+.sc-pracsum > details > summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.sc-pracsum > details > summary::-webkit-details-marker { display: none; }
+.sc-pracsum > details > summary h2::after { content: " +"; color: var(--pf-gold); }
+.sc-pracsum > details[open] > summary h2::after { content: " −"; }
+.sc-practab { margin-top: 12px; }
+.sc-dots { display: inline-flex; gap: 5px; vertical-align: middle; }
+.sc-dots i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--pf-bad); }
+.sc-dots i.ok { background: var(--pf-ok); }
+.sc-dots i.part { background: var(--pf-warn); }
+@media (max-width: 600px) { .sc-pracp .ch-body { padding: 12px; } .sc-fig { padding: 6px; } }
 .sc-chat .ch-hd { padding: 14px 16px 10px; border-bottom: 1px solid var(--pf-line); }
 .sc-chat h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: 20px; color: var(--pf-gold-hi); }
 .sc-chat h2 svg { width: 18px; height: 18px; }
@@ -1074,6 +1127,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-kset" role="tabpanel" hidden></section>
 
   <aside class="sc-chat" id="chat" role="dialog" aria-label="AI tutor" hidden></aside>
+  <aside class="sc-chat sc-pracp" id="prac" role="dialog" aria-label="Practice question" hidden></aside>
 
   <footer class="pf-foot">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 1.8 22.2 12 12 22.2 1.8 12Z"/><path d="M12 7 17 12 12 17 7 12Z"/></svg>
@@ -2128,6 +2182,7 @@ function qCard(q) {
     (q.img && !q.a && !q.c ? '' : '<div class="sc-ans"><div><span class="sc-lab ' + (st === 'correct' ? 'ok' : st === 'todo' ? '' : 'bad') + '">Your answer</span>' + esc(q.a || '—') + '</div><div><span class="sc-lab ok">Correct answer</span>' + esc(q.c || '—') + '</div></div>') +
     (q.e ? '<div class="ex"><span class="sc-lab">' + (st === 'correct' ? 'Examiner\'s view' : 'What went wrong') + '</span>' + esc(q.e) + '</div>' : '') +
     (q.f ? '<div class="fx"><span class="sc-lab gold">' + (st === 'correct' ? 'Keep doing' : 'Next time') + '</span>' + esc(q.f) + '</div>' : '') +
+    pracCardHtml(q) +
     '<div class="ft">' + (q.w || []).map(function (w) { return '<span class="pf-badge">' + esc(QL.why[w] || w) + '</span>'; }).join('') +
     ((q.also || []).length ? '<span>Also: ' + q.also.map(function (t) { return esc(qTopic(t).n); }).join(', ') + '</span>' : '') +
     (tutorOn(qWho(q)) ? '<button class="sc-tutor" data-act="chat" data-k="' + esc(id) + '">' + TUTOR_ICON + 'Ask the tutor</button>' : '') +
@@ -2438,6 +2493,7 @@ R.qlog = function () {
     fl + '<details class="pf-card ql-break" data-keep="qbreak"' + (KEEP.qbreak ? ' open' : '') + '><summary>Marks by topic and type of mistake</summary>' + kp + bd + '</details>';
   else h += kp + bd + fl;
 
+  h += pracSummaryHtml(who);
   h += '<div class="pf-card"><details class="sc-add"' + (sget('qaddOpen', false) || phLive(who) ? ' open' : '') + '><summary>Add a question you got wrong</summary><div id="qAdd">' + qAddInner(who) + '</div></details></div>';
   el.innerHTML = h;
   rQList(); phPaint();
@@ -2962,6 +3018,8 @@ function closeChat() { CHAT = null; var el = document.getElementById('chat'); el
 function focusChat() { var t = document.getElementById('chatIn'); if (t && window.innerWidth > 600) t.focus(); }
 function renderChat() {
   var el = document.getElementById('chat'); if (!CHAT) { el.hidden = true; return; }
+  if (PRAC) { PRAC = null; var pe = document.getElementById('prac'); pe.hidden = true; pe.innerHTML = ''; }
+  if (CHAT.kind === 'practice') return renderPracticeChat();
   if (CHAT.kind === 'general') return renderAskChat();
   if (CHAT.kind === 'essay') return renderEssayChat();
   if (CHAT.kind === 'puzzle') return renderPuzzleChat();
@@ -2991,6 +3049,7 @@ function sendChat(text) {
   c.msgs.push({ role: 'student', content: text, mine: true, pending: true }); renderChat();
   var body = c.kind === 'puzzle' ? (c.threadId ? { threadId: c.threadId, message: text, puzzleDone: pzDoneNow(c) } : { studentId: c.sid, puzzle: { ref: c.p.id, title: PZ_AREA[c.p.ar].n + ' · ' + c.p.t, text: c.p.tx, done: pzDoneNow(c) }, message: text })
     : c.threadId ? { threadId: c.threadId, message: text } : c.kind === 'general' ? { studentId: c.sid, general: true, message: text } : c.kind === 'essay' ? { studentId: c.sid, essay: c.essay.id, message: text }
+    : c.kind === 'practice' ? { studentId: c.sid, practice: c.pq.id, message: text, topic: qTopic(c.src.t).n }
     : c.q.p === 'mine' ? { studentId: c.sid, mine: mineKey(c.q), message: text, topic: qTopic(c.q.t).n } : { studentId: c.sid, paper: c.q.p, q: c.q.q, message: text, topic: qTopic(c.q.t).n };
   api('POST', '/api/chat', body).then(function (r) {
     if (CHAT !== c) return;
@@ -3035,6 +3094,248 @@ function renderAskChat() {
   h += '</div>' + (c.err ? '<div class="ch-err" role="alert">' + esc(c.err) + '</div>' : '');
   h += '<form data-form="chat" class="ch-form"><textarea id="chatIn" name="m" rows="2" maxlength="1200" aria-label="Message the tutor" placeholder="Ask anything you would like to learn…"' + (c.busy ? ' disabled' : '') + '>' + esc(c.draft) + '</textarea><button class="pf-btn" type="submit"' + (c.busy ? ' disabled' : '') + '>Send</button></form>';
   h += '<div class="ch-ft"><span>' + (c.usage ? c.usage.today + ' of ' + c.usage.limit + ' messages today' : 'Enter sends · Shift+Enter for a new line') + '</span>' + (c.threadId && !c.busy ? '<button type="button" class="sc-qlink" data-act="chatnew">New chat</button>' : '') + '</div>';
+  el.innerHTML = h; el.hidden = false;
+  var b = document.getElementById('chatBody'); if (b) b.scrollTop = b.scrollHeight;
+}
+
+/* ---------- practice: "Practise a similar question" ----------
+   For a question she lost marks on, the tutor writes a new question on the same idea (new numbers, new
+   situation), checked by a second solve before it is shown. A graph comes as exact data and is drawn here
+   on graph paper; a diagram comes as a small SVG and is checked element by element before it is shown.
+   One attempt per question; the result feeds the question's redo status (full marks counts as "Got it"). */
+var PRAC = null, PRACL = {};
+var PRAC_ERR = {
+  chat_off: 'The tutor is not switched on for you yet, and it writes the practice questions. Ask a parent to turn it on.',
+  monthly_cap: 'This month\'s tutor allowance is used up, so no new practice questions until next month. Ask a parent.',
+  practice_daily: function (e) { return 'That\'s ' + (e.limit || 20) + ' practice questions today, the most in a day. More tomorrow.'; },
+  could_not_make: 'The tutor could not write a question it was sure of this time. Try again.',
+  tutor_unavailable: 'The tutor is busy just now. Try again in a moment.',
+  chat_not_configured: 'The tutor is not set up yet.',
+  question_not_found: 'This question is not saved online yet, so it cannot be used for practice.',
+  empty: 'Write an answer first.',
+  read_only: 'This account can look but not change anything.'
+};
+function pracErr(e) { var f = PRAC_ERR[e.message]; return typeof f === 'function' ? f(e.body || {}) : (f || 'Something went wrong (' + e.message + '). Try again.'); }
+function pracList(w) {
+  var s = STU[w]; if (!s || !tutorOn(w)) return null;
+  var L = PRACL[s.id];
+  if (!L) {
+    L = PRACL[s.id] = { loading: true, rows: [] };
+    api('GET', '/api/practice?studentId=' + encodeURIComponent(s.id)).then(function (r) { L.rows = r.questions || []; L.loading = false; pracRerender(); },
+      function () { L.loading = false; L.err = true; });
+  }
+  return L;
+}
+function pracRerender() { var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
+// The child's own results on practice questions from one mistake (a parent trying one out does not count).
+function pracFor(q) {
+  var L = pracList(qWho(q)); if (!L) return null;
+  var ref = qDbRef(q), tried = 0, full = 0, last = null;
+  L.rows.forEach(function (r) { if (r.source === ref && r.attempt && r.attempt.by === 'student') { tried++; if (r.attempt.marks >= r.attempt.max) full++; if (!last) last = r.attempt; } });
+  return { tried: tried, full: full, last: last };
+}
+function pracCardHtml(q) {
+  if (!tutorOn(qWho(q)) || qStatus(q) === 'correct') return '';
+  var p = pracFor(q) || { tried: 0, full: 0 };
+  return '<div class="sc-prac"><button class="pf-btn" data-act="pracnew" data-k="' + esc(qid(q)) + '">Practise a similar question</button>' +
+    '<span>' + (p.tried ? p.tried + (p.tried === 1 ? ' similar question tried' : ' similar questions tried') + ', ' + p.full + ' fully right' : 'A new question on the same idea, marked straight away') + '</span>' +
+    (p.full ? '<span class="pf-badge ok">Solved a similar one</span>' : '') + '</div>';
+}
+// Per-topic tracking for the child shown on Fix my mistakes.
+function pracSummaryHtml(w) {
+  var L = pracList(w); if (!L) return '<div id="pracSum" hidden></div>';
+  var rows = L.rows.filter(function (r) { return r.attempt && r.attempt.by === 'student'; });
+  if (!rows.length) return '<div id="pracSum" class="pf-card sc-pracsum"><h2>Practice on similar questions</h2><p class="pf-note">' +
+    (L.loading ? 'Loading…' : 'Open a question you lost marks on and press "Practise a similar question". Each one is a new question on the same idea, marked straight away. Your results show here, topic by topic.') + '</p></div>';
+  var by = {}, fixed = {};
+  rows.forEach(function (r) {
+    var t = r.topic || 'other', b = by[t] || (by[t] = { n: 0, full: 0, marks: 0, max: 0, recent: [] });
+    b.n++; b.marks += r.attempt.marks; b.max += r.attempt.max; if (r.attempt.marks >= r.attempt.max) { b.full++; fixed[r.source] = 1; }
+    if (b.recent.length < 5) b.recent.push(r.attempt.marks >= r.attempt.max ? 'ok' : r.attempt.marks > 0 ? 'part' : 'none');
+  });
+  var full = rows.filter(function (r) { return r.attempt.marks >= r.attempt.max; }).length, key = 'pracsum';
+  var topics = Object.keys(by).sort(function (a, b) { return (by[a].full / by[a].n) - (by[b].full / by[b].n) || by[b].n - by[a].n; });
+  return '<div id="pracSum" class="pf-card sc-pracsum"><details data-keep="' + key + '"' + (KEEP[key] ? ' open' : '') + '><summary><h2>Practice on similar questions</h2>' +
+    '<span class="pf-note">' + rows.length + ' tried · ' + full + ' fully right · ' + Object.keys(fixed).length + (Object.keys(fixed).length === 1 ? ' mistake' : ' mistakes') + ' fixed this way</span></summary>' +
+    '<table class="pf-table sc-practab"><thead><tr><th>Topic</th><th class="r">Tried</th><th class="r">Fully right</th><th class="r">Marks</th><th>Latest first</th></tr></thead><tbody>' +
+    topics.map(function (t) { var b = by[t]; return '<tr><td>' + esc(qTopic(t).n) + '</td><td class="r">' + b.n + '</td><td class="r">' + b.full + '</td><td class="r">' + b.marks + ' / ' + b.max + '</td><td><span class="sc-dots">' +
+      b.recent.map(function (x) { return '<i class="' + x + '" title="' + (x === 'ok' ? 'Full marks' : x === 'part' ? 'Some marks' : 'No marks') + '"></i>'; }).join('') + '</span></td></tr>'; }).join('') +
+    '</tbody></table><p class="pf-note">A mistake counts as fixed when a similar question gets full marks. Full marks also counts as "Got it" on the original, so it comes back in a week to check it sticks.</p></details></div>';
+}
+
+/* figures */
+var FIGN = 0;
+function numLab(v) { return String(Math.round(v * 1e6) / 1e6); }
+function graphSvg(f) {
+  var W = 520, H = 360, L = 66, Rm = 18, T = 16, B = 56, pw = W - L - Rm, ph = H - T - B, x = f.x, y = f.y;
+  var X = function (v) { return L + (v - x.min) / (x.max - x.min) * pw; }, Y = function (v) { return T + (y.max - v) / (y.max - y.min) * ph; };
+  var g = '', i, n, v;
+  // graph paper: 5 small squares per labelled step
+  n = Math.round((x.max - x.min) / x.step * 5);
+  for (i = 0; i <= n; i++) { v = x.min + i * x.step / 5; g += '<line x1="' + X(v).toFixed(1) + '" y1="' + T + '" x2="' + X(v).toFixed(1) + '" y2="' + (T + ph) + '" class="' + (i % 5 ? 'mi' : 'ma') + '"/>'; }
+  n = Math.round((y.max - y.min) / y.step * 5);
+  for (i = 0; i <= n; i++) { v = y.min + i * y.step / 5; g += '<line x1="' + L + '" y1="' + Y(v).toFixed(1) + '" x2="' + (L + pw) + '" y2="' + Y(v).toFixed(1) + '" class="' + (i % 5 ? 'mi' : 'ma') + '"/>'; }
+  // axes through zero where zero is on the graph, otherwise along the edges
+  var ax = y.min <= 0 && y.max >= 0 ? Y(0) : T + ph, ay = x.min <= 0 && x.max >= 0 ? X(0) : L;
+  g += '<line x1="' + L + '" y1="' + ax.toFixed(1) + '" x2="' + (L + pw) + '" y2="' + ax.toFixed(1) + '" class="ax"/><line x1="' + ay.toFixed(1) + '" y1="' + T + '" x2="' + ay.toFixed(1) + '" y2="' + (T + ph) + '" class="ax"/>';
+  for (v = x.min; v <= x.max + 1e-9; v += x.step) g += '<text x="' + X(v).toFixed(1) + '" y="' + (T + ph + 18) + '" text-anchor="middle">' + numLab(v) + '</text>';
+  for (v = y.min; v <= y.max + 1e-9; v += y.step) g += '<text x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + numLab(v) + '</text>';
+  var axl = function (a) { return esc(a.label || '') + (a.unit ? ' / ' + esc(a.unit) : ''); };
+  g += '<text x="' + (L + pw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" class="tl">' + axl(x) + '</text>';
+  g += '<text transform="translate(16 ' + (T + ph / 2) + ') rotate(-90)" text-anchor="middle" class="tl">' + axl(y) + '</text>';
+  (f.series || []).forEach(function (s) {
+    var p = s.points.map(function (q) { return [X(q[0]), Y(q[1])]; }), d;
+    if (s.smooth && p.length > 2) {
+      d = 'M' + p[0][0].toFixed(1) + ' ' + p[0][1].toFixed(1);
+      for (var k = 0; k < p.length - 1; k++) {
+        var p0 = p[k - 1] || p[k], p1 = p[k], p2 = p[k + 1], p3 = p[k + 2] || p2;
+        d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+      }
+    } else d = 'M' + p.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' L');
+    g += '<path d="' + d + '" class="ln"/>';
+    if (s.label && p.length) g += '<text x="' + (p[p.length - 1][0] - 4).toFixed(1) + '" y="' + (p[p.length - 1][1] - 8).toFixed(1) + '" text-anchor="end" class="sl">' + esc(s.label) + '</text>';
+  });
+  return '<svg class="sc-graph" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Graph of ' + esc(y.label || 'y') + ' against ' + esc(x.label || 'x') + '">' + g + '</svg>';
+}
+var SVG_OK = { svg: 1, g: 1, defs: 1, marker: 1, line: 1, polyline: 1, polygon: 1, path: 1, rect: 1, circle: 1, ellipse: 1, text: 1, tspan: 1, title: 1 };
+var SVG_ATTR = /^(viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|dx|dy|points|d|transform|fill|stroke|stroke-width|stroke-dasharray|stroke-linecap|stroke-linejoin|font-size|font-style|font-weight|text-anchor|dominant-baseline|opacity|fill-opacity|stroke-opacity|marker-end|marker-start|marker-mid|markerWidth|markerHeight|refX|refY|orient|markerUnits|id|preserveAspectRatio)$/;
+// A diagram from the tutor: only plain drawing elements and attributes survive; ids get a prefix so two diagrams never clash.
+function cleanDiagram(src) {
+  try {
+    var doc = new DOMParser().parseFromString(String(src || ''), 'image/svg+xml'), root = doc.documentElement, pre = 'f' + (++FIGN) + '-';
+    if (!root || root.nodeName !== 'svg' || doc.getElementsByTagName('parsererror').length) return '';
+    (function walk(el) {
+      Array.prototype.slice.call(el.childNodes).forEach(function (c) {
+        if (c.nodeType === 3) return;
+        if (c.nodeType !== 1 || !SVG_OK[c.nodeName]) { el.removeChild(c); return; }
+        walk(c);
+      });
+      Array.prototype.slice.call(el.attributes).forEach(function (a) {
+        var n = a.name, v = a.value;
+        if (!SVG_ATTR.test(n) || /javascript:|expression\(/i.test(v) || (/url\(/i.test(v) && !/^url\(#[\w-]+\)$/.test(v.trim()))) el.removeAttribute(n);
+        else if (n === 'id') el.setAttribute('id', pre + v);
+        else if (/^url\(#/.test(v.trim())) el.setAttribute(n, v.trim().replace('url(#', 'url(#' + pre));
+      });
+    })(root);
+    root.setAttribute('class', 'sc-diagram'); root.setAttribute('role', 'img'); root.setAttribute('aria-label', 'Diagram for the question');
+    return new XMLSerializer().serializeToString(root);
+  } catch (e) { return ''; }
+}
+function figureHtml(f) {
+  if (!f || f.type === 'none') return '';
+  var body = f.type === 'graph' && f.x && f.y ? graphSvg(f) : f.type === 'diagram' ? cleanDiagram(f.svg) : '';
+  return body ? '<figure class="sc-fig">' + body + (f.title ? '<figcaption>' + esc(f.title) + '</figcaption>' : '') + '</figure>' : '';
+}
+function stemHtml(t) { return String(t || '').split(/\n{2,}/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join(''); }
+
+/* the panel */
+function openPractice(id) {
+  var q = findQ(id); if (!q || !STU[qWho(q)]) return;
+  closeChat();
+  var w = qWho(q), c = PRAC = { src: q, srcId: id, w: w, sid: STU[w].id, pq: null, attempt: null, answer: null, busy: true, err: '', draft: {} };
+  renderPractice(); pracMake(c);
+}
+function pracMake(c) {
+  c.busy = true; c.err = ''; c.pq = null; c.attempt = null; c.answer = null; c.draft = {}; renderPractice();
+  var q = c.src, body = q.p === 'mine' ? { studentId: c.sid, mine: mineKey(q), topicKey: q.t } : { studentId: c.sid, paper: q.p, q: q.q };
+  api('POST', '/api/practice/new', body).then(function (r) {
+    if (PRAC !== c) return;
+    c.pq = r.question; c.busy = false; pracUpsert(c.sid, r.question, null); renderPractice(); pracFocus();
+  }, function (e) { if (PRAC !== c) return; c.busy = false; c.err = pracErr(e); renderPractice(); });
+}
+function pracUpsert(sid, pq, attempt) {
+  var L = PRACL[sid]; if (!L) return;
+  var row = L.rows.filter(function (r) { return r.id === pq.id; })[0];
+  if (!row) { row = { id: pq.id, source: pq.source, subject: pq.subject, topic: pq.topic, at: pq.at, kind: pq.kind, marks: pq.marks, stem: String(pq.stem || '').slice(0, 160), attempt: null }; L.rows.unshift(row); }
+  if (attempt) row.attempt = { marks: attempt.marks, max: attempt.max, by: attempt.by, at: attempt.at };
+}
+function closePractice() { PRAC = null; var el = document.getElementById('prac'); el.hidden = true; el.innerHTML = ''; }
+function pracFocus() { var t = document.querySelector('#prac [data-first]'); if (t && window.innerWidth > 600) t.focus(); }
+function renderPractice() {
+  var el = document.getElementById('prac'); if (!PRAC) { el.hidden = true; return; }
+  var c = PRAC, q = c.src, P = qPaper(q), pq = c.pq, done = !!c.attempt, d = c.draft;
+  var h = '<div class="ch-hd"><h2><span>Practice question</span><button type="button" class="ch-x" data-act="pracclose" aria-label="Close the practice question">✕</button></h2>' +
+    '<div class="ch-sub">Similar to <b>' + esc(q.q) + '</b> · ' + esc(P.label) + ' · ' + esc(qTopic(q.t).n) + '</div>' +
+    '<div class="ch-sub">Written by the AI tutor and checked by a second solve before you see it. One try, then the worked answer.</div></div><div class="ch-body sc-pq">';
+  if (c.busy && !pq) h += '<div class="ch-typing">Writing a question for you and checking its answer. This takes about half a minute…</div>';
+  if (pq) {
+    h += '<div class="sc-pqq"><div class="sc-pqmk">' + pq.marks + (pq.marks === 1 ? ' mark' : ' marks') + '</div>' + stemHtml(pq.stem) + figureHtml(pq.figure) + '</div>';
+    var r = (c.attempt && c.attempt.response) || {};
+    h += '<form data-form="prac" class="sc-pqa">';
+    if (pq.kind === 'choice') h += '<fieldset class="sc-pqopts"><legend>Choose one</legend>' + (pq.options || []).map(function (o, i) {
+      var L = 'ABCD'[i], chk = (done ? r.letter : d.letter) === L;
+      return '<label class="' + (done && c.answer && L === c.answer.display ? 'right' : done && chk ? 'wrong' : '') + '"><input type="radio" name="letter" value="' + L + '"' + (chk ? ' checked' : '') + (done ? ' disabled' : '') + (i === 0 ? ' data-first' : '') + '><b>' + L + '</b> ' + esc(o) + '</label>'; }).join('') + '</fieldset>';
+    else if (pq.kind === 'number') h += '<div class="sc-form" style="margin:0"><label class="grow">' + esc(pq.answer_line || 'Answer =') +
+      '<input class="pf-input" name="value" inputmode="decimal" autocomplete="off" data-first value="' + esc(done ? r.value : d.value || '') + '"' + (done ? ' disabled' : '') + ' placeholder="e.g. 0.27 or 1.5 × 10^5"></label>' +
+      (pq.unit_given ? '<span class="sc-pqunit">' + esc(pq.unit_given) + '</span>' : '<label>Unit<input class="pf-input" name="unit" autocomplete="off" value="' + esc(done ? r.unit : d.unit || '') + '"' + (done ? ' disabled' : '') + ' placeholder="e.g. m s^-2" style="width:8rem"></label>') + '</div>' +
+      '<label class="sc-pqwork">Working <span class="pf-note">(optional, but it earns method marks if the final answer is wrong)</span><textarea class="pf-input" name="working" rows="3" maxlength="1500"' + (done ? ' disabled' : '') + '>' + esc(done ? r.working : d.working || '') + '</textarea></label>';
+    else h += '<label class="sc-pqwork">Your answer<textarea class="pf-input" name="text" rows="5" maxlength="1500" data-first' + (done ? ' disabled' : '') + '>' + esc(done ? r.text : d.text || '') + '</textarea></label>';
+    if (!done) h += '<button class="pf-btn" type="submit"' + (c.busy ? ' disabled' : '') + '>' + (c.busy ? 'Marking…' : 'Check my answer') + '</button>';
+    h += '</form>';
+    if (done) {
+      var a = c.attempt, cls = a.marks >= a.max ? 'ok' : a.marks > 0 ? 'part' : 'none';
+      h += '<div class="sc-pqres ' + cls + '" role="status"><b>' + (cls === 'ok' ? 'Full marks' : cls === 'part' ? 'Some marks' : a.flag ? 'Not marked' : 'Not this time') + ': ' + a.marks + ' / ' + a.max + '</b>' + (a.comment ? '<p>' + esc(a.comment) + '</p>' : '') + '</div>';
+      if (a.points && a.points.length && !a.flag) h += '<ul class="sc-pqpts">' + a.points.map(function (p) { return '<li class="' + (p.earned ? 'ok' : 'no') + '"><span aria-hidden="true">' + (p.earned ? '✓' : '✗') + '</span> ' + esc(p.text) + (p.why ? ' <em>(' + esc(p.why) + ')</em>' : '') + '</li>'; }).join('') + '</ul>';
+      if (c.answer) h += (c.answer.display ? '<p class="sc-pqans"><span class="sc-lab ok">Answer</span>' + esc(c.answer.display) + '</p>' : '') +
+        '<div class="sc-pqsol"><span class="sc-lab gold">Worked solution</span>' + tutorText(c.answer.solution || '') + '</div>';
+      h += '<div class="sc-form sc-pqnext"><button class="pf-btn" data-act="pracmore"' + (c.busy ? ' disabled' : '') + '>' + (c.busy ? 'Writing…' : 'Another similar question') + '</button>' +
+        '<button class="sc-tutor" data-act="pracask">' + TUTOR_ICON + 'Ask the tutor about this</button></div>';
+      if (c.busy) h += '<div class="ch-typing">Writing another question and checking its answer…</div>';
+    }
+  }
+  h += '</div>' + (c.err ? '<div class="ch-err" role="alert">' + esc(c.err) + (pq ? '' : ' <button type="button" class="sc-qlink" data-act="pracmore">Try again</button>') + '</div>' : '');
+  el.innerHTML = h; el.hidden = false;
+}
+function pracSubmit(g) {
+  var c = PRAC; if (!c || !c.pq || c.busy || c.attempt) return;
+  var body = { id: c.pq.id };
+  if (c.pq.kind === 'choice') { var ch = document.querySelector('#prac input[name="letter"]:checked'); body.letter = ch ? ch.value : ''; c.draft.letter = body.letter; }
+  else if (c.pq.kind === 'number') { body.value = g('value'); body.unit = g('unit'); body.working = g('working'); c.draft = { value: body.value, unit: body.unit, working: body.working }; }
+  else { body.text = g('text'); c.draft = { text: body.text }; }
+  if (!(body.letter || body.value || body.text)) { c.err = PRAC_ERR.empty; return renderPractice(); }
+  c.busy = true; c.err = ''; renderPractice();
+  api('POST', '/api/practice/answer', body).then(function (r) {
+    if (PRAC !== c) return;
+    c.attempt = r.attempt; c.answer = r.answer; c.busy = false;
+    pracUpsert(c.sid, c.pq, r.attempt); pracCredit(c, r.attempt); renderPractice(); pracRerender();
+    var res = document.querySelector('#prac .sc-pqres'); if (res && res.scrollIntoView) res.scrollIntoView({ block: 'nearest' });
+  }, function (e) { if (PRAC !== c) return; c.busy = false; c.err = pracErr(e); renderPractice(); });
+}
+// The child's own result counts on the original question: full marks = "Got it", some = "Shaky", none = "Not yet".
+function pracCredit(c, a) {
+  if (IS_PARENT || !a || a.by !== 'student' || a.flag) return;
+  var id = c.srcId, v = a.marks >= a.max ? 2 : a.marks > 0 ? 1 : 0, rr = {}, cur = redoState();
+  Object.keys(cur).forEach(function (k) { rr[k] = cur[k]; }); rr[id] = v; sset('redo', rr); spacedAfter(id, v); dayBump(c.w, 'r'); checkBadges();
+}
+function openPracticeChat() {
+  var p = PRAC; if (!p || !p.pq) return;
+  var c = CHAT = { kind: 'practice', id: 'prac', pq: p.pq, attempt: p.attempt, src: p.src, w: p.w, sid: p.sid, threadId: null, msgs: [], busy: true, err: '', usage: null, draft: '' };
+  closePractice(); renderChat();
+  api('GET', '/api/chat/threads?studentId=' + encodeURIComponent(c.sid)).then(function (r) {
+    var t = (r.threads || []).filter(function (x) { return x.context_kind === 'practice' && x.context_ref === c.pq.id; })[0];
+    if (!t) return null;
+    c.threadId = t.id;
+    return api('GET', '/api/chat/thread/' + encodeURIComponent(t.id)).then(function (tr) { c.msgs = tr.messages || []; });
+  }).then(function () { if (CHAT === c) { c.busy = false; renderChat(); focusChat(); } },
+    function (e) { if (CHAT === c) { c.busy = false; c.err = 'Could not load earlier chats (' + e.message + ').'; renderChat(); } });
+}
+function renderPracticeChat() {
+  var el = document.getElementById('chat'), c = CHAT, s = STU[c.w], pq = c.pq, a = c.attempt, r = (a && a.response) || {};
+  var theirs = !a ? '' : pq.kind === 'choice' ? r.letter : pq.kind === 'number' ? (r.value + ' ' + (r.unit || pq.unit_given || '')).trim() : r.text;
+  var h = '<div class="ch-hd"><h2>' + TUTOR_ICON + '<span>AI tutor</span><button type="button" class="ch-x" data-act="chatclose" aria-label="Close the tutor">✕</button></h2>' +
+    '<div class="ch-sub"><b>Practice question</b> · similar to ' + esc(c.src.q) + (a ? ' · ' + a.marks + ' / ' + a.max : '') + '</div>' +
+    '<div class="ch-sub">An AI, not a person · ' + (IS_PARENT ? 'chats are on the Family page' : 'your parent can read these chats') + ' · deleted after 90 days</div>' +
+    '<details class="ch-q" open><summary>The question</summary>' + stemHtml(pq.stem) + figureHtml(pq.figure) +
+    (pq.kind === 'choice' ? '<p>' + (pq.options || []).map(function (o, i) { return '<b>' + 'ABCD'[i] + '</b> ' + esc(o); }).join('<br>') + '</p>' : '') +
+    (a ? '<p><b>' + (IS_PARENT && !VIEW ? esc(s.name) + '\'s' : 'Your') + ' answer:</b> ' + esc(theirs || '—') + '</p>' : '') + '</details></div>';
+  h += '<div class="ch-body" id="chatBody">';
+  if (!c.msgs.length && !c.busy) h += '<div class="ch-m tutor"><span class="who">Tutor</span><p>Hi ' + esc(s.name) + '. ' + (a ? 'Let\'s look at this practice question together. Ask why a mark was lost, or ask me to explain the idea another way.' : 'Stuck on this practice question? Ask for a hint and I\'ll get you started without giving the answer away.') + '</p></div>' +
+    '<div class="ch-chips">' + (a ? ['Why did I lose marks?', 'Explain the idea another way', 'Show me the first step'] : ['Give me a hint', 'Which equation do I need?']).map(function (x) { return '<button type="button" data-act="chatchip" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+  c.msgs.forEach(function (m) { h += chatMsgHtml(m, s.name, false); });
+  if (c.busy) h += '<div class="ch-typing">' + (c.msgs.length ? 'The tutor is thinking…' : 'Loading…') + '</div>';
+  h += '</div>' + (c.err ? '<div class="ch-err" role="alert">' + esc(c.err) + '</div>' : '');
+  h += '<form data-form="chat" class="ch-form"><textarea id="chatIn" name="m" rows="2" maxlength="1200" aria-label="Message the tutor" placeholder="Ask about this practice question…"' + (c.busy ? ' disabled' : '') + '>' + esc(c.draft) + '</textarea><button class="pf-btn" type="submit"' + (c.busy ? ' disabled' : '') + '>Send</button></form>';
+  h += '<div class="ch-ft"><span>' + (c.usage ? c.usage.today + ' of ' + c.usage.limit + ' messages today' : 'Enter sends · Shift+Enter for a new line') + '</span></div>';
   el.innerHTML = h; el.hidden = false;
   var b = document.getElementById('chatBody'); if (b) b.scrollTop = b.scrollHeight;
 }
@@ -5545,6 +5846,10 @@ app.addEventListener('click', function (ev) {
   if (a === 'goaltopic') { sset('qwho', b.getAttribute('data-w')); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: b.getAttribute('data-k'), why: 'all', chk: '', sort: 'paper' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
   if (a === 'chat') return openChat(b.getAttribute('data-k'));
   if (a === 'chatclose') return closeChat();
+  if (a === 'pracnew') return openPractice(b.getAttribute('data-k'));
+  if (a === 'pracclose') return closePractice();
+  if (a === 'pracmore') return PRAC && pracMake(PRAC);
+  if (a === 'pracask') return openPracticeChat();
   if (a === 'chatnew') return CHAT && openChat(CHAT.id, true);
   if (a === 'chatchip') return sendChat(v);
   if (a === 'chatread') {
@@ -5640,6 +5945,7 @@ app.addEventListener('submit', function (ev) {
   var fd = new FormData(f), g = function (k) { return String(fd.get(k) || '').trim(); };
   if (kind === 'chat') return sendChat(g('m'));
   if (kind === 'phq') return phSave(g);
+  if (kind === 'prac') return pracSubmit(g);
   if (newSubmit(kind, f, fd, g)) return;
   if (kind === 'profile') return saveProfile(f, fd, g);
   if (kind === 'goals') {
@@ -5688,6 +5994,7 @@ app.addEventListener('input', function (ev) { var ct = ev.target; if (PH && ct.g
 app.addEventListener('keydown', function (ev) {
   if (ev.target.id === 'chatIn' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); sendChat(ev.target.value); }
   else if (ev.key === 'Escape' && CHAT) closeChat();
+  else if (ev.key === 'Escape' && PRAC) closePractice();
 });
 app.addEventListener('toggle', function (ev) { if (ev.target.classList && ev.target.classList.contains('sc-add')) sset('qaddOpen', ev.target.open); }, true);
 var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var t = sget('tab', 'overview'); (KCOMBO[t] && kidUI() ? comboShown(t) : [t]).forEach(function (x) { if (x === 'sat' || x === 'maths' || x === 'log') R[x](); }); }, 200); });

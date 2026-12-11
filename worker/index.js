@@ -14,6 +14,7 @@
 //   POST /api/chat                    tutor chat about a marked question, an essay or a puzzle (see chat.js)
 //   GET  /api/chat/threads            a child's chats;  GET /api/chat/thread/:id  one chat
 //   GET  /api/chat/settings           tutor settings and usage for a child;  PUT: parents change them
+//   POST /api/practice/new | /answer, GET /api/practice[?studentId=…|/:id]   similar-question practice (see practice.js)
 //   POST /api/photos?studentId=…      a photo of one question (the cropped part only);  GET | DELETE /api/photos/:id  (see photos.js)
 //   GET  /api/push/key, POST /api/push/subscribe | unsubscribe | test   reminders on a device (see push.js)
 
@@ -21,6 +22,7 @@ import legacy from "./legacy.json";
 import * as chat from "./chat.js";
 import * as push from "./push.js";
 import * as photos from "./photos.js";
+import * as practice from "./practice.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
@@ -64,6 +66,7 @@ export default {
       if (path === "/api/family/unlink" && method === "POST") return unlinkChild(env, who, request);
       if (path === "/api/import-legacy" && method === "POST") return importLegacy(env, who);
 
+      if (path === "/api/practice" || path.startsWith("/api/practice/")) { const r = await practice.route(env, who, request, path, url); if (r) return r; }
       if (path === "/api/photos" || path.startsWith("/api/photos/")) { const r = await photos.route(env, who, request, path, url); if (r) return r; }
 
       if (path === "/api/chat" && method === "POST") return chat.send(env, who, request);

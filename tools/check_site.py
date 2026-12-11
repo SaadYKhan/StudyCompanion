@@ -45,6 +45,18 @@ PROFILES = {
 KIDS = {'s_mk': {'id': 's_mk', 'name': 'MK', 'year': 'Year 12', 'code': 'a'}, 's_zk': {'id': 's_zk', 'name': 'ZK', 'year': 'Year 7', 'code': 'b'}}
 
 
+PRAC_GRAPH = {'kind': 'number', 'stem': 'The velocity-time graph for a cyclist is shown.\n\nDetermine the maximum acceleration of the cyclist.', 'marks': 3,
+              'figure': {'type': 'graph', 'x': {'label': 'Time', 'unit': 's', 'min': 0, 'max': 40, 'step': 10}, 'y': {'label': 'Velocity', 'unit': 'm s⁻¹', 'min': 0, 'max': 8, 'step': 2},
+                         'series': [{'points': [[0, 2], [4, 2], [16, 5.2], [30, 6]], 'smooth': False, 'label': ''}], 'title': ''},
+              'answer_line': 'Maximum acceleration =', 'unit_given': '', 'needs_unit': True}
+PRAC_CHOICE = {'kind': 'choice', 'stem': 'A box rests on a ramp at angle θ. Which is the component of its weight down the ramp?', 'marks': 1,
+               'figure': {'type': 'diagram', 'title': 'Not to scale', 'svg': '<svg viewBox="0 0 400 260" onload="window.PWNED=1"><script>window.PWNED=2</script><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#000"/></marker></defs>'
+                          '<line x1="20" y1="220" x2="380" y2="220" stroke="#000"/><line x1="20" y1="220" x2="380" y2="60" stroke="#000"/><line x1="200" y1="130" x2="200" y2="200" stroke="#000" marker-end="url(#arrow)"/>'
+                          '<text x="206" y="196" font-size="14">W</text><a href="https://evil.example"><text x="10" y="20">click</text></a><foreignObject><div>x</div></foreignObject></svg>'},
+               'options': ['W cos θ', 'W tan θ', 'W sin θ', 'W']}
+PRAC_TEXT = {'kind': 'text', 'stem': 'State what is meant by the principle of moments.', 'marks': 2, 'figure': {'type': 'none'}}
+
+
 def install_api(pg, role='parent', student='s_zk'):
     """role 'parent' sees both children; role 'student' sees only `student`. Returns the shared state."""
     st = {'progress': {'s_mk': {'goals': {'a:Physics': {'kind': 'grade', 'target': 'A'}, 'a:Chemistry': {'kind': 'grade', 'target': 'A'}, 'a:Maths': {'kind': 'grade', 'target': 'A'}},
@@ -52,7 +64,7 @@ def install_api(pg, role='parent', student='s_zk'):
                        's_zk': {'profile': {'b': json.loads(json.dumps(PROFILES['b']))}}}, 'puts': [], 'forbidden': [], 'logins': {'s_mk': [], 's_zk': []}, 'n': 0,
           'chat': {'s_mk': {'enabled': False, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500},
                    's_zk': {'enabled': True, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500}},
-          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': []}
+          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': [], 'practice': [], 'prac_new': [], 'prac_ans': []}
     visible = list(KIDS) if role == 'parent' else [student]
 
     def me():
@@ -85,6 +97,35 @@ def install_api(pg, role='parent', student='s_zk'):
             if sid not in visible: st['forbidden'].append(path); out, code = {'error': 'not_your_child'}, 403
             else: st['progress'][sid][kind] = json.loads(req.post_data)['value']; st['puts'].append(path); out = {'ok': True}
         elif path == 'api/family' and role == 'parent': out = family()
+        elif path == 'api/practice/new' and req.method == 'POST':
+            b = json.loads(req.post_data or '{}'); st['prac_new'].append(b)
+            sid = b.get('studentId')
+            if sid not in visible: out, code = {'error': 'not_found'}, 404
+            else:
+                src = (sid + ':' + b['paper'] + '#' + b['q']) if b.get('paper') else 'mine:' + str(b.get('mine'))
+                waiting = [q for q in st['practice'] if q['source'] == src and not q.get('attempt')]
+                if waiting: out = {'question': waiting[0]['pub'], 'reused': True}
+                else:
+                    n = len(st['practice']); pid = 'pq_%016x' % (n + 1)
+                    pub = [PRAC_GRAPH, PRAC_CHOICE, PRAC_TEXT][n % 3]
+                    pub = dict(pub, id=pid, source=src, topic=b.get('topicKey') or 'kin', subject='Physics', at='2026-11-26 10:00:00')
+                    st['practice'].insert(0, {'id': pid, 'sid': sid, 'source': src, 'pub': pub, 'attempt': None})
+                    out = {'question': pub}
+        elif path == 'api/practice/answer' and req.method == 'POST':
+            b = json.loads(req.post_data or '{}'); st['prac_ans'].append(b)
+            q = next((x for x in st['practice'] if x['id'] == b.get('id')), None)
+            if not q or q['sid'] not in visible: out, code = {'error': 'not_found'}, 404
+            else:
+                pub = q['pub']; mx = pub['marks']
+                mk = (mx if str(b.get('value', '')).strip() == '0.27' and 's' in str(b.get('unit', '')) else 1) if pub['kind'] == 'number' else (1 if b.get('letter') == 'C' else 0) if pub['kind'] == 'choice' else mx
+                q['attempt'] = {'marks': mk, 'max': mx, 'by': 'parent' if role == 'parent' else 'student', 'at': '2026-11-26 10:01:00', 'response': b,
+                                'points': [{'text': 'Point %d' % (i + 1), 'earned': i < mk, 'why': ''} for i in range(mx)], 'comment': 'Marked.', 'flag': None}
+                out = {'attempt': q['attempt'], 'answer': {'display': {'number': '0.267 m s⁻²', 'choice': 'C', 'text': ''}[pub['kind']], 'points': ['Point 1'], 'solution': '1. Use the steepest part.\n2. a = 0.27 m s⁻²'}}
+        elif path == 'api/practice' and req.method == 'GET':
+            sid = re.search(r'studentId=([\w-]+)', req.url).group(1)
+            if sid not in visible: out, code = {'error': 'not_found'}, 404
+            else: out = {'daily': 20, 'questions': [{'id': q['id'], 'source': q['source'], 'topic': q['pub']['topic'], 'subject': 'Physics', 'at': q['pub']['at'], 'kind': q['pub']['kind'],
+                         'marks': q['pub']['marks'], 'stem': q['pub']['stem'][:160], 'attempt': q['attempt'] and {k: q['attempt'][k] for k in ('marks', 'max', 'by', 'at')}} for q in st['practice'] if q['sid'] == sid]}
         elif path == 'api/photos' and req.method == 'POST':
             sid = re.search(r'studentId=([\w-]+)', req.url).group(1)
             body = req.post_data_buffer or b''
@@ -110,6 +151,7 @@ def install_api(pg, role='parent', student='s_zk'):
                 if b.get('essay'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'essay', 'ref': b['essay'], 'title': 'Essay · draft', 'msgs': [], 'flagged': 0}
                 elif b.get('general'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'general', 'ref': None, 'title': 'Ask · ' + b['message'][:60], 'msgs': [], 'flagged': 0}
                 elif b.get('puzzle'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'puzzle', 'ref': b['puzzle']['ref'], 'title': 'Puzzle · ' + b['puzzle']['title'], 'msgs': [], 'flagged': 0, 'ctx': b['puzzle']}
+                elif b.get('practice'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'practice', 'ref': b['practice'], 'title': 'Practice', 'msgs': [], 'flagged': 0, 'body': b}
                 elif b.get('mine'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'mine', 'ref': 'mine:' + b['mine'], 'title': 'Added · ' + b['mine'], 'msgs': [], 'flagged': 0, 'body': b}
                 else: t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'question', 'ref': '%s:%s#%s' % (sid, b['paper'], b['q']), 'title': b['paper'] + ' · ' + b['q'], 'msgs': [], 'flagged': 0}
             mine = {'id': len(t['msgs']) + 1, 'role': 'student', 'content': b['message'], 'mine': True, 'flag': None}
@@ -438,7 +480,7 @@ try:
                     fails.append('Physics redo link did not open the 60 lost parts: ' + pg.inner_text('#qCount'))
                 # key notes: self-test flips, grades, re-queues a missed card, saves, and survives a reload
                 go(pg, 'notes'); pg.wait_for_timeout(300)
-                if '171' not in pg.inner_text('#t-notes') or 'Mark-scheme phrases' not in pg.inner_text('#t-notes'):
+                if '214' not in pg.inner_text('#t-notes') or 'Mark-scheme phrases' not in pg.inner_text('#t-notes'):
                     fails.append('key notes: card total missing')
                 pg.click('[data-act="ntu"][data-v="WST01"]'); pg.wait_for_timeout(150)
                 if '37' not in pg.inner_text('#ntDeckLine'):
@@ -1487,6 +1529,94 @@ try:
                 pg.locator('#qAdd').screenshot(path=os.path.join(shots, 'photo-1280.png'))
             fails.extend(tag + e for e in errs)
             ctx.close()
+        # ---- practice on similar questions: the panel, the graph and diagram, marking, the tutor, tracking ----
+        for vw in (1280, 390):
+            ctx = br.new_context(viewport={'width': vw, 'height': 860}); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+            pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+            st = install_api(pg, 'student', 's_mk'); st['chat']['s_mk']['enabled'] = True
+            pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+            tag = f'practice {vw}px: '
+            go(pg, 'qlog'); pg.wait_for_timeout(300)
+            if 'Practice on similar questions' not in pg.inner_text('#pracSum') or 'Practise a similar question' not in pg.inner_text('#pracSum'):
+                fails.append(tag + 'Fix my mistakes should explain the practice before any is done: ' + pg.inner_text('#pracSum')[:120])
+            card = pg.locator('#qList details.sc-q').first
+            card.locator(':scope > summary').click(); pg.wait_for_timeout(150)
+            btn = card.locator('[data-act="pracnew"]')
+            if btn.count() != 1: fails.append(tag + 'a question with lost marks should offer "Practise a similar question"')
+            btn.click(); pg.wait_for_selector('#prac .sc-graph', timeout=5000); pg.wait_for_timeout(150)
+            nq = st['prac_new'][-1]; qk = nq['paper'] + ':' + nq['q']
+            gl = pg.locator('#prac .sc-graph line').count(); gt = pg.inner_text('#prac .sc-fig')
+            if gl != 44 or 'Velocity / m s⁻¹' not in gt or 'Time / s' not in gt or '40' not in gt:
+                fails.append(tag + 'the graph should be drawn on graph paper with labelled axes: %d lines, %r' % (gl, gt[:80]))
+            pb = pg.locator('#prac').bounding_box(); fb = pg.locator('#prac .sc-fig svg').bounding_box()
+            if (vw == 390 and pb['width'] > 391) or fb['width'] > pb['width'] or pg.evaluate('document.getElementById("prac").scrollWidth > document.getElementById("prac").clientWidth + 1'):
+                fails.append(tag + 'the panel and graph should fit the screen: %s %s' % (pb, fb))
+            if 'Similar to' not in pg.inner_text('#prac .ch-hd') or nq['q'] not in pg.inner_text('#prac .ch-hd'):
+                fails.append(tag + 'the panel should say which question it is similar to')
+            pg.fill('#prac input[name="value"]', '0.27'); pg.fill('#prac input[name="unit"]', 'm s^-2')
+            pg.click('#prac button[type="submit"]'); pg.wait_for_selector('#prac .sc-pqres', timeout=4000); pg.wait_for_timeout(150)
+            rt = pg.inner_text('#prac')
+            if 'Full marks: 3 / 3' not in rt or 'Use the steepest part' not in rt or '0.267 m s⁻²' not in rt or pg.locator('#prac input[name="value"]').is_enabled():
+                fails.append(tag + 'after answering: the result, the answer and the worked solution, and the answer locked: ' + rt[:300])
+            a = st['prac_ans'][-1]
+            if a.get('value') != '0.27' or a.get('unit') != 'm s^-2' or a.get('id') != nq and not a.get('id', '').startswith('pq_'):
+                fails.append(tag + 'the answer should be sent as typed: %s' % a)
+            for _ in range(30):
+                if (st['progress']['s_mk'].get('redo') or {}).get(qk) == 2: break
+                pg.wait_for_timeout(200)
+            if (st['progress']['s_mk'].get('redo') or {}).get(qk) != 2:
+                fails.append(tag + 'full marks on a similar question should count as "Got it" on the original: %s' % (st['progress']['s_mk'].get('redo') or {}).get(qk))
+            pg.click('#prac [data-act="pracmore"]'); pg.wait_for_selector('#prac .sc-diagram', timeout=5000); pg.wait_for_timeout(150)
+            bad = pg.evaluate("""(function(){var s=document.querySelector('#prac .sc-diagram');return {script:s.querySelectorAll('script,foreignObject,a').length, onload:s.hasAttribute('onload'), pwned:!!window.PWNED,
+                  marker:(s.querySelector('marker')||{}).id, ref:(s.querySelector('line[marker-end]')||{getAttribute:function(){return ''}}).getAttribute('marker-end'), lines:s.querySelectorAll('line').length}})()""")
+            if bad['script'] or bad['onload'] or bad['pwned'] or not bad['marker'] or not bad['marker'].endswith('-arrow') or bad['ref'] != 'url(#%s)' % bad['marker'] or bad['lines'] != 3:
+                fails.append(tag + 'the diagram should keep only plain drawing (no scripts, links or events), with its own ids: %s' % bad)
+            pg.locator('#prac .sc-pqopts label', has_text='W sin θ').click()
+            pg.click('#prac button[type="submit"]'); pg.wait_for_selector('#prac .sc-pqres', timeout=4000); pg.wait_for_timeout(100)
+            if 'Full marks: 1 / 1' not in pg.inner_text('#prac .sc-pqres') or st['prac_ans'][-1].get('letter') != 'C':
+                fails.append(tag + 'multiple choice should send the chosen letter and show the result')
+            pg.click('#prac [data-act="pracask"]'); pg.wait_for_selector('#chatIn'); pg.wait_for_timeout(150)
+            if not pg.locator('#prac').is_hidden() or 'Practice question' not in pg.inner_text('#chat .ch-hd') or pg.locator('#chat .ch-q .sc-diagram').count() != 1:
+                fails.append(tag + '"Ask the tutor about this" should open the tutor with the practice question')
+            pg.fill('#chatIn', 'Why is it sin?'); pg.click('form[data-form="chat"] button[type="submit"]'); pg.wait_for_timeout(400)
+            th = [t for t in st['threads'].values() if t['kind'] == 'practice']
+            if len(th) != 1 or th[0]['body'].get('practice') != st['practice'][0]['id']:
+                fails.append(tag + 'the tutor chat should be about the practice question: %s' % [t.get('body') for t in th])
+            pg.click('[data-act="chatclose"]'); pg.wait_for_timeout(200)
+            ps = pg.inner_text('#pracSum')
+            if '2 tried · 2 fully right · 1 mistake fixed' not in ps:
+                fails.append(tag + 'the tracking should count the practice: ' + ps[:160])
+            pg.click('#pracSum summary'); pg.wait_for_timeout(120)
+            if pg.locator('#pracSum table tbody tr').count() < 1 or pg.locator('#pracSum .sc-dots i.ok').count() != 2:
+                fails.append(tag + 'the per-topic table should show the results')
+            # the original question is now fixed: shown under All, with the practice count
+            pg.click('[data-act="qres"][data-v="all"]') if pg.locator('[data-act="qres"][data-v="all"]').count() else None
+            pg.wait_for_timeout(150)
+            open_q(pg, qk)
+            cq = pg.locator('#q-' + re.sub(r'[^A-Za-z0-9]', '-', qk))
+            if '2 similar questions tried, 2 fully right' not in cq.inner_text() or 'Solved a similar one' not in cq.inner_text():
+                fails.append(tag + 'the original question should show its practice: ' + cq.inner_text()[-200:])
+            if shots:
+                cq.locator('[data-act="pracnew"]').click(); pg.wait_for_selector('#prac .sc-graph, #prac .sc-diagram, #prac .sc-pqwork', timeout=5000); pg.wait_for_timeout(200)
+                pg.screenshot(path=os.path.join(shots, 'practice-%d.png' % vw))
+            fails.extend(tag + e for e in errs)
+            ctx.close()
+        # a parent trying a practice question: it does not count as the child's result
+        ctx = br.new_context(viewport={'width': 1280, 'height': 860}); pg = ctx.new_page()
+        st = install_api(pg, 'parent'); pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        go(pg, 'qlog'); pg.wait_for_timeout(200)
+        if pg.locator('[data-act="qwho"]').count(): pg.evaluate("document.querySelector('[data-act=qwho]') && null")
+        card = pg.locator('#qList details.sc-q:has([data-act="pracnew"])').first; card.locator(':scope > summary').click(); pg.wait_for_timeout(100)
+        if card.locator('[data-act="pracnew"]').count():
+            redo0 = dict(st['progress'].get('s_mk', {}).get('redo') or {})
+            card.locator('[data-act="pracnew"]').click(); pg.wait_for_selector('#prac input[name="value"]', timeout=5000)
+            pg.fill('#prac input[name="value"]', '0.27'); pg.fill('#prac input[name="unit"]', 'm/s^2'); pg.click('#prac button[type="submit"]'); pg.wait_for_selector('#prac .sc-pqres'); pg.wait_for_timeout(1500)
+            if st['practice'][0]['attempt']['by'] != 'parent' or (st['progress'].get('s_mk', {}).get('redo') or {}) != redo0:
+                fails.append('practice (parent): a parent\'s try should not change the child\'s redo status')
+        else:
+            fails.append('practice (parent): a parent should be able to try a practice question')
+        ctx.close()
         # ---- a child signing in on their own device: sees only their own work, and old progress moves online ----
         ctx = br.new_context(viewport={'width': 1024, 'height': 900})
         ctx.add_init_script('''if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');

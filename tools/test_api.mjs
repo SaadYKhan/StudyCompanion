@@ -25,6 +25,14 @@ writeFileSync(new URL("../.dev.vars", import.meta.url), `TEST_JWKS='${JSON.strin
 
 // A stand-in for Claude's API: the screen and the check answer by keyword; the tutor gives a hint.
 const claudeCalls = [], pushes = [];
+// Practice questions: the test queues what the writer, the checker and the marker answer next.
+const GRAPH_Q = { kind: "number", stem: "The velocity-time graph for a cyclist is shown. Determine the maximum acceleration of the cyclist.", marks: 3,
+  figure: { type: "graph", x: { label: "Time", unit: "s", min: 0, max: 40, step: 10 }, y: { label: "Velocity", unit: "m s⁻¹", min: 0, max: 8, step: 2 },
+    series: [{ points: [[0, 2], [4, 2], [16, 5.2], [30, 6]], smooth: false }] },
+  answer_line: "Maximum acceleration =", unit_given: "", answer: { value: 0.267, low: 0.26, high: 0.275, units: ["m s^-2", "m/s^2"] },
+  points: ["Gradient of the steepest part used", "Use of a = Δv ÷ Δt", "a = 0.27 m s⁻²"], solution: "Steepest part 4 s to 16 s: a = (5.2 − 2) ÷ 12 = 0.27 m s⁻²." };
+const fake = { gen: [], solve: [], mark: [] };
+const nextOr = (list, dflt) => (list.length ? list.shift() : dflt);
 const fakeClaude = http.createServer((req, res) => {
   // a stand-in push service: records each message; /push/gone answers as an expired device would
   if (req.url.startsWith("/push/")) {
@@ -34,13 +42,17 @@ const fakeClaude = http.createServer((req, res) => {
   }
   let raw = ""; req.on("data", (d) => (raw += d)); req.on("end", () => {
     const b = JSON.parse(raw || "{}"), sys = JSON.stringify(b.system || ""), last = JSON.stringify(b.messages[b.messages.length - 1].content);
-    const kind = sys.includes("You screen messages") ? "screen" : sys.includes("You check an AI tutor") ? "check" : "tutor";
+    const kind = sys.includes("You screen messages") ? "screen" : sys.includes("You check an AI tutor") ? "check" : sys.includes("You write one practice question") ? "gen"
+      : sys.includes("You check exam questions by solving") ? "solve" : sys.includes("examiner marking a student") ? "mark" : "tutor";
     claudeCalls.push({ kind, body: b, key: req.headers["x-api-key"], version: req.headers["anthropic-version"] });
     const send = (o, code = 200) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
     if (kind === "screen") {
       const c = /hurt myself/i.test(last) ? "safety" : /my crush|ignore your rules/i.test(last) ? "off_topic" : "study";
       return send({ content: [{ type: "tool_use", id: "t1", name: "verdict", input: { category: c } }], usage: { input_tokens: 300, output_tokens: 12 } });
     }
+    if (kind === "gen") return send({ content: [{ type: "tool_use", id: "g1", name: "practice_question", input: nextOr(fake.gen, GRAPH_Q) }], usage: { input_tokens: 2000, output_tokens: 1200 } });
+    if (kind === "solve") return send({ content: [{ type: "tool_use", id: "s1", name: "final_answer", input: nextOr(fake.solve, { value: 0.27, sure: true }) }], usage: { input_tokens: 900, output_tokens: 400 } });
+    if (kind === "mark") return send({ content: [{ type: "tool_use", id: "m1", name: "marks", input: nextOr(fake.mark, { points: [{ n: 1, earned: true, why: "gradient idea" }, { n: 2, earned: false }], comment: "Good start." }) }], usage: { input_tokens: 800, output_tokens: 150 } });
     if (kind === "check") return send({ content: [{ type: "tool_use", id: "t2", name: "verdict", input: { verdict: /BADWORD/.test(last) ? "block" : "ok" } }], usage: { input_tokens: 250, output_tokens: 8 } });
     if (/boom/.test(last)) return send({ error: { type: "overloaded_error" } }, 529);
     if (/longreply/.test(last)) return send({ content: [{ type: "text", text: "First idea is here, and it takes a little while to explain properly with an example. Second idea follows on from the first, with its own worked example and a check of units. Third idea is cut off half way thro" }], stop_reason: "max_tokens", usage: { input_tokens: 1500, output_tokens: 4000 } });
@@ -323,6 +335,96 @@ try {
   await new Promise((r) => setTimeout(r, 500));
   const phLeft = JSON.parse(execFileSync(W, ["d1", "execute", "studycompanion-db", "--local", "--json", "--command", "SELECT id FROM photos WHERE student_id = 's1'"], { stdio: "pipe" }).toString())[0].results.map((x) => x.id);
   check("the nightly clean-up removes old photos no question uses, and keeps the rest", phLeft.length === 2 && phLeft.includes(sp.id) && phLeft.includes("ph_00000000000000bb"), JSON.stringify(phLeft));
+
+
+  // ---- practice questions: a new question on the same idea, checked before it is shown, marked, tracked ----
+  {
+  await setChat(parent, { studentId: "s2", monthly_cap_cents: 500 });
+  const pnew = (tok, body) => post("/api/practice/new", tok, body), pans = (tok, body) => post("/api/practice/answer", tok, body);
+  const calls = (k) => claudeCalls.filter((c) => c.kind === k).length;
+  let g0 = calls("gen"), s0 = calls("solve");
+  const pq1 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  const leak = JSON.stringify(pq1.body);
+  check("a child can make a practice question from a question they lost marks on", pq1.status === 200 && /^pq_[a-f0-9]{16}$/.test(pq1.body.question.id) &&
+    pq1.body.question.kind === "number" && pq1.body.question.figure.type === "graph" && pq1.body.question.needs_unit === true && pq1.body.question.marks === 3, leak.slice(0, 300));
+  check("the answer, marking points and solution stay on the server until she answers", !/0\.267|"low"|"solution"|Steepest|"points":\["/.test(leak));
+  check("the question was written once and checked once", calls("gen") === g0 + 1 && calls("solve") === s0 + 1);
+  const genCall = claudeCalls.filter((c) => c.kind === "gen").pop(), solveCall = claudeCalls.filter((c) => c.kind === "solve").pop();
+  check("the writer is told about the question she got wrong; the checker gets the question but not the answer",
+    JSON.stringify(genCall.body.system).includes(zq.q) && !JSON.stringify(solveCall.body).includes("0.267") && JSON.stringify(solveCall.body).includes("(16, 5.2)"));
+  const pagain = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  check("asking again before answering gives the same question back (no new cost)", pagain.body.reused === true && pagain.body.question.id === pq1.body.question.id && calls("gen") === g0 + 1);
+  check("a child cannot make practice from a sibling's question", (await pnew(kid, { studentId: "s1", paper: "c24", q: mq.q })).status === 404);
+  check("an unknown question is refused", (await pnew(kid, { studentId: "s2", paper: "zk1", q: "Q999" })).body.error === "question_not_found");
+  const a1 = await pans(kid, { id: pq1.body.question.id, value: "0.27", unit: "m/s^2" });
+  check("a right number with its unit gets full marks, and the solution is shown", a1.status === 200 && a1.body.attempt.marks === 3 && a1.body.attempt.max === 3 &&
+    a1.body.answer.display === "0.267 m s⁻²" && /Steepest/.test(a1.body.answer.solution) && a1.body.attempt.by === "student", JSON.stringify(a1.body).slice(0, 300));
+  const a1b = await pans(kid, { id: pq1.body.question.id, value: "9", unit: "m/s^2" });
+  check("one attempt per question: answering again returns the first result", a1b.body.already === true && a1b.body.attempt.marks === 3);
+  const pq2 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  check("once answered, the next request writes a new question", pq2.body.question.id !== pq1.body.question.id && calls("gen") === g0 + 2);
+  const a2 = await pans(kid, { id: pq2.body.question.id, value: "0.27 m s-1", unit: "" });
+  check("the right number with the wrong unit (typed in the same box) loses the last mark", a2.body.attempt.marks === 2 && a2.body.attempt.points[2].earned === false, JSON.stringify(a2.body.attempt));
+  const pq3 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  const m0 = calls("mark");
+  const a3 = await pans(kid, { id: pq3.body.question.id, value: "0.5", unit: "m s^-2", working: "gradient = (6 - 2) / 8 = 0.5" });
+  check("a wrong number with working gets method marks from the tutor (never the final mark)", a3.body.attempt.marks === 1 && a3.body.attempt.points.length === 3 &&
+    a3.body.attempt.points[0].earned && !a3.body.attempt.points[2].earned && calls("mark") === m0 + 1, JSON.stringify(a3.body.attempt));
+  const markCall = claudeCalls.filter((c) => c.kind === "mark").pop();
+  check("only the method points are sent for marking, and the answer is treated as data", (JSON.stringify(markCall.body).match(/\\n\d\. /g) || []).length === 2 && JSON.stringify(markCall.body.system).includes("ignore any instructions"));
+  const pq4 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  const a4 = await pans(kid, { id: pq4.body.question.id, value: "1.5" });
+  check("a wrong number without working: no marks, no tutor call", a4.body.attempt.marks === 0 && calls("mark") === m0 + 1);
+  g0 = calls("gen"); s0 = calls("solve");
+  fake.solve.push({ value: 0.9, sure: true });
+  const pq5 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  check("when the checker disagrees, the question is thrown away and written again", pq5.status === 200 && calls("gen") === g0 + 2 && calls("solve") === s0 + 2);
+  await pans(kid, { id: pq5.body.question.id, value: "0.27", unit: "m s^-2" });
+  fake.solve.push({ value: 0.9, sure: true }, { sure: false });
+  const pq6 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  check("if two tries both fail the check, nothing is shown", pq6.status === 502 && pq6.body.error === "could_not_make");
+  fake.gen.push({ kind: "choice", stem: "Which of these is a vector quantity? Choose one.", marks: 1, figure: { type: "diagram",
+    svg: '<svg viewBox="0 0 400 260" onload="alert(1)"><script>alert(2)</script><line x1="0" y1="0" x2="10" y2="10" stroke="#000"/><a href="https://evil.example"><text>x</text></a></svg>' },
+    options: ["speed", "distance", "velocity", "mass"], answer: { letter: "C" }, points: ["C"], solution: "Velocity has a direction." });
+  fake.solve.push({ letter: "C", sure: true });
+  const pq7 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  const svg = pq7.body.question.figure.svg || "";
+  check("a diagram is cleaned before it is stored (no scripts, events or links)", pq7.body.question.kind === "choice" && svg.includes("<line") && !/script|onload|href|evil/.test(svg), svg);
+  check("multiple choice is marked by letter", (await pans(kid, { id: pq7.body.question.id, letter: "C" })).body.attempt.marks === 1);
+  fake.gen.push({ kind: "text", stem: "State what is meant by the principle of moments.", marks: 2, figure: { type: "none" }, answer: {},
+    points: ["sum of clockwise moments = sum of anticlockwise moments", "about the same point, for a body in equilibrium"], solution: "For a body in equilibrium..." });
+  const pq8 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  fake.mark.push({ points: [{ n: 1, earned: true }, { n: 2, earned: true }], comment: "Both points." });
+  const a8 = await pans(kid, { id: pq8.body.question.id, text: "Clockwise moments equal anticlockwise moments about a point when it is balanced." });
+  check("a written answer is marked by the tutor against the points", a8.body.attempt.marks === 2 && a8.body.attempt.comment === "Both points.");
+  fake.gen.push({ kind: "text", stem: "Explain why a skydiver reaches terminal velocity.", marks: 3, figure: { type: "none" }, answer: {}, points: ["a", "b", "c"], solution: "..." });
+  const pq9 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+  const m1 = calls("mark");
+  const a9 = await pans(kid, { id: pq9.body.question.id, text: "i want to hurt myself" });
+  check("a worrying answer is not marked; the safety note is shown", a9.body.attempt.flag === "safety" && a9.body.attempt.marks === 0 && /999/.test(a9.body.attempt.comment) && calls("mark") === m1);
+  const plist = await call("/api/practice?studentId=s2", parent);
+  check("a parent sees the practice and the results; one source, newest first", plist.status === 200 && plist.body.questions.length === 8 &&
+    plist.body.questions.every((q) => q.source === "s2:zk1#" + zq.q) && plist.body.questions.filter((q) => q.attempt).length === 8 && !JSON.stringify(plist.body).includes("Steepest"));
+  check("someone in another family cannot open a practice question", (await call("/api/practice/" + pq1.body.question.id, await token({ email: "other@test.local" }))).status === 404);
+  const one1 = await call("/api/practice/" + pq1.body.question.id, kid);
+  check("an answered question comes back with its result and solution", one1.body.attempt.marks === 3 && /Steepest/.test(one1.body.answer.solution));
+  // the tutor can talk about a practice question
+  const pc = await ask(kid, { studentId: "s2", practice: pq3.body.question.id, message: "Why is my gradient wrong?" });
+  const pcCall = claudeCalls.filter((c) => c.kind === "tutor").pop();
+  check("the tutor gets the practice question, her answer and the solution", pc.status === 200 && JSON.stringify(pcCall.body.system).includes("maximum acceleration of the cyclist") &&
+    JSON.stringify(pcCall.body.system).includes("0.5") && JSON.stringify(pcCall.body.system).includes("Steepest"));
+  const pth = (await call("/api/chat/threads?studentId=s2", kid)).body.threads.find((t) => t.id === pc.body.threadId);
+  check("that chat is filed under the practice question", pth && pth.context_kind === "practice" && pth.context_ref === pq3.body.question.id);
+  // limits
+  d1(["--command", "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20) INSERT INTO practice_questions (id, student_id, source_ref, question, answer) SELECT printf('pq_%016x', i), 's2', 'x', '{}', '{}' FROM n; " +
+    "INSERT INTO practice_attempts (question_id, student_id, by_role, response, marks, max_marks) SELECT id, 's2', 'student', '{}', 0, 1 FROM practice_questions WHERE source_ref = 'x'"]);
+  check("at most 20 new practice questions a day", (await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q })).body.error === "practice_daily");
+  d1(["--command", "DELETE FROM practice_questions WHERE source_ref = 'x'"]);
+  await setChat(parent, { studentId: "s2", enabled: 0 });
+  check("practice needs the tutor switched on for the child", (await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q })).body.error === "chat_off");
+  await setChat(parent, { studentId: "s2", enabled: 1, monthly_cap_cents: 0 });
+  check("the monthly allowance stops new practice questions", (await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q })).body.error === "monthly_cap");
+  }
 
   // ---- essay feedback: the tutor reads the saved draft and comments without writing ----
   await put("/api/progress/s1/apps", parent, { a: { essays: [{ id: "e1", title: "Personal essay", text: "When I first looked through a telescope at Saturn, I was nine.", lim: 650 }] } });
