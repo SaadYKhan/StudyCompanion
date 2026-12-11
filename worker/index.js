@@ -14,11 +14,13 @@
 //   POST /api/chat                    tutor chat about a marked question, an essay or a puzzle (see chat.js)
 //   GET  /api/chat/threads            a child's chats;  GET /api/chat/thread/:id  one chat
 //   GET  /api/chat/settings           tutor settings and usage for a child;  PUT: parents change them
+//   POST /api/photos?studentId=…      a photo of one question (the cropped part only);  GET | DELETE /api/photos/:id  (see photos.js)
 //   GET  /api/push/key, POST /api/push/subscribe | unsubscribe | test   reminders on a device (see push.js)
 
 import legacy from "./legacy.json";
 import * as chat from "./chat.js";
 import * as push from "./push.js";
+import * as photos from "./photos.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
@@ -29,10 +31,10 @@ export const PROGRESS_KINDS = ["route", "papers", "sat", "cards", "topics", "bpr
 const MAX_PROGRESS_BYTES = 300_000;
 
 export default {
-  // 02:17 UTC: delete chats older than 90 days. 12:07 UTC (16:07 in Dubai): reminders.
+  // 02:17 UTC: delete chats older than 90 days and photos no question uses. 12:07 UTC (16:07 in Dubai): reminders.
   async scheduled(event, env, ctx) {
     if (event.cron === "7 12 * * *") ctx.waitUntil(push.daily(env, event.scheduledTime));
-    else ctx.waitUntil(chat.cleanup(env));
+    else ctx.waitUntil(Promise.all([chat.cleanup(env), photos.cleanup(env)]));
   },
 
   async fetch(request, env) {
@@ -61,6 +63,8 @@ export default {
       if (path === "/api/family/link" && method === "POST") return linkChild(env, who, request);
       if (path === "/api/family/unlink" && method === "POST") return unlinkChild(env, who, request);
       if (path === "/api/import-legacy" && method === "POST") return importLegacy(env, who);
+
+      if (path === "/api/photos" || path.startsWith("/api/photos/")) { const r = await photos.route(env, who, request, path, url); if (r) return r; }
 
       if (path === "/api/chat" && method === "POST") return chat.send(env, who, request);
       if (path === "/api/chat/threads" && method === "GET") return chat.threads(env, who, url);

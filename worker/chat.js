@@ -12,6 +12,8 @@
 //   4. check    the small model checks the reply is suitable for a child before it is shown
 // Everything is stored so a parent can read it; chats are deleted after 90 days.
 
+import { forTutor as photoForTutor } from "./photos.js";
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
@@ -209,6 +211,36 @@ Marker's advice for next time: ${q.fix || "(none)"}
 ${why ? `Kind of mistake: ${why}` : ""}`.trim();
 }
 
+// A question the child added themselves (Fix my mistakes → Add a question). It lives in their saved progress
+// ('myq'), not in the marked papers, so it is read from there by its id (older ones: paper label # question).
+// What is kept is a trimmed copy; the photo, if any, is looked up by id for this child only.
+async function loadMine(env, studentId, key) {
+  key = String(key || "").slice(0, 120);
+  if (!key) return null;
+  const row = await env.DB.prepare("SELECT value FROM progress WHERE student_id = ? AND kind = 'myq'").bind(studentId).first();
+  let list = [];
+  try { list = JSON.parse(row ? row.value : "[]") || []; } catch { return null; }
+  const e = list.find((q) => q && ((q.id && q.id === key) || (!q.id && `${q.paperLabel || ""}#${q.q}` === key)));
+  if (!e) return null;
+  const t = (v, n) => String(v == null ? "" : v).slice(0, n);
+  const num = (v) => (v === "" || v == null || !isFinite(Number(v)) ? null : Number(v));
+  return { key, paperLabel: t(e.paperLabel, 80), subj: t(e.subj, 30), q: t(e.q, 30), m: num(e.m), x: num(e.x), pr: t(e.pr, 600), a: t(e.a, 400),
+    c: t(e.c, 400), f: t(e.f, 500), w: Array.isArray(e.w) ? e.w.slice(0, 4).map((x) => t(x, 20)) : [], img: /^ph_[a-f0-9]{16}$/.test(e.img || "") ? e.img : null };
+}
+function mineSystem(ctx) {
+  const m = ctx.mine;
+  const base = tutorSystem({
+    q: { question: m.q, section: null, marks_scored: m.m, marks_max: m.x, prompt: m.pr || (ctx.photo ? "(in the photo with their first message)" : ""),
+      answer: m.a, correct: m.c, mistake: "", fix: m.f, why: JSON.stringify(m.w || []) },
+    paper: { label: m.paperLabel, subject: m.subj }, student: ctx.student, topic: ctx.topic });
+  return base + `
+
+About this question
+- The student added it themselves from a paper marked at school or at home, so the marks, the correct answer and the notes above are as they typed them. If the correct answer they typed looks wrong, say so kindly and show why.` +
+    (ctx.photo ? `
+- Their first message comes with a photo of the question (only the part they boxed). Read it carefully, including any graph, diagram, table or working in it. If part of it is cut off or hard to read, say which part and ask them to type it. Talk only about the question in the photo, not anything else that shows in it.` : "");
+}
+
 // If a reply hits the length ceiling, end it at the last full sentence rather than mid-word.
 export function trimToSentence(t) {
   const cut = Math.max(t.lastIndexOf(". "), t.lastIndexOf("? "), t.lastIndexOf("! "), t.lastIndexOf(".\n"), t.lastIndexOf("?\n"));
@@ -243,13 +275,14 @@ export async function send(env, who, request, now = Date.now()) {
   if (!message || message.length > MAX_MESSAGE) return json({ error: "bad_message", max: MAX_MESSAGE }, 400);
 
   // Which child, and which question, essay or puzzle (or none: a general chat).
-  let thread = null, s = null, qRow = null, essay = null, puzzle = null, general = false;
+  let thread = null, s = null, qRow = null, essay = null, puzzle = null, general = false, mine = null;
   if (body.threadId) {
     thread = await env.DB.prepare("SELECT * FROM chat_threads WHERE id = ?").bind(String(body.threadId)).first();
     s = thread && who.byId[thread.student_id];
     if (!s) return json({ error: "not_found" }, 404);
     if (thread.context_kind === "general") general = true;
     else if (thread.context_kind === "essay") essay = await loadEssay(env, s.id, thread.context_ref);
+    else if (thread.context_kind === "mine") { try { mine = JSON.parse(thread.context_json || "null"); } catch { mine = null; } if (!mine) return json({ error: "question_not_found" }, 404); }
     else if (thread.context_kind === "puzzle") { try { puzzle = JSON.parse(thread.context_json || "null"); } catch { puzzle = null; } if (puzzle && body.puzzleDone) puzzle.done = true; if (!puzzle) return json({ error: "bad_puzzle" }, 400); }
     else qRow = await env.DB.prepare("SELECT * FROM question_results WHERE id = ?").bind(thread.context_ref).first();
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM chat_messages WHERE thread_id = ?").bind(thread.id).first();
@@ -260,11 +293,12 @@ export async function send(env, who, request, now = Date.now()) {
     if (body.general) general = true;
     else if (body.essay) essay = await loadEssay(env, s.id, String(body.essay));
     else if (body.puzzle) { puzzle = readPuzzle(body.puzzle); if (!puzzle) return json({ error: "bad_puzzle" }, 400); }
+    else if (body.mine) mine = await loadMine(env, s.id, body.mine);
     else qRow = await env.DB.prepare(
       `SELECT r.* FROM question_results r JOIN papers p ON p.id = r.paper_id WHERE p.student_id = ? AND p.code = ? AND r.question = ?`)
       .bind(s.id, String(body.paper || ""), String(body.q || "")).first();
   }
-  if (!qRow && !essay && !puzzle && !general) return json({ error: body.essay || (thread && thread.context_kind === "essay") ? "essay_not_found" : "question_not_found" }, 404);
+  if (!qRow && !mine && !essay && !puzzle && !general) return json({ error: body.essay || (thread && thread.context_kind === "essay") ? "essay_not_found" : "question_not_found" }, 404);
   if (!canChat(s)) return json({ error: "read_only" }, 403);
   if (!env.ANTHROPIC_API_KEY) return json({ error: "chat_not_configured" }, 503);
 
@@ -304,12 +338,13 @@ export async function send(env, who, request, now = Date.now()) {
   const ensureThread = async () => {
     if (thread) return thread;
     const id = "thr_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
-    const kind = general ? "general" : puzzle ? "puzzle" : essay ? "essay" : "question";
+    const kind = general ? "general" : puzzle ? "puzzle" : essay ? "essay" : mine ? "mine" : "question";
     const first = message.replace(/\s+/g, " ");
     await env.DB.prepare(`INSERT INTO chat_threads (id, student_id, started_by, context_kind, context_ref, title, context_json) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, s.id, who.user.id, kind, general ? null : puzzle ? puzzle.ref : essay ? essay.id : qRow.id,
-        general ? `Ask · ${first.length > 60 ? first.slice(0, 58) + "…" : first}` : puzzle ? `Puzzle · ${puzzle.title}` : essay ? `Essay · ${String(essay.title || "draft").slice(0, 60)}` : `${paper.label || paper.code} · ${qRow.question}`,
-        puzzle ? JSON.stringify(puzzle) : null).run();
+      .bind(id, s.id, who.user.id, kind, general ? null : puzzle ? puzzle.ref : essay ? essay.id : mine ? "mine:" + mine.key : qRow.id,
+        general ? `Ask · ${first.length > 60 ? first.slice(0, 58) + "…" : first}` : puzzle ? `Puzzle · ${puzzle.title}` : essay ? `Essay · ${String(essay.title || "draft").slice(0, 60)}`
+          : mine ? `${mine.paperLabel || "Added question"} · ${mine.q}` : `${paper.label || paper.code} · ${qRow.question}`,
+        puzzle ? JSON.stringify(puzzle) : mine ? JSON.stringify(mine) : null).run();
     thread = { id, student_id: s.id };
     return thread;
   };
@@ -343,13 +378,20 @@ export async function send(env, who, request, now = Date.now()) {
   // Cache the conversation so far, so a long back-and-forth doesn't pay for the whole history every time.
   const last = turns[turns.length - 1];
   turns[turns.length - 1] = { role: last.role, content: [{ type: "text", text: last.content, cache_control: { type: "ephemeral" } }] };
+  // A question added from a photo: the tutor sees the photo with the first message in the chat (inside the
+  // cached part, so later messages pay the small cache-read price for it rather than the full price).
+  const photo = mine && mine.img ? await photoForTutor(env, s.id, mine.img) : null;
+  if (photo) {
+    const t0 = turns[0], c0 = typeof t0.content === "string" ? [{ type: "text", text: t0.content }] : t0.content;
+    turns[0] = { role: "user", content: [{ type: "image", source: { type: "base64", media_type: photo.mime, data: photo.data } }, ...c0] };
+  }
 
   let reply, tutorUse, tutorMicros;
   try {
     const model = puzzle ? m.puzzle : m.tutor;
     const res = await claude(env, {
       model, ...(puzzle ? PUZZLE_OPTS : TUTOR_OPTS),
-      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : tutorSystem({ q: qRow, paper, student, topic }), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : mine ? mineSystem({ mine, student, topic, photo: !!photo }) : tutorSystem({ q: qRow, paper, student, topic }), cache_control: { type: "ephemeral" } }],
       messages: turns,
     });
     reply = (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();

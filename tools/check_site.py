@@ -52,7 +52,7 @@ def install_api(pg, role='parent', student='s_zk'):
                        's_zk': {'profile': {'b': json.loads(json.dumps(PROFILES['b']))}}}, 'puts': [], 'forbidden': [], 'logins': {'s_mk': [], 's_zk': []}, 'n': 0,
           'chat': {'s_mk': {'enabled': False, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500},
                    's_zk': {'enabled': True, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500}},
-          'threads': {}, 'sent': 0}
+          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': []}
     visible = list(KIDS) if role == 'parent' else [student]
 
     def me():
@@ -85,6 +85,20 @@ def install_api(pg, role='parent', student='s_zk'):
             if sid not in visible: st['forbidden'].append(path); out, code = {'error': 'not_your_child'}, 403
             else: st['progress'][sid][kind] = json.loads(req.post_data)['value']; st['puts'].append(path); out = {'ok': True}
         elif path == 'api/family' and role == 'parent': out = family()
+        elif path == 'api/photos' and req.method == 'POST':
+            sid = re.search(r'studentId=([\w-]+)', req.url).group(1)
+            body = req.post_data_buffer or b''
+            st['photo_posts'].append({'sid': sid, 'type': req.headers.get('content-type'), 'bytes': body, 'url': req.url})
+            if sid not in visible: out, code = {'error': 'not_your_child'}, 403
+            else:
+                pid = 'ph_%016x' % (len(st['photo_posts']) + 0xabc0000); st['photos'][pid] = {'sid': sid, 'bytes': body}; out = {'ok': True, 'id': pid, 'bytes': len(body)}
+        elif re.match(r'api/photos/ph_[0-9a-f]{16}$', path):
+            pid = path.rsplit('/', 1)[1]; ph_ = st['photos'].get(pid)
+            if req.method == 'DELETE':
+                st['photo_dels'].append(pid); st['photos'].pop(pid, None); out = {'ok': True}
+            elif ph_ and ph_['sid'] in visible:
+                route.fulfill(status=200, content_type='image/jpeg', body=ph_['bytes']); return
+            else: out, code = {'error': 'not_found'}, 404
         elif path == 'api/chat' and req.method == 'POST':
             b = json.loads(req.post_data); st['sent'] += 1
             if b.get('threadId'):
@@ -96,6 +110,7 @@ def install_api(pg, role='parent', student='s_zk'):
                 if b.get('essay'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'essay', 'ref': b['essay'], 'title': 'Essay · draft', 'msgs': [], 'flagged': 0}
                 elif b.get('general'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'general', 'ref': None, 'title': 'Ask · ' + b['message'][:60], 'msgs': [], 'flagged': 0}
                 elif b.get('puzzle'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'puzzle', 'ref': b['puzzle']['ref'], 'title': 'Puzzle · ' + b['puzzle']['title'], 'msgs': [], 'flagged': 0, 'ctx': b['puzzle']}
+                elif b.get('mine'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'mine', 'ref': 'mine:' + b['mine'], 'title': 'Added · ' + b['mine'], 'msgs': [], 'flagged': 0, 'body': b}
                 else: t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'question', 'ref': '%s:%s#%s' % (sid, b['paper'], b['q']), 'title': b['paper'] + ' · ' + b['q'], 'msgs': [], 'flagged': 0}
             mine = {'id': len(t['msgs']) + 1, 'role': 'student', 'content': b['message'], 'mine': True, 'flag': None}
             if 'my crush' in b['message']:
@@ -1358,6 +1373,120 @@ try:
             fails.append('kid layout: going back to the family view should restore the full layout')
         fails.extend('kid layout parent: ' + e for e in errs)
         ctx.close()
+        # ---- questions from a photo: draw a box per question, each saved as its own question with its photo; the tutor gets it ----
+        from PIL import Image, ImageDraw
+        import tempfile
+        tmpd = tempfile.mkdtemp(prefix='phtest'); paper_png = os.path.join(tmpd, 'paper.png')
+        im = Image.new('RGB', (1600, 1200), 'white'); dr = ImageDraw.Draw(im)
+        for i in range(6): dr.text((80, 80 + i * 180), 'Q%d  Explain the trend shown in the graph below.' % (i + 1), fill='black')
+        dr.line((300, 200, 300, 400), fill='black', width=3); dr.line((300, 400, 700, 400), fill='black', width=3); dr.line((300, 380, 680, 220), fill='blue', width=3)
+        im.save(paper_png)
+        for vw in (1280, 390):
+            ctx = br.new_context(viewport={'width': vw, 'height': 860}); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+            pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+            st = install_api(pg, 'student', 's_mk'); st['chat']['s_mk']['enabled'] = True
+            pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+            tag = f'photo questions {vw}px: '
+            go(pg, 'qlog'); pg.wait_for_timeout(200)
+            if not pg.evaluate("document.querySelector('details.sc-add').open"): pg.click('details.sc-add > summary'); pg.wait_for_timeout(100)
+            if pg.locator('.ph-start').count() != 1 or pg.locator('form[data-form="myq"]').count() != 1 or 'Or type it in' not in pg.inner_text('#qAdd'):
+                fails.append(tag + 'the add card should offer a photo first, then typing it in')
+            pg.set_input_files('.ph-start input[data-act="phfile"]', paper_png); pg.wait_for_selector('#phCv', timeout=5000); pg.wait_for_timeout(150)
+            if pg.locator('form[data-form="myq"]').count() or pg.locator('.ph-form').count():
+                fails.append(tag + 'while a photo is open, the typed form and the box form should be hidden')
+            cb = pg.locator('#phCv').bounding_box()
+            if cb['width'] > vw - 20 or pg.evaluate('document.documentElement.scrollWidth') > vw + 1:
+                fails.append(tag + 'the photo should fit the screen: %s' % cb)
+            pg.fill('#phPaper', 'Chemistry test, December')
+            def drag(x0, y0, x1, y1):
+                pg.locator('#phCv').scroll_into_view_if_needed(); b = pg.locator('#phCv').bounding_box()
+                pg.mouse.move(b['x'] + b['width'] * x0, b['y'] + b['height'] * y0); pg.mouse.down()
+                pg.mouse.move(b['x'] + b['width'] * (x0 + x1) / 2, b['y'] + b['height'] * (y0 + y1) / 2, steps=3)
+                pg.mouse.move(b['x'] + b['width'] * x1, b['y'] + b['height'] * y1, steps=3); pg.mouse.up(); pg.wait_for_timeout(150)
+            drag(0.03, 0.05, 0.6, 0.36)
+            prev = pg.get_attribute('#phPrev', 'src') or ''
+            if pg.locator('.ph-form').count() != 1 or not prev.startswith('data:image/jpeg'):
+                fails.append(tag + 'drawing a box should show the boxed part and the question form')
+            cb = pg.locator('#phCv').bounding_box(); pg.mouse.click(cb['x'] + 5, cb['y'] + cb['height'] - 5); pg.wait_for_timeout(120)
+            if pg.locator('.ph-form').count() != 1:
+                fails.append(tag + 'a tap on the photo should keep the box')
+            pg.fill('.ph-form [name="q"]', 'Q1'); pg.fill('.ph-form [name="m"]', '1'); pg.fill('.ph-form [name="x"]', '4')
+            pg.click('.ph-form button[type="submit"]'); pg.wait_for_timeout(500)
+            cvt = pg.locator('#phCv').bounding_box()
+            if cvt['y'] < -1 or cvt['y'] + cvt['height'] > 861:
+                fails.append(tag + 'after saving, the photo should be back in view for the next box: %s' % cvt)
+            posts = st['photo_posts']
+            mq = st['progress']['s_mk'].get('myq') or []
+            if len(posts) != 1 or posts[0]['type'] != 'image/jpeg' or posts[0]['bytes'][:3] != b'\xff\xd8\xff' or len(posts[0]['bytes']) > 650000 or 'studentId=s_mk' not in posts[0]['url']:
+                fails.append(tag + 'the boxed part should be uploaded as one JPEG for MK: %s' % [(p_['type'], len(p_['bytes'])) for p_ in posts])
+            if len(mq) != 1 or not mq[0].get('img') or not mq[0].get('id') or mq[0].get('paperLabel') != 'Chemistry test, December' or mq[0].get('q') != 'Q1' or mq[0].get('who') != 'a':
+                fails.append(tag + 'the question should be saved with its photo: %s' % mq)
+            if 'Saved Q1' not in pg.inner_text('#qAdd') or 'Saved 1 question from this photo' not in pg.inner_text('#qAdd') or pg.locator('#phCv').count() != 1:
+                fails.append(tag + 'after saving, the photo should stay open for the next box: ' + pg.inner_text('#qAdd')[:200])
+            ql = pg.inner_text('#qList')
+            if 'Chemistry test, December' not in ql.split('\n')[0] or 'Question from a photo' not in ql:
+                fails.append(tag + 'the new question should head the list under its paper: ' + ql[:200])
+            # the same question twice is refused; a second question from the same photo is its own entry
+            drag(0.03, 0.4, 0.6, 0.55); pg.fill('.ph-form [name="q"]', 'Q1'); pg.fill('.ph-form [name="m"]', '0'); pg.fill('.ph-form [name="x"]', '2')
+            pg.click('.ph-form button[type="submit"]'); pg.wait_for_timeout(250)
+            if 'already in the list' not in pg.inner_text('#qAdd') or len(st['photo_posts']) != 1:
+                fails.append(tag + 'a question already saved should not be saved twice')
+            pg.fill('.ph-form [name="q"]', 'Q2'); pg.click('.ph-form button[type="submit"]'); pg.wait_for_timeout(500)
+            mq = st['progress']['s_mk'].get('myq') or []
+            if len(mq) != 2 or mq[0]['img'] == mq[1]['img'] or mq[0]['id'] == mq[1]['id']:
+                fails.append(tag + 'each box should be its own question with its own photo: %s' % mq)
+            # whole photo, and turning it
+            pg.click('[data-act="phwhole"]'); pg.wait_for_timeout(150)
+            if pg.locator('.ph-form').count() != 1: fails.append(tag + '"Use the whole photo" should select it all')
+            w0 = pg.locator('#phCv').bounding_box()
+            pg.click('[data-act="phrot"]'); pg.wait_for_timeout(200)
+            w1 = pg.locator('#phCv').bounding_box()
+            if not (w0['width'] > w0['height'] and w1['height'] > w1['width']):
+                fails.append(tag + 'turning the photo should turn it a quarter: %s -> %s' % (w0, w1))
+            pg.click('[data-act="phclear"]'); pg.wait_for_timeout(100)
+            pg.click('[data-act="phdone"]'); pg.wait_for_timeout(150)
+            if pg.locator('.ph-start').count() != 1 or pg.locator('form[data-form="myq"]').count() != 1:
+                fails.append(tag + '"Done with this photo" should go back to the start')
+            # the card shows the photo; the tutor gets the question with it
+            card = pg.locator('#qList details.sc-q').first
+            card.locator(':scope > summary').click(); pg.wait_for_timeout(300)
+            img = card.locator('.sc-qimg img')
+            if img.count() != 1 or not (img.get_attribute('src') or '').startswith('/api/photos/ph_') or not pg.evaluate("(i) => i.complete && i.naturalWidth > 0", img.element_handle()):
+                fails.append(tag + 'the question card should show its photo')
+            if card.locator('.sc-ans').count():
+                fails.append(tag + 'with no answers typed, the card should not show empty answer boxes')
+            card.locator('[data-act="chat"]').click(); pg.wait_for_selector('#chatIn'); pg.wait_for_timeout(150)
+            if pg.locator('#chat .sc-qimg img').count() != 1:
+                fails.append(tag + 'the tutor panel should show the photo of the question')
+            pg.fill('#chatIn', 'Why did I lose marks?'); pg.click('form[data-form="chat"] button[type="submit"]'); pg.wait_for_timeout(400)
+            th = [t for t in st['threads'].values() if t['kind'] == 'mine']
+            if len(th) != 1 or th[0]['body'].get('mine') not in [q['id'] for q in mq] or th[0]['body'].get('studentId') != 's_mk':
+                fails.append(tag + 'asking the tutor about an added question should send its id: %s' % [t_.get('body') for t_ in th])
+            pg.click('[data-act="chatclose"]'); pg.wait_for_timeout(100)
+            card.locator('[data-act="chat"]').click(); pg.wait_for_timeout(500)
+            if 'Why did I lose marks?' not in pg.inner_text('#chat'):
+                fails.append(tag + 'opening the tutor again should bring back the chat about this question')
+            pg.click('[data-act="chatclose"]'); pg.wait_for_timeout(100)
+            # the paper is its own filter choice; deleting a question deletes its photo
+            opts = pg.evaluate("Array.from(document.querySelectorAll('[data-act=\"qpaper\"] option')).map(function (o) { return o.value; })")
+            if 'mine:Chemistry test, December' not in opts:
+                fails.append(tag + 'the added paper should be a choice in the paper filter: %s' % opts)
+            gone = mq[0]['img'] if card.locator('.qn').inner_text() == mq[0]['q'] else mq[1]['img']
+            card.locator('[data-act="qdel"]').click(); pg.wait_for_timeout(300)
+            for _ in range(30):
+                if len(st['progress']['s_mk'].get('myq') or []) == 1: break
+                pg.wait_for_timeout(200)
+            if st['photo_dels'] != [gone] or len(st['progress']['s_mk'].get('myq') or []) != 1:
+                fails.append(tag + 'deleting the question should delete its photo: %s' % st['photo_dels'])
+            if shots and vw == 390:
+                pg.set_input_files('.ph-start input[data-act="phfile"]', paper_png); pg.wait_for_selector('#phCv'); pg.wait_for_timeout(150); drag(0.03, 0.05, 0.6, 0.36)
+                pg.locator('#qAdd').screenshot(path=os.path.join(shots, 'photo-390.png'))
+            elif shots:
+                pg.set_input_files('.ph-start input[data-act="phfile"]', paper_png); pg.wait_for_selector('#phCv'); pg.wait_for_timeout(150); drag(0.03, 0.05, 0.6, 0.36)
+                pg.locator('#qAdd').screenshot(path=os.path.join(shots, 'photo-1280.png'))
+            fails.extend(tag + e for e in errs)
+            ctx.close()
         # ---- a child signing in on their own device: sees only their own work, and old progress moves online ----
         ctx = br.new_context(viewport={'width': 1024, 'height': 900})
         ctx.add_init_script('''if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');

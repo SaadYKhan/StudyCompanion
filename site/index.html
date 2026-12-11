@@ -452,6 +452,31 @@ button.sc-box { cursor: pointer; } button.sc-box:hover { border-color: var(--pf-
 .sc-q .hd .qst.ok { color: var(--pf-ok); } .sc-q .hd .qst.warn { color: var(--pf-warn); } .sc-q .hd .qst.bad { color: var(--pf-bad); }
 .sc-q .qb { padding: 0 14px 12px; border-top: 1px solid var(--pf-line); padding-top: 10px; }
 .sc-q .qb .meta { font-size: 13px; color: var(--pf-steel); margin-bottom: 8px; }
+.sc-qimg { display: block; margin: 0 0 10px; width: fit-content; max-width: 100%; }
+.sc-qimg img { display: block; max-width: min(100%, 760px); max-height: 560px; height: auto; background: #fff; border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-sm); }
+.sc-qimg:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: 2px; }
+.sc-qimg.ch img { max-height: 320px; }
+.sc-qimg.td img { max-height: 420px; }
+.sc-qpr { margin: 0 0 10px; font-size: var(--fs-2); }
+/* adding questions from a photo */
+.ph-start { display: flex; gap: 14px 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 0 2px; }
+.ph-start > div { flex: 1 1 320px; }
+.ph-start h3, h3.ph-or { font-family: var(--font-serif); font-weight: 500; font-size: var(--fs-4); margin: 0 0 4px; color: var(--pf-ivory); }
+h3.ph-or { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--pf-line); }
+.ph-pick { position: relative; cursor: pointer; }
+.ph-pick:focus-within { box-shadow: var(--pf-focus-glow); }
+.ph-file { position: absolute; inset: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.ph-ed { padding-top: 10px; }
+.ph-how { margin: 4px 0 8px; font-size: var(--fs-3); color: var(--pf-ivory); }
+.ph-wrap { margin: 0 0 8px; }
+.ph-cv { display: block; max-width: 100%; touch-action: none; cursor: crosshair; background: var(--pf-ink); border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-sm); }
+.ph-tools, .ph-act { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.ph-act { flex-basis: 100%; margin-top: 6px; }
+.ph-box { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px 20px; align-items: start; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--pf-line); }
+.ph-prev { display: block; max-width: 100%; max-height: 280px; background: #fff; border: 2px solid var(--pf-gold-hi); border-radius: var(--pf-radius-sm); }
+details.ph-opt { flex-basis: 100%; }
+details.ph-opt > summary { cursor: pointer; color: var(--pf-gold-hi); font-size: var(--fs-2); padding: 4px 0; }
+@media (max-width: 700px) { .ph-box { grid-template-columns: minmax(0, 1fr); } .ph-prev { max-height: 200px; } }
 .sc-qmore { margin-top: 10px; }
 .ql-lead { margin: 0; font-size: 17px; color: var(--pf-steel-2); max-width: 70ch; }
 .ql-lead b { color: var(--pf-gold-hi); font-weight: 500; }
@@ -498,10 +523,10 @@ button.sc-box { cursor: pointer; } button.sc-box:hover { border-color: var(--pf-
 .pf-table tr.pick { cursor: pointer; } .pf-table tr.pick.on td { background: var(--pf-gold-tint); } .pf-table tr.pick.on td:first-child { box-shadow: inset 3px 0 0 var(--pf-gold); }
 .sc-qlink { background: none; border: 1px solid var(--pf-line-2); color: var(--pf-gold-hi); font-size: 13px; border-radius: var(--pf-radius-sm); padding: 0 5px; cursor: pointer; margin-left: 6px; white-space: nowrap; }
 .sc-qlink:hover { border-color: var(--pf-gold); background: var(--pf-gold-tint); }
-details.sc-add summary { cursor: pointer; font-family: var(--font-serif); font-size: 17px; list-style: none; }
-details.sc-add summary::-webkit-details-marker { display: none; }
-details.sc-add summary::after { content: " +"; color: var(--pf-gold); }
-details.sc-add[open] summary::after { content: " −"; }
+details.sc-add > summary { cursor: pointer; font-family: var(--font-serif); font-size: 17px; list-style: none; }
+details.sc-add > summary::-webkit-details-marker { display: none; }
+details.sc-add > summary::after { content: " +"; color: var(--pf-gold); }
+details.sc-add[open] > summary::after { content: " −"; }
 .sc-form textarea.pf-input { width: 100%; min-height: 2.4rem; resize: vertical; }
 
 /* key-value */
@@ -2032,7 +2057,7 @@ function unitCard(u) {
 
 /* ---------- Question log ---------- */
 var QL = window.QLOG || { papers: {}, topics: {}, why: {}, q: [] };
-function qid(q) { return q.p + ':' + q.q; }
+function qid(q) { return q.p === 'mine' && q.id ? 'mine:' + q.id : q.p + ':' + q.q; }
 function myQs() { return sget('myq', []); }
 function allQs() { return QL.q.concat(myQs()); }
 function qStatus(q) {
@@ -2068,7 +2093,7 @@ var QPAGE = 12, QMORE = QPAGE;
 function qMatch(q, f, text) {
   var P = qPaper(q), st = qStatus(q), rd = redoState()[qid(q)] || 0;
   if (f.subj !== 'all' && P.subj !== f.subj) return false;
-  if (f.paper !== 'all' && q.p !== f.paper) return false;
+  if (f.paper !== 'all' && qPkey(q) !== f.paper) return false;
   if (f.topic !== 'all' && !qHas(q, f.topic)) return false;
   if (f.why !== 'all' && (q.w || []).indexOf(f.why) < 0) return false;
   if (f.focus) { var fi = focusItem(f.focus); if (fi && !focusHit(q, fi.f)) return false; }
@@ -2096,16 +2121,16 @@ function qCard(q) {
   var mk = q.x != null ? q.m + ' / ' + q.x : '', ss = spacedAll()[id];
   var state = rd === 2 ? (ss && ss.n >= 3 ? '<span class="qst ok">Locked in</span>' : '<span class="qst ok">Understood</span>') : '<span class="qst ' + QST[st][1] + '">' + QST[st][0] + '</span>';
   return '<details class="sc-q ' + st + '" id="q-' + esc(id.replace(/[^A-Za-z0-9]/g, '-')) + '" data-keep="' + esc(key) + '"' + (KEEP[key] ? ' open' : '') + '>' +
-    '<summary class="hd"><span class="qn">' + esc(q.q) + '</span><span class="qt">' + esc(q.pr) + '</span><span class="tags"><span class="qtopic">' + esc(qTopic(q.t).n) + '</span>' + state +
+    '<summary class="hd"><span class="qn">' + esc(q.q) + '</span><span class="qt">' + esc(qPromptText(q)) + '</span><span class="tags"><span class="qtopic">' + esc(qTopic(q.t).n) + '</span>' + state +
     (mine ? '<span class="qst">Added by you</span>' : '') + '</span>' + (mk ? '<span class="mk">' + mk + '</span>' : '') + '</summary>' +
     '<div class="qb"><div class="meta">' + esc(P.label) + (q.s && q.s !== '—' ? ', section ' + esc(q.s) : '') +
-    (q.tm != null && q.tm !== q.m ? '. The tutor\'s review gave ' + q.tm : '') + '</div>' +
-    '<div class="sc-ans"><div><span class="sc-lab ' + (st === 'correct' ? 'ok' : st === 'todo' ? '' : 'bad') + '">Your answer</span>' + esc(q.a || '—') + '</div><div><span class="sc-lab ok">Correct answer</span>' + esc(q.c || '—') + '</div></div>' +
+    (q.tm != null && q.tm !== q.m ? '. The tutor\'s review gave ' + q.tm : '') + '</div>' + qImgHtml(q) + (q.img && q.pr ? '<p class="sc-qpr">' + esc(q.pr) + '</p>' : '') +
+    (q.img && !q.a && !q.c ? '' : '<div class="sc-ans"><div><span class="sc-lab ' + (st === 'correct' ? 'ok' : st === 'todo' ? '' : 'bad') + '">Your answer</span>' + esc(q.a || '—') + '</div><div><span class="sc-lab ok">Correct answer</span>' + esc(q.c || '—') + '</div></div>') +
     (q.e ? '<div class="ex"><span class="sc-lab">' + (st === 'correct' ? 'Examiner\'s view' : 'What went wrong') + '</span>' + esc(q.e) + '</div>' : '') +
     (q.f ? '<div class="fx"><span class="sc-lab gold">' + (st === 'correct' ? 'Keep doing' : 'Next time') + '</span>' + esc(q.f) + '</div>' : '') +
     '<div class="ft">' + (q.w || []).map(function (w) { return '<span class="pf-badge">' + esc(QL.why[w] || w) + '</span>'; }).join('') +
     ((q.also || []).length ? '<span>Also: ' + q.also.map(function (t) { return esc(qTopic(t).n); }).join(', ') + '</span>' : '') +
-    (!mine && tutorOn(qWho(q)) ? '<button class="sc-tutor" data-act="chat" data-k="' + esc(id) + '">' + TUTOR_ICON + 'Ask the tutor</button>' : '') +
+    (tutorOn(qWho(q)) ? '<button class="sc-tutor" data-act="chat" data-k="' + esc(id) + '">' + TUTOR_ICON + 'Ask the tutor</button>' : '') +
     (mine ? '<button class="pf-x" data-act="qdel" data-id="' + esc(id) + '">Delete</button>' : '') +
     (st !== 'correct' ? '<span class="pf-seg sc-redo" role="group" aria-label="Redo this question"><button disabled style="cursor:default;color:var(--pf-steel)">' + (st === 'todo' ? 'Done it?' : 'Redone?') + '</button>' + ['Not yet', 'Shaky', 'Got it'].map(function (l, k) {
       return '<button class="r' + k + '" data-act="redo" data-k="' + esc(id) + '" data-v="' + k + '" aria-pressed="' + (rd === k) + '">' + l + '</button>'; }).join('') + '</span>' + qStageTag(q, rd) : '') +
@@ -2114,20 +2139,215 @@ function qCard(q) {
 function rQList() {
   var host = document.getElementById('qList'); if (!host) return;
   var f = qFilters(), text = sget('qtext', ''), list = stuQs(qStu()).filter(function (q) { return qMatch(q, f, text); });
-  // newest paper first (papers arrive in the order they were added), then questions added by hand
-  var order = Object.keys(QL.papers).reverse().concat(['mine']);
+  // newest first: papers added by hand (most recently added first), then marked papers in the order they arrived, reversed
+  var mineOrder = [], mq = myQs();
+  for (var mi = mq.length - 1; mi >= 0; mi--) { var mk0 = qPkey(mq[mi]); if (mineOrder.indexOf(mk0) < 0) mineOrder.push(mk0); }
+  var order = mineOrder.concat(Object.keys(QL.papers).reverse());
   if (f.sort === 'lost') list.sort(function (a, b) { return ((b.x || 0) - (b.m || 0)) - ((a.x || 0) - (a.m || 0)); });
-  else list = list.map(function (q, i) { return { q: q, i: i }; }).sort(function (a, b) { return (order.indexOf(a.q.p) - order.indexOf(b.q.p)) || (a.i - b.i); }).map(function (x) { return x.q; });
+  else list = list.map(function (q, i) { return { q: q, i: i }; }).sort(function (a, b) { return (order.indexOf(qPkey(a.q)) - order.indexOf(qPkey(b.q))) || (a.i - b.i); }).map(function (x) { return x.q; });
   var lost = list.reduce(function (s, q) { return s + (q.x != null ? q.x - q.m : 0); }, 0);
   document.getElementById('qCount').textContent = list.length + ' of ' + stuQs(qStu()).length + ' questions' + (lost ? ', ' + lost + ' marks lost in these' : '');
   if (!list.length) { host.innerHTML = '<div class="pf-empty">' + (f.res === 'open' && !text ? 'Nothing left to fix here. Well done.' : 'No questions match. Clear a filter or the search.') + '</div>'; return; }
   var h = '', last = '', rest = list.length - QMORE;
   list.slice(0, QMORE).forEach(function (q) {
-    if (f.sort !== 'lost' && q.p !== last) { var P = qPaper(q); h += '<div class="sc-pgroup">' + esc(P.label) + (P.score ? '<span>' + esc(P.score) + (isSchoolTest(P) && P.sat ? ', ' + esc(P.sat) : '') + '</span>' : '') + '</div>'; last = q.p; }
+    if (f.sort !== 'lost' && qPkey(q) !== last) { var P = qPaper(q); h += '<div class="sc-pgroup">' + esc(P.label) + (P.score ? '<span>' + esc(P.score) + (isSchoolTest(P) && P.sat ? ', ' + esc(P.sat) : '') + '</span>' : q.p === 'mine' ? '<span>Added by you</span>' : '') + '</div>'; last = qPkey(q); }
     h += qCard(q);
   });
   host.innerHTML = '<div class="sc-qs">' + h + '</div>' + (rest > 0 ? '<button class="pf-btn ghost sc-qmore" data-act="qmore">Show ' + Math.min(15, rest) + ' more of the ' + rest + ' left</button>' : '');
 }
+/* ---------- questions from a photo ----------
+   The child picks a photo of a marked paper and draws a box around each question. Only the boxed part is
+   uploaded (shrunk to a JPEG of about 100-300 KB; the whole page never leaves the device), and each box
+   becomes its own question in the list, with the photo in place of typed text. The tutor reads the photo
+   when they ask about it. Photos need the site's sign-in, so this only shows when progress is saved there. */
+var PH = null, PH_SRC_MAX = 2400, PH_OUT_MAX = 1600, PH_MAX_BYTES = 650000;
+function phOn(w) { return !!(SYNC_ON && STU[w]); }
+function phLive(w) { return !!(PH && PH.who === w); }
+function photoUrl(id) { return '/api/photos/' + encodeURIComponent(id); }
+function qPromptText(q) { return q.pr || (q.img ? 'Question from a photo' : ''); }
+function qImgHtml(q, cls) {
+  return q.img ? '<a class="sc-qimg' + (cls ? ' ' + cls : '') + '" href="' + photoUrl(q.img) + '" target="_blank" rel="noopener" title="Open the photo full size"><img src="' + photoUrl(q.img) + '" alt="Photo of question ' + esc(q.q) + '" loading="lazy"></a>' : '';
+}
+// What links an added question to its chats and its place in the log: its id (older ones: paper # question).
+function mineKey(q) { return q.id || ((q.paperLabel || '') + '#' + q.q); }
+// Which group a question is listed under: its marked paper, or for added ones the paper name they typed.
+function qPkey(q) { return q.p === 'mine' ? 'mine:' + (q.paperLabel || '') : q.p; }
+function phTopicOpts(who, subj, cur) {
+  return Object.keys(QL.topics).filter(function (k) { return QL.topics[k].who === who && (who !== 'a' || !subj || QL.topics[k].subj === subj); })
+    .map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(who === 'a' ? QL.topics[k].n : QL.topics[k].subj + ' · ' + QL.topics[k].n) + '</option>'; }).join('');
+}
+function phSubjects(who) { return who === 'a' ? ['Chemistry', 'Physics', 'Maths'] : ['Maths']; }
+function phPapers(who) {
+  var seen = {}; myQs().forEach(function (q) { if (qWho(q) === who && q.paperLabel) seen[q.paperLabel] = 1; });
+  return Object.keys(seen);
+}
+function phHtml(who) {
+  if (!phOn(who)) return '';
+  if (!phLive(who)) return '<div class="ph-start"><div><h3>From a photo</h3><p class="pf-note">Take or choose a photo of the marked paper, then draw a box around each question you got wrong. Each box becomes its own question. Only the parts you box are saved, not the whole page.</p></div>' +
+    '<label class="pf-btn ph-pick">Take or choose a photo<input type="file" accept="image/*" data-act="phfile" class="ph-file"></label></div>';
+  var h = '<div class="ph-ed"><div class="sc-form" style="margin-top:0"><label>Subject<select class="pf-select" data-act="phsubj">' +
+    phSubjects(who).map(function (s) { return '<option' + (s === PH.subj ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
+    '<label class="grow">Paper<input class="pf-input" id="phPaper" data-ph="paper" list="phPapers" value="' + esc(PH.paper) + '" maxlength="60" placeholder="' + (who === 'a' ? 'e.g. Chemistry test, December' : 'e.g. Maths test, week 10') + '"></label>' +
+    '<datalist id="phPapers">' + phPapers(who).map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></div>';
+  if (!PH.src) return h + '<p class="' + (PH.busy ? 'pf-note' : 'sc-msg') + '" role="status">' + esc(PH.msg) + '</p>' +
+    (PH.busy ? '' : '<div class="ph-tools"><label class="pf-btn ph-pick">Choose another photo<input type="file" accept="image/*" data-act="phfile" class="ph-file"></label><button type="button" class="pf-btn ghost" data-act="phdone">Cancel</button></div>') + '</div>';
+  var n = PH.boxes.length;
+  h += '<p class="ph-how" role="status">' + (PH.cur ? 'Check the box shows the whole question, then fill in the details below.' : n ? 'Saved ' + n + (n === 1 ? ' question' : ' questions') + ' from this photo. Draw a box around the next one, or press Done.' : 'Drag a box around one question you got wrong. Include any graph, table or diagram that goes with it.') + '</p>' +
+    '<div class="ph-wrap"><canvas id="phCv" class="ph-cv" role="img" aria-label="The photo. Drag across it to draw a box around a question."></canvas></div>' +
+    '<div class="ph-tools"><button type="button" class="pf-btn ghost" data-act="phwhole">Use the whole photo</button><button type="button" class="pf-btn ghost" data-act="phrot">Turn the photo</button>' +
+    '<label class="pf-btn ghost ph-pick">Another photo<input type="file" accept="image/*" data-act="phfile" class="ph-file"></label><button type="button" class="pf-btn' + (n && !PH.cur ? '' : ' ghost') + '" data-act="phdone">Done with this photo</button></div>';
+  if (PH.cur) {
+    var v = PH.vals, opt = function (name, label, ph, w) { return '<label' + (w ? '' : ' class="grow"') + '>' + label + '<input class="pf-input" name="' + name + '" value="' + esc(v[name] || '') + '"' + (ph ? ' placeholder="' + ph + '"' : '') + (w ? ' style="width:' + w + '"' : '') + '></label>'; };
+    h += '<div class="ph-box"><img class="ph-prev" id="phPrev" alt="The part of the photo you boxed"' + (PH.prev ? ' src="' + PH.prev + '"' : '') + '>' +
+      '<form class="sc-form ph-form" data-form="phq" style="margin:0">' +
+      '<label>Question<input class="pf-input" name="q" value="' + esc(v.q || '') + '" placeholder="e.g. Q3(b)" maxlength="20" style="width:7rem" required></label>' +
+      '<label class="grow">Topic<select class="pf-select" name="t">' + phTopicOpts(who, PH.subj, v.t) + '</select></label>' +
+      '<label>Marks<input class="pf-input" name="m" type="number" min="0" step="1" style="width:4.5rem" value="' + esc(v.m || '') + '" required></label>' +
+      '<label>Out of<input class="pf-input" name="x" type="number" min="1" step="1" style="width:4.5rem" value="' + esc(v.x || '') + '" required></label>' +
+      '<label>Mistake<select class="pf-select" name="w">' + Object.keys(QL.why).map(function (k) { return '<option value="' + k + '"' + (k === v.w ? ' selected' : '') + '>' + esc(QL.why[k]) + '</option>'; }).join('') + '</select></label>' +
+      '<details class="ph-opt" data-keep="phopt"' + (KEEP.phopt ? ' open' : '') + '><summary>Add your answer and notes (optional)</summary><div class="sc-form">' +
+      '<label class="grow">My answer<textarea class="pf-input" name="a" maxlength="300">' + esc(v.a || '') + '</textarea></label>' +
+      '<label class="grow">Correct answer<textarea class="pf-input" name="c" maxlength="300">' + esc(v.c || '') + '</textarea></label>' +
+      '<label class="grow" style="flex-basis:100%">What went wrong, and what to do next time<textarea class="pf-input" name="f" maxlength="400">' + esc(v.f || '') + '</textarea></label>' +
+      '<label class="grow" style="flex-basis:100%">The question in words, if the photo is hard to read<textarea class="pf-input" name="pr" maxlength="400">' + esc(v.pr || '') + '</textarea></label></div></details>' +
+      '<div class="ph-act"><button class="pf-btn" type="submit"' + (PH.busy ? ' disabled' : '') + '>' + (PH.busy ? 'Saving…' : 'Save this question') + '</button><button type="button" class="pf-btn ghost" data-act="phclear">Clear the box</button></div></form></div>';
+  }
+  return h + (PH.msg ? '<div class="sc-msg" id="phMsg" role="status">' + esc(PH.msg) + '</div>' : '') + '</div>';
+}
+// The add-a-question card's contents: the photo route first, typing it in second (hidden while a photo is open).
+function qAddInner(who) {
+  var live = phLive(who) && phOn(who);
+  return phHtml(who) + (live ? '' : (phOn(who) ? '<h3 class="ph-or">Or type it in</h3>' : '<p class="pf-note">For papers marked at school or at home. It appears in the list with the rest.</p>') +
+    '<form class="sc-form" data-form="myq"><label>Subject<select class="pf-select" name="subj">' + phSubjects(who).map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></label>' +
+    '<label class="grow">Paper<input class="pf-input" name="paper" placeholder="' + (who === 'a' ? 'e.g. Chemistry Unit 1 · June 2024' : 'e.g. Year 7 homework, week 10') + '" maxlength="60" required></label>' +
+    '<label>Question<input class="pf-input" name="q" placeholder="e.g. Q14(b)" maxlength="20" style="width:7rem" required></label>' +
+    '<label>Topic<select class="pf-select" name="t">' + Object.keys(QL.topics).filter(function (k) { return QL.topics[k].who === who; }).map(function (k) { return '<option value="' + k + '">' + esc(QL.topics[k].subj + ' · ' + QL.topics[k].n) + '</option>'; }).join('') + '</select></label>' +
+    '<label>Marks<input class="pf-input" name="m" type="number" min="0" step="1" style="width:4.5rem" required></label><label>Out of<input class="pf-input" name="x" type="number" min="1" step="1" style="width:4.5rem" required></label>' +
+    '<label>Mistake<select class="pf-select" name="w">' + Object.keys(QL.why).map(function (k) { return '<option value="' + k + '">' + esc(QL.why[k]) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="grow" style="flex-basis:100%">The question<textarea class="pf-input" name="pr" maxlength="400" required></textarea></label>' +
+    '<label class="grow">My answer<textarea class="pf-input" name="a" maxlength="300"></textarea></label><label class="grow">Correct answer<textarea class="pf-input" name="c" maxlength="300"></textarea></label>' +
+    '<label class="grow" style="flex-basis:100%">What went wrong, and what to do next time<textarea class="pf-input" name="f" maxlength="400"></textarea></label>' +
+    '<button class="pf-btn" type="submit">Add to the log</button></form><div class="sc-msg" id="myqMsg"></div>');
+}
+function rAdd() { var el = document.getElementById('qAdd'); if (!el) return; el.innerHTML = qAddInner(qStu()); phPaint(); }
+function phLoad(file, w) {
+  if (!file || !phOn(w)) return;
+  var keep = phLive(w) ? PH : null;
+  var ph = PH = { who: w, src: null, boxes: [], cur: null, prev: null, vals: keep ? keep.vals : {}, paper: keep ? keep.paper : '', subj: keep ? keep.subj : phSubjects(w)[0], busy: true, msg: 'Opening the photo…' };
+  rAdd();
+  var url = URL.createObjectURL(file), im = new Image();
+  im.onload = function () {
+    URL.revokeObjectURL(url); if (PH !== ph) return;
+    var k = Math.min(1, PH_SRC_MAX / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    ph.src = c; ph.busy = false; ph.msg = ''; rAdd();
+    var cv = document.getElementById('phCv'); if (cv && cv.scrollIntoView) cv.scrollIntoView({ block: 'nearest' });
+  };
+  im.onerror = function () { URL.revokeObjectURL(url); if (PH !== ph) return; ph.busy = false; ph.msg = 'That photo could not be opened here. Try a JPEG or PNG photo, or take a screenshot of the page and choose that.'; rAdd(); };
+  im.src = url;
+}
+function phCss(name, fb) { var v = ''; try { v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); } catch (e) { v = ''; } return v || fb; }
+function phDraw() {
+  var cv = document.getElementById('phCv'); if (!cv || !PH || !PH.src || !PH.k) return;
+  var S = PH.src, k = PH.k, dpr = cv.width / (S.width * k), x = cv.getContext('2d'), gold = phCss('--pf-gold-hi', '#e4c785');
+  x.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); x.drawImage(S, 0, 0);
+  var lw = 2 / k, font = Math.round(13 / k);
+  PH.boxes.forEach(function (b) {
+    x.fillStyle = 'rgba(10,22,49,.28)'; x.fillRect(b.x, b.y, b.w, b.h);
+    x.strokeStyle = phCss('--pf-ok', '#46c391'); x.lineWidth = lw; x.strokeRect(b.x, b.y, b.w, b.h);
+    x.font = '600 ' + font + 'px system-ui, sans-serif'; var tw = x.measureText(b.q).width + 10 / k;
+    x.fillStyle = '#0a1631'; x.fillRect(b.x, b.y, tw, font * 1.5); x.fillStyle = '#ffffff'; x.fillText(b.q, b.x + 5 / k, b.y + font * 1.12);
+  });
+  var c = PH.cur; if (!c) return;
+  x.fillStyle = 'rgba(5,12,30,.5)'; x.beginPath(); x.rect(0, 0, S.width, S.height); x.rect(c.x, c.y, c.w, c.h); x.fill('evenodd');
+  x.strokeStyle = gold; x.lineWidth = 2.5 / k; x.strokeRect(c.x, c.y, c.w, c.h);
+}
+function phPaint() {
+  var cv = document.getElementById('phCv'); if (!cv || !PH || !PH.src) return;
+  var S = PH.src, W = cv.parentNode.clientWidth || 600, maxH = Math.max(280, (window.innerHeight || 800) * 0.7);
+  var dw = Math.min(W, maxH * S.width / S.height), dh = dw * S.height / S.width, dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.style.width = Math.round(dw) + 'px'; cv.style.height = Math.round(dh) + 'px'; cv.width = Math.round(dw * dpr); cv.height = Math.round(dh * dpr);
+  PH.k = Math.round(dw) / S.width;
+  phDraw();
+  if (PH.cur && !PH.prev) { PH.prev = phCrop(PH.cur, 640).toDataURL('image/jpeg', 0.85); var pv = document.getElementById('phPrev'); if (pv) pv.src = PH.prev; }
+  var pt = function (ev) { var r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(S.width, (ev.clientX - r.left) / PH.k)), y: Math.max(0, Math.min(S.height, (ev.clientY - r.top) / PH.k)) }; };
+  cv.onpointerdown = function (ev) {
+    if (ev.button > 0 || PH.busy) return; ev.preventDefault();
+    try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* older browsers */ }
+    var p = pt(ev); PH.drag = { x: p.x, y: p.y, was: PH.cur }; PH.cur = { x: p.x, y: p.y, w: 0, h: 0 }; phDraw();
+  };
+  cv.onpointermove = function (ev) {
+    if (!PH.drag) return; var p = pt(ev), d = PH.drag;
+    PH.cur = { x: Math.min(p.x, d.x), y: Math.min(p.y, d.y), w: Math.abs(p.x - d.x), h: Math.abs(p.y - d.y) }; phDraw();
+  };
+  cv.onpointerup = cv.onpointercancel = function () {
+    if (!PH.drag) return; var d = PH.drag; PH.drag = null;
+    if (PH.cur.w * PH.k < 14 || PH.cur.h * PH.k < 14) { PH.cur = d.was; return phDraw(); }   // a tap, not a box: keep the box there was
+    PH.prev = null; PH.msg = ''; rAdd();
+    var bx = document.querySelector('.ph-box'); if (bx && bx.scrollIntoView) bx.scrollIntoView({ block: 'nearest' });
+    var f = document.querySelector('.ph-form [name="q"]'); if (f && !f.value && window.innerWidth > 600) f.focus({ preventScroll: true });
+  };
+}
+// The boxed part of the photo, shrunk so its longer side is at most `max` pixels, on white.
+function phCrop(b, max) {
+  var k = Math.min(1, max / Math.max(b.w, b.h)), c = document.createElement('canvas'), x;
+  c.width = Math.max(1, Math.round(b.w * k)); c.height = Math.max(1, Math.round(b.h * k)); x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(PH.src, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height); return c;
+}
+function phBlob(b) {
+  function enc(max, q) { return new Promise(function (ok) { phCrop(b, max).toBlob(ok, 'image/jpeg', q); }); }
+  return enc(PH_OUT_MAX, 0.85).then(function (bl) { return bl && bl.size <= PH_MAX_BYTES ? bl : enc(PH_OUT_MAX, 0.7); })
+    .then(function (bl) { return bl && bl.size <= PH_MAX_BYTES ? bl : enc(1200, 0.7); });
+}
+var PH_ERR = { too_large: 'That part of the photo is too big to save. Draw a smaller box, or save it as two questions.', too_many_photos: 'There are 300 photos saved already, the most allowed. Delete some questions you added before adding more.',
+  not_an_image: 'That photo could not be saved. Try another photo.', read_only: 'This sign-in can look but not change anything.', not_your_child: 'This sign-in can look but not change anything.' };
+function phSave(g) {
+  var ph = PH, who = ph && ph.who, s = STU[who]; if (!ph || !ph.cur || ph.busy || !s) return;
+  var qq = g('q'), qm = Number(g('m')), qx = Number(g('x')), label = String(ph.paper || '').trim();
+  var bad = !label ? 'Type the name of the paper at the top first, so the question is listed under it.' : !qq ? 'Type the question number, for example Q3(b).'
+    : !(qx > 0 && qm >= 0 && qm <= qx && qm === Math.round(qm) && qx === Math.round(qx)) ? 'Marks must be whole numbers between 0 and the maximum.'
+    : myQs().some(function (z) { return qWho(z) === who && z.paperLabel === label && z.q === qq; }) ? qq + ' from ' + label + ' is already in the list.' : '';
+  if (bad) { ph.msg = bad; rAdd(); var pa = document.getElementById(label ? 'phMsg' : 'phPaper'); if (pa && pa.focus) pa.focus(); return; }
+  var box = ph.cur, vals = { q: qq, t: g('t'), m: qm, x: qx, w: g('w'), a: g('a'), c: g('c'), f: g('f'), pr: g('pr') };
+  ph.busy = true; ph.msg = 'Saving…'; rAdd();
+  phBlob(box).then(function (blob) {
+    if (!blob) throw new Error('not_an_image');
+    var c = phCrop(box, PH_OUT_MAX);
+    return fetch('/api/photos?studentId=' + encodeURIComponent(s.id) + '&w=' + c.width + '&h=' + c.height, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'image/jpeg', accept: 'application/json' }, body: blob })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.id) throw new Error(j.error || ('HTTP ' + r.status)); return j.id; }); });
+  }).then(function (img) {
+    var mq = myQs().slice();
+    mq.push({ id: uid(), p: 'mine', who: who, paperLabel: label, subj: ph.subj, q: qq, s: '', t: vals.t, m: qm, x: qx, w: [vals.w], pr: vals.pr, a: vals.a, c: vals.c, e: '', f: vals.f, img: img, added: TODAY });
+    sset('myq', mq);
+    ph.boxes.push({ x: box.x, y: box.y, w: box.w, h: box.h, q: qq });
+    ph.cur = null; ph.prev = null; ph.busy = false; ph.vals = { t: vals.t, w: vals.w };
+    ph.msg = 'Saved ' + qq + '. It is now in the list below.';
+    refresh();
+    var cv = document.getElementById('phCv'); if (cv && cv.scrollIntoView) cv.scrollIntoView({ block: 'nearest' });   // back to the photo for the next box
+  }, function (e) {
+    ph.busy = false; ph.msg = PH_ERR[e.message] || 'Could not save the photo (' + e.message + '). Check the connection and try again.'; rAdd();
+  });
+}
+function phRotate() {
+  var S = PH.src, c = document.createElement('canvas'), x, H = S.height;
+  c.width = S.height; c.height = S.width; x = c.getContext('2d'); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(S, 0, 0);
+  var turn = function (b) { return b && { x: H - b.y - b.h, y: b.x, w: b.h, h: b.w, q: b.q }; };
+  PH.boxes = PH.boxes.map(turn); PH.cur = turn(PH.cur); PH.src = c; PH.prev = null; rAdd();
+}
+function phClick(a) {
+  if (a.indexOf('ph') !== 0 || !PH) return false;
+  if (a === 'phdone') { PH = null; rAdd(); return true; }
+  if (PH.busy) return true;
+  if (a === 'phrot' && PH.src) { phRotate(); return true; }
+  if (a === 'phwhole' && PH.src) { PH.cur = { x: 0, y: 0, w: PH.src.width, h: PH.src.height }; PH.prev = null; PH.msg = ''; rAdd(); return true; }
+  if (a === 'phclear') { PH.cur = null; PH.prev = null; PH.msg = ''; rAdd(); return true; }
+  return false;
+}
+function phDeletePhoto(q) { if (q && q.img) fetch(photoUrl(q.img), { method: 'DELETE', credentials: 'same-origin' }).catch(function () { /* the nightly clean-up removes it later */ }); }
+var phResizeT = 0;
+window.addEventListener('resize', function () { clearTimeout(phResizeT); phResizeT = setTimeout(function () { if (PH && PH.src && document.getElementById('phCv')) phPaint(); }, 150); });
 R.qlog = function () {
   var el = document.getElementById('t-qlog'), f = qFilters(), who = qStu(), all = stuQs(who), rd = redoState();
   var tofix = all.filter(function (q) { return qStatus(q) !== 'correct'; }), fixed = tofix.filter(function (q) { return rd[qid(q)] === 2; }).length;
@@ -2182,11 +2402,12 @@ R.qlog = function () {
   // Paper, Topic and Mistake offer only what exists in the chosen subject, each with its number of questions.
   var subs = qSubjects(who), inSubj = function (q) { return f.subj === 'all' || qPaper(q).subj === f.subj; }, sq = all.filter(inSubj);
   var pc = {}, tc = {}, wc = {}; sq.forEach(function (q) {
-    pc[q.p] = (pc[q.p] || 0) + 1; tc[q.t] = (tc[q.t] || 0) + 1;
+    pc[qPkey(q)] = (pc[qPkey(q)] || 0) + 1; tc[q.t] = (tc[q.t] || 0) + 1;
     (q.also || []).forEach(function (t) { if (t !== q.t) tc[t] = (tc[t] || 0) + 1; });
     if (qStatus(q) !== 'correct') (q.w || []).forEach(function (w) { wc[w] = (wc[w] || 0) + 1; });
   });
-  var paperOpts = Object.keys(QL.papers).filter(function (k) { return QL.papers[k].who === who && pc[k]; }).map(function (k) { return [k, QL.papers[k].label]; }); if (pc.mine) paperOpts.push(['mine', 'Added by you']);
+  var paperOpts = Object.keys(QL.papers).filter(function (k) { return QL.papers[k].who === who && pc[k]; }).map(function (k) { return [k, QL.papers[k].label]; });
+  phPapers(who).forEach(function (l) { if (pc['mine:' + l]) paperOpts.unshift(['mine:' + l, l + ' (added by you)']); });
   var topicOpts = Object.keys(QL.topics).filter(function (k) { return QL.topics[k].who === who && tc[k]; });
   var whyOpts = Object.keys(QL.why).filter(function (k) { return wc[k]; });
   // a choice that does not exist in this subject (or any more) is dropped rather than silently hiding everything
@@ -2217,19 +2438,9 @@ R.qlog = function () {
     fl + '<details class="pf-card ql-break" data-keep="qbreak"' + (KEEP.qbreak ? ' open' : '') + '><summary>Marks by topic and type of mistake</summary>' + kp + bd + '</details>';
   else h += kp + bd + fl;
 
-  h += '<div class="pf-card"><details class="sc-add"' + (sget('qaddOpen', false) ? ' open' : '') + '><summary>Add a question you got wrong</summary><p class="pf-note">For new papers marked at school or at home. It is saved in this browser and appears in the log with the rest.</p>' +
-    '<form class="sc-form" data-form="myq"><label>Subject<select class="pf-select" name="subj">' + (who === 'a' ? '<option>Chemistry</option><option>Physics</option><option>Maths</option>' : '<option>Maths</option>') + '</select></label>' +
-    '<label class="grow">Paper<input class="pf-input" name="paper" placeholder="' + (who === 'a' ? 'e.g. Chemistry Unit 1 · June 2024' : 'e.g. Year 7 homework, week 10') + '" maxlength="60" required></label>' +
-    '<label>Question<input class="pf-input" name="q" placeholder="e.g. Q14(b)" maxlength="20" style="width:7rem" required></label>' +
-    '<label>Topic<select class="pf-select" name="t">' + Object.keys(QL.topics).filter(function (k) { return QL.topics[k].who === who; }).map(function (k) { return '<option value="' + k + '">' + esc(QL.topics[k].subj + ' · ' + QL.topics[k].n) + '</option>'; }).join('') + '</select></label>' +
-    '<label>Marks<input class="pf-input" name="m" type="number" min="0" step="1" style="width:4.5rem" required></label><label>Out of<input class="pf-input" name="x" type="number" min="1" step="1" style="width:4.5rem" required></label>' +
-    '<label>Mistake<select class="pf-select" name="w">' + Object.keys(QL.why).map(function (k) { return '<option value="' + k + '">' + esc(QL.why[k]) + '</option>'; }).join('') + '</select></label>' +
-    '<label class="grow" style="flex-basis:100%">The question<textarea class="pf-input" name="pr" maxlength="400" required></textarea></label>' +
-    '<label class="grow">My answer<textarea class="pf-input" name="a" maxlength="300"></textarea></label><label class="grow">Correct answer<textarea class="pf-input" name="c" maxlength="300"></textarea></label>' +
-    '<label class="grow" style="flex-basis:100%">What went wrong, and what to do next time<textarea class="pf-input" name="f" maxlength="400"></textarea></label>' +
-    '<button class="pf-btn" type="submit">Add to the log</button></form><div class="sc-msg" id="myqMsg"></div></details></div>';
+  h += '<div class="pf-card"><details class="sc-add"' + (sget('qaddOpen', false) || phLive(who) ? ' open' : '') + '><summary>Add a question you got wrong</summary><div id="qAdd">' + qAddInner(who) + '</div></details></div>';
   el.innerHTML = h;
-  rQList();
+  rQList(); phPaint();
 };
 function chkName(k) { var p = k.split(':'), u = D.alevel.as.concat(D.alevel.a2).filter(function (x) { return x.code === p[0]; })[0]; return u ? u.subj + ' ' + u.unit + ': ' + u.topics[Number(p[1])] : k; }
 
@@ -2712,8 +2923,8 @@ var CHAT_ERR = {
   read_only: 'This account can read chats but not send them.'
 };
 function tutorOn(w) { return !!(ACCT && ACCT.chatConfigured && STU[w] && (IS_PARENT || STU[w].chat)); }
-function qDbRef(q) { var s = STU[qWho(q)]; return s ? s.id + ':' + q.p + '#' + q.q : ''; }
-function findQ(id) { for (var i = 0; i < QL.q.length; i++) if (qid(QL.q[i]) === id) return QL.q[i]; return null; }
+function qDbRef(q) { var s = STU[qWho(q)]; return !s ? '' : q.p === 'mine' ? 'mine:' + mineKey(q) : s.id + ':' + q.p + '#' + q.q; }
+function findQ(id) { var all = allQs(); for (var i = 0; i < all.length; i++) if (qid(all[i]) === id) return all[i]; return null; }
 function stuBySid(sid) { for (var w in STU) if (STU[w].id === sid) return STU[w]; return null; }
 function tutorText(t) {
   var out = '', list = null, para = [];
@@ -2758,7 +2969,7 @@ function renderChat() {
   var h = '<div class="ch-hd"><h2>' + TUTOR_ICON + '<span>AI tutor</span><button type="button" class="ch-x" data-act="chatclose" aria-label="Close the tutor">✕</button></h2>' +
     '<div class="ch-sub"><b>' + esc(q.q) + '</b> · ' + esc(P.label) + (q.x != null ? ' · ' + q.m + ' / ' + q.x : '') + '</div>' +
     '<div class="ch-sub">An AI, not a person · ask about this question, or anything else you are learning · ' + (IS_PARENT ? 'chats are on the Family page' : 'your parent can read these chats') + ' · deleted after 90 days</div>' +
-    '<details class="ch-q"><summary>The question</summary><p>' + esc(q.pr) + '</p><p><b>' + (IS_PARENT && !VIEW ? esc(s.name) + '\'s' : 'Your') + ' answer:</b> ' + esc(q.a || '—') + '</p></details></div>';
+    '<details class="ch-q"' + (q.img ? ' open' : '') + '><summary>The question</summary>' + qImgHtml(q, 'ch') + (q.pr ? '<p>' + esc(q.pr) + '</p>' : '') + (q.a || !q.img ? '<p><b>' + (IS_PARENT && !VIEW ? esc(s.name) + '\'s' : 'Your') + ' answer:</b> ' + esc(q.a || '—') + '</p>' : '') + '</details></div>';
   h += '<div class="ch-body" id="chatBody">';
   if (!c.msgs.length && !c.busy) h += '<div class="ch-m tutor"><span class="who">Tutor</span><p>Hi ' + esc(s.name) + '. Let\'s work through ' + esc(q.q) + ' together. I can give you a hint, explain the idea, or walk you through the full answer. You can ask me about anything else you are learning too. Where would you like to start?</p></div>' +
     '<div class="ch-chips">' + CHIPS.map(function (x) { return '<button type="button" data-act="chatchip" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
@@ -2779,7 +2990,8 @@ function sendChat(text) {
   c.err = ''; c.draft = ''; c.busy = true;
   c.msgs.push({ role: 'student', content: text, mine: true, pending: true }); renderChat();
   var body = c.kind === 'puzzle' ? (c.threadId ? { threadId: c.threadId, message: text, puzzleDone: pzDoneNow(c) } : { studentId: c.sid, puzzle: { ref: c.p.id, title: PZ_AREA[c.p.ar].n + ' · ' + c.p.t, text: c.p.tx, done: pzDoneNow(c) }, message: text })
-    : c.threadId ? { threadId: c.threadId, message: text } : c.kind === 'general' ? { studentId: c.sid, general: true, message: text } : c.kind === 'essay' ? { studentId: c.sid, essay: c.essay.id, message: text } : { studentId: c.sid, paper: c.q.p, q: c.q.q, message: text, topic: qTopic(c.q.t).n };
+    : c.threadId ? { threadId: c.threadId, message: text } : c.kind === 'general' ? { studentId: c.sid, general: true, message: text } : c.kind === 'essay' ? { studentId: c.sid, essay: c.essay.id, message: text }
+    : c.q.p === 'mine' ? { studentId: c.sid, mine: mineKey(c.q), message: text, topic: qTopic(c.q.t).n } : { studentId: c.sid, paper: c.q.p, q: c.q.q, message: text, topic: qTopic(c.q.t).n };
   api('POST', '/api/chat', body).then(function (r) {
     if (CHAT !== c) return;
     c.msgs = c.msgs.filter(function (m) { return !m.pending; }).concat(r.messages || []);
@@ -3730,11 +3942,11 @@ function inlineRedo(w) {
   var q = findQ(id); if (!q) { delete TODAYQ[w]; return ''; }
   var P = qPaper(q), shown = TODAYQ[w + ':show'], sp = spacedAll()[id], chk = sp && redoState()[id] === 2 && sp.n > 0 && sp.n < 3 ? (sp.n >= 2 ? '1-month check' : '1-week check') : sp && sp.l ? 'Second try' : '';
   return '<div class="pf-card td-redo" data-k="' + esc(id) + '"><div class="pf-ch"><div><h2>' + esc(q.q) + ' · ' + esc(P.label) + (chk ? ' <span class="fx-tag u">' + chk + '</span>' : '') + '</h2><p class="pf-note">' + esc(qTopic(q.t).n) + (q.x != null ? ' · ' + q.x + ' marks' : '') + '. Do it on paper first, then check.</p></div><button class="sc-qlink" data-act="tqclose" data-w="' + w + '">Close</button></div>' +
-    '<div class="pr td-pr">' + esc(q.pr) + '</div>' +
+    (q.img ? qImgHtml(q, 'td') : '') + (q.pr || !q.img ? '<div class="pr td-pr">' + esc(q.pr) + '</div>' : '') +
     (shown ? '<div class="sc-ans"><div><span class="sc-lab ok">Correct answer</span>' + esc(q.c || '—') + '</div>' + (q.f ? '<div><span class="sc-lab gold">Remember</span>' + esc(q.f) + '</div>' : '') + '</div>' +
       '<p class="pf-note" style="margin:10px 0 6px">How did it go?</p><div class="sc-form" style="margin:0">' +
       [[0, 'Not yet', 'ghost'], [1, 'Shaky', 'ghost'], [2, 'Got it', '']].map(function (o) { return '<button class="pf-btn ' + o[2] + '" data-act="tqrate" data-w="' + w + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
-      (tutorOn(w) && q.p !== 'mine' ? '<button class="sc-tutor" data-act="chat" data-k="' + esc(id) + '">' + TUTOR_ICON + 'Ask the tutor</button>' : '') + '</div>'
+      (tutorOn(w) ? '<button class="sc-tutor" data-act="chat" data-k="' + esc(id) + '">' + TUTOR_ICON + 'Ask the tutor</button>' : '') + '</div>'
       : '<div class="sc-form" style="margin:10px 0 0"><button class="pf-btn" data-act="tqshow" data-w="' + w + '">I\'ve tried it: show the answer</button></div>') + '</div>';
 }
 // After a redo: not yet or shaky comes back tomorrow; got it comes back in a week, then a month, then it is done.
@@ -5325,6 +5537,7 @@ app.addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return;
   var a = b.getAttribute('data-act'), v = b.getAttribute('data-v');
   if (newClick(a, b, v)) return;
+  if (phClick(a)) return;
   if (a === 'tab') { setTab(b.getAttribute('data-tab'), true); if (kidUI()) window.scrollTo(0, 0); return; }
   if (a === 'retryboot') return boot();
   if (a === 'profedit') { var pw = b.getAttribute('data-w'); PROFOPEN[pw] = !PROFOPEN[pw]; PROFMSG[pw] = ''; return R.profile(); }
@@ -5382,7 +5595,7 @@ app.addEventListener('click', function (ev) {
   if (a === 'ntprint') { try { window.print(); } catch (e) { /* sandboxed preview */ } return; }
   if (a === 'notesgo') { setNF({ u: 'all', k: 'all', t: 'all', mode: 'test' }); ntStart(10); setTab('notes', true); window.scrollTo(0, 0); return; }
   if (a === 'fdone') { var fd = sget('fdone', {}); if (fd[v]) delete fd[v]; else fd[v] = 1; sset('fdone', fd); return refresh(); }
-  if (a === 'qdel') { sset('myq', myQs().filter(function (q) { return qid(q) !== b.getAttribute('data-id'); })); return refresh(); }
+  if (a === 'qdel') { var dq = b.getAttribute('data-id'); myQs().forEach(function (q) { if (qid(q) === dq) phDeletePhoto(q); }); sset('myq', myQs().filter(function (q) { return qid(q) !== dq; })); return refresh(); }
   if (a === 'ics') return makeIcs();
   if (a === 'backup') {
     var out = { app: 'study-companion', v: 1, saved: new Date().toISOString(), data: {} };
@@ -5393,6 +5606,8 @@ app.addEventListener('click', function (ev) {
 app.addEventListener('change', function (ev) {
   var t = ev.target, a = t.getAttribute && t.getAttribute('data-act'); if (!a) return;
   if (a === 'view') return setView(t.value);
+  if (a === 'phfile') { var pf = t.files && t.files[0]; t.value = ''; return phLoad(pf, qStu()); }
+  if (a === 'phsubj' && PH) { PH.subj = t.value; PH.vals.t = ''; return rAdd(); }
   if (a === 'pzsel') return pzChange(t);
   if (a === 'smsel') return smClick('smsel', t, t.value);
   if (a === 'chatpick' && CHAT && CHAT.kind === 'general') return openAskChat(CHAT.w, t.value || null, !t.value);
@@ -5424,6 +5639,7 @@ app.addEventListener('submit', function (ev) {
   var f = ev.target, kind = f.getAttribute('data-form'); if (!kind) return; ev.preventDefault();
   var fd = new FormData(f), g = function (k) { return String(fd.get(k) || '').trim(); };
   if (kind === 'chat') return sendChat(g('m'));
+  if (kind === 'phq') return phSave(g);
   if (newSubmit(kind, f, fd, g)) return;
   if (kind === 'profile') return saveProfile(f, fd, g);
   if (kind === 'goals') {
@@ -5460,7 +5676,7 @@ app.addEventListener('submit', function (ev) {
     if (!(qx > 0 && qm >= 0 && qm <= qx)) { document.getElementById('myqMsg').textContent = 'Marks must be between 0 and the maximum.'; return; }
     var mq = myQs(), lbl = g('paper'), qq = g('q');
     if (allQs().some(function (z) { return z.p === 'mine' && qWho(z) === qStu() && z.paperLabel === lbl && z.q === qq; })) { document.getElementById('myqMsg').textContent = 'That question is already in the log.'; return; }
-    mq.push({ p: 'mine', who: qStu(), paperLabel: lbl, subj: g('subj'), q: qq, s: '', t: g('t'), m: qm, x: qx, w: [g('w')], pr: g('pr'), a: g('a'), c: g('c'), e: '', f: g('f'), added: TODAY });
+    mq.push({ id: uid(), p: 'mine', who: qStu(), paperLabel: lbl, subj: g('subj'), q: qq, s: '', t: g('t'), m: qm, x: qx, w: [g('w')], pr: g('pr'), a: g('a'), c: g('c'), e: '', f: g('f'), added: TODAY });
     sset('myq', mq);
   } else if (kind === 'log') {
     var mn = Math.round(Number(g('min'))); if (!(mn > 0 && mn <= 600)) return;
@@ -5468,7 +5684,7 @@ app.addEventListener('submit', function (ev) {
   }
   refresh();
 });
-app.addEventListener('input', function (ev) { var ct = ev.target; if (ct.classList && ct.classList.contains('kk-in')) return pzInputEv(ct); if (ct.getAttribute && ct.getAttribute('data-cc')) { var cl = ct.form && ct.form.querySelector('.ap-cc[data-for="' + ct.name + '"]'); if (cl) cl.textContent = ct.value.length + ' / ' + ct.getAttribute('data-cc'); } if (ct.getAttribute && ct.getAttribute('data-wc')) { var wl = ct.form && ct.form.querySelector('.ap-cc[data-wfor="' + ct.name + '"]'); if (wl) wl.textContent = wc(ct.value) + ' words'; } if (ev.target.id === 'qSearch') { sset('qtext', ev.target.value); QMORE = QPAGE; rQList(); } if (ev.target.id === 'chatIn' && CHAT) CHAT.draft = ev.target.value; if (ev.target.classList && ev.target.classList.contains('sm-sprin')) smTyped(ev.target); });
+app.addEventListener('input', function (ev) { var ct = ev.target; if (PH && ct.getAttribute) { if (ct.getAttribute('data-ph') === 'paper') PH.paper = ct.value; else if (ct.form && ct.form.getAttribute('data-form') === 'phq') PH.vals[ct.name] = ct.value; } if (ct.classList && ct.classList.contains('kk-in')) return pzInputEv(ct); if (ct.getAttribute && ct.getAttribute('data-cc')) { var cl = ct.form && ct.form.querySelector('.ap-cc[data-for="' + ct.name + '"]'); if (cl) cl.textContent = ct.value.length + ' / ' + ct.getAttribute('data-cc'); } if (ct.getAttribute && ct.getAttribute('data-wc')) { var wl = ct.form && ct.form.querySelector('.ap-cc[data-wfor="' + ct.name + '"]'); if (wl) wl.textContent = wc(ct.value) + ' words'; } if (ev.target.id === 'qSearch') { sset('qtext', ev.target.value); QMORE = QPAGE; rQList(); } if (ev.target.id === 'chatIn' && CHAT) CHAT.draft = ev.target.value; if (ev.target.classList && ev.target.classList.contains('sm-sprin')) smTyped(ev.target); });
 app.addEventListener('keydown', function (ev) {
   if (ev.target.id === 'chatIn' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); sendChat(ev.target.value); }
   else if (ev.key === 'Escape' && CHAT) closeChat();

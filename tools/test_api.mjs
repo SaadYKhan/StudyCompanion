@@ -263,6 +263,58 @@ try {
   const row = left[0].results[0];
   check("the daily clean-up deletes chats older than 90 days and keeps recent ones", row.m === 0 && row.t === 0 && row.keep > 0, JSON.stringify(row));
 
+  // ---- photos of questions a child adds: own record only, images only, size and count limits; the tutor sees them ----
+  const jpeg = (n) => { const b = new Uint8Array(n); b.set([0xff, 0xd8, 0xff, 0xe0]); for (let i = 4; i < n; i++) b[i] = i % 251; return b; };
+  const upload = (tok, sid, body, type = "image/jpeg", origin = base) =>
+    fetch(base + "/api/photos?studentId=" + sid + "&w=800&h=400", { method: "POST", headers: { "cf-access-jwt-assertion": tok, "content-type": type, origin }, body });
+  const getPhoto = (tok, id) => fetch(base + "/api/photos/" + id, { headers: { "cf-access-jwt-assertion": tok } });
+  const u1 = await upload(kid, "s2", jpeg(5000)), p1 = await u1.json();
+  check("a child can add a photo of a question to their own record", u1.status === 200 && /^ph_[a-f0-9]{16}$/.test(p1.id) && p1.bytes === 5000, JSON.stringify(p1));
+  check("a child cannot add a photo to a sibling's record", (await upload(kid, "s1", jpeg(500))).status === 403);
+  check("a photo sent from another site is refused", (await upload(kid, "s2", jpeg(500), "image/jpeg", "https://evil.example")).status === 403);
+  check("something that is not an image is refused", (await upload(kid, "s2", new TextEncoder().encode("<script>alert(1)</script>"))).status === 415 &&
+    (await upload(kid, "s2", jpeg(500), "text/html")).status === 415);
+  check("a photo over the size limit is refused", (await upload(kid, "s2", jpeg(720_000))).status === 413);
+  const g1 = await getPhoto(kid, p1.id), gb = new Uint8Array(await g1.arrayBuffer());
+  check("the child gets the photo back exactly, served so it can't run as a page", g1.status === 200 && g1.headers.get("content-type") === "image/jpeg" &&
+    g1.headers.get("x-content-type-options") === "nosniff" && /sandbox/.test(g1.headers.get("content-security-policy") || "") && gb.length === 5000 && gb[4999] === 4999 % 251);
+  check("a parent can see their child's photo", (await getPhoto(parent, p1.id)).status === 200);
+  check("someone in another family cannot see it", (await getPhoto(await token({ email: "other@test.local" }), p1.id)).status === 404);
+  const sp = await (await upload(parent, "s1", jpeg(3000))).json();
+  check("a child cannot see or delete a sibling's photo", (await getPhoto(kid, sp.id)).status === 404 && (await call("/api/photos/" + sp.id, kid, { method: "DELETE" })).status === 404);
+  d1(["--command", "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 300) INSERT INTO photos (id, student_id, mime, bytes, data) SELECT printf('ph_%016x', i), 's2', 'image/jpeg', 4, '/9j/' FROM n"]);
+  check("a child can keep at most 300 photos", (await upload(kid, "s2", jpeg(500))).status === 409);
+  d1(["--command", "DELETE FROM photos WHERE student_id = 's2' AND bytes = 4"]);
+
+  // the tutor gets an added question with its photo, and only a photo from that child's own record
+  await put("/api/progress/s1/myq", parent, [{ id: "mq1", p: "mine", who: "a", paperLabel: "Chemistry test, December", subj: "Chemistry", q: "Q3(b)", t: "x", m: 1, x: 4, w: ["method"], pr: "", a: "", c: "", f: "", img: sp.id }]);
+  const mr = await post("/api/chat", parent, { studentId: "s1", mine: "mq1", message: "Why did I lose marks?", topic: "Moles" });
+  const mt = claudeCalls.filter((c) => c.kind === "tutor").pop(), m0 = mt.body.messages[0].content, msys = JSON.stringify(mt.body.system);
+  check("the tutor gets an added question with its photo", mr.status === 200 && Array.isArray(m0) && m0[0].type === "image" && m0[0].source.media_type === "image/jpeg" &&
+    m0[0].source.data === Buffer.from(jpeg(3000)).toString("base64") && msys.includes("added it themselves") && msys.includes("Q3(b)") && msys.includes("photo"), JSON.stringify(mr.body));
+  const mr2 = await post("/api/chat", parent, { threadId: mr.body.threadId, message: "Is it 0.25 mol?" });
+  const mt2 = claudeCalls.filter((c) => c.kind === "tutor").pop();
+  check("follow-ups keep the photo in the conversation (in the cached part)", mr2.status === 200 && mt2.body.messages.length === 3 && mt2.body.messages[0].content[0].type === "image" &&
+    mt2.body.messages[2].content[0].cache_control);
+  const mth = (await call("/api/chat/threads?studentId=s1", parent)).body.threads.find((t) => t.id === mr.body.threadId);
+  check("the chat is filed under the added question", mth && mth.context_kind === "mine" && mth.context_ref === "mine:mq1" && mth.title === "Chemistry test, December · Q3(b)", JSON.stringify(mth));
+  check("an added question that isn't saved is refused", (await post("/api/chat", parent, { studentId: "s1", mine: "nope", message: "hi" })).body.error === "question_not_found");
+  await put("/api/progress/s1/myq", parent, [{ id: "mq1", p: "mine", who: "a", paperLabel: "Chemistry test, December", subj: "Chemistry", q: "Q3(b)", m: 1, x: 4, w: [], img: sp.id },
+    { id: "mq2", p: "mine", who: "a", paperLabel: "Maths test", subj: "Maths", q: "Q1", m: 0, x: 2, w: [], pr: "Solve 2x + 3 = 11", img: p1.id }]);
+  await post("/api/chat", parent, { studentId: "s1", mine: "mq2", message: "Help with this" });
+  const mt3 = claudeCalls.filter((c) => c.kind === "tutor").pop(), c3 = mt3.body.messages[0].content;
+  check("a photo from another child's record is never sent to the tutor", (Array.isArray(c3) ? c3 : [c3]).every((c) => c.type !== "image") && JSON.stringify(mt3.body.system).includes("Solve 2x + 3 = 11"));
+
+  // deleting, and the nightly clean-up of photos no question uses
+  check("the child can delete their own photo", (await call("/api/photos/" + p1.id, kid, { method: "DELETE" })).status === 200 && (await getPhoto(kid, p1.id)).status === 404);
+  d1(["--command", "INSERT INTO photos (id, student_id, mime, bytes, data, created_at) VALUES ('ph_00000000000000aa', 's1', 'image/jpeg', 4, '/9j/', datetime('now', '-3 days')); " +
+    "UPDATE photos SET created_at = datetime('now', '-3 days') WHERE id = '" + sp.id + "'"]);
+  const sch3 = await fetch(base + "/cdn-cgi/handler/scheduled?cron=17+2+*+*+*");
+  if (!sch3.ok) await fetch(base + "/__scheduled?cron=17+2+*+*+*");
+  await new Promise((r) => setTimeout(r, 500));
+  const phLeft = JSON.parse(execFileSync(W, ["d1", "execute", "studycompanion-db", "--local", "--json", "--command", "SELECT id FROM photos WHERE student_id = 's1'"], { stdio: "pipe" }).toString())[0].results.map((x) => x.id);
+  check("the nightly clean-up removes old photos no question uses, and keeps the rest", phLeft.length === 1 && phLeft[0] === sp.id, JSON.stringify(phLeft));
+
   // ---- essay feedback: the tutor reads the saved draft and comments without writing ----
   await put("/api/progress/s1/apps", parent, { a: { essays: [{ id: "e1", title: "Personal essay", text: "When I first looked through a telescope at Saturn, I was nine.", lim: 650 }] } });
   const er = await post("/api/chat", parent, { studentId: "s1", essay: "e1", message: "Is the opening strong?" });

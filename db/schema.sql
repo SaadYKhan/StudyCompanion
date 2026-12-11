@@ -190,3 +190,18 @@ INSERT INTO schema_version (version) SELECT 4 WHERE NOT EXISTS (SELECT 1 FROM sc
 
 INSERT INTO schema_version (version) SELECT 5 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 5);
 INSERT INTO schema_version (version) SELECT 6 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 6);
+
+-- Photos of questions a child adds (only the cropped question, never the whole page).
+CREATE TABLE IF NOT EXISTS photos (
+  id         TEXT PRIMARY KEY,
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  added_by   TEXT REFERENCES users(id) ON DELETE SET NULL,
+  mime       TEXT NOT NULL,
+  bytes      INTEGER NOT NULL,
+  width      INTEGER,
+  height     INTEGER,
+  data       TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_photos_student ON photos(student_id);
+INSERT INTO schema_version (version) SELECT 7 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 7);
