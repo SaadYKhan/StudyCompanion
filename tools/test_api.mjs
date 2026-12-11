@@ -305,15 +305,24 @@ try {
   const mt3 = claudeCalls.filter((c) => c.kind === "tutor").pop(), c3 = mt3.body.messages[0].content;
   check("a photo from another child's record is never sent to the tutor", (Array.isArray(c3) ? c3 : [c3]).every((c) => c.type !== "image") && JSON.stringify(mt3.body.system).includes("Solve 2x + 3 = 11"));
 
+  // a question on a marked paper can carry a photo too (question_results.extra.img); the tutor gets it
+  d1(["--command", "UPDATE question_results SET extra = '{\"img\":\"" + sp.id + "\"}' WHERE id = 's1:c24#" + mq.q + "'"]);
+  await post("/api/chat", parent, { studentId: "s1", paper: "c24", q: mq.q, message: "Show me the diagram again" });
+  const mt4 = claudeCalls.filter((c) => c.kind === "tutor").pop(), c4 = mt4.body.messages[0].content;
+  check("the tutor gets the photo of a marked paper's question", Array.isArray(c4) && c4[0].type === "image" && JSON.stringify(mt4.body.system).includes("photo of this question"));
+  d1(["--command", "UPDATE question_results SET extra = NULL WHERE id = 's1:c24#" + mq.q + "'"]);
+
   // deleting, and the nightly clean-up of photos no question uses
   check("the child can delete their own photo", (await call("/api/photos/" + p1.id, kid, { method: "DELETE" })).status === 200 && (await getPhoto(kid, p1.id)).status === 404);
   d1(["--command", "INSERT INTO photos (id, student_id, mime, bytes, data, created_at) VALUES ('ph_00000000000000aa', 's1', 'image/jpeg', 4, '/9j/', datetime('now', '-3 days')); " +
+    "INSERT INTO photos (id, student_id, mime, bytes, data, created_at) VALUES ('ph_00000000000000bb', 's1', 'image/jpeg', 4, '/9j/', datetime('now', '-3 days')); " +
+    "UPDATE question_results SET extra = '{\"img\":\"ph_00000000000000bb\"}' WHERE id = 's1:c24#" + mq.q + "'; " +
     "UPDATE photos SET created_at = datetime('now', '-3 days') WHERE id = '" + sp.id + "'"]);
   const sch3 = await fetch(base + "/cdn-cgi/handler/scheduled?cron=17+2+*+*+*");
   if (!sch3.ok) await fetch(base + "/__scheduled?cron=17+2+*+*+*");
   await new Promise((r) => setTimeout(r, 500));
   const phLeft = JSON.parse(execFileSync(W, ["d1", "execute", "studycompanion-db", "--local", "--json", "--command", "SELECT id FROM photos WHERE student_id = 's1'"], { stdio: "pipe" }).toString())[0].results.map((x) => x.id);
-  check("the nightly clean-up removes old photos no question uses, and keeps the rest", phLeft.length === 1 && phLeft[0] === sp.id, JSON.stringify(phLeft));
+  check("the nightly clean-up removes old photos no question uses, and keeps the rest", phLeft.length === 2 && phLeft.includes(sp.id) && phLeft.includes("ph_00000000000000bb"), JSON.stringify(phLeft));
 
   // ---- essay feedback: the tutor reads the saved draft and comments without writing ----
   await put("/api/progress/s1/apps", parent, { a: { essays: [{ id: "e1", title: "Personal essay", text: "When I first looked through a telescope at Saturn, I was nine.", lim: 650 }] } });

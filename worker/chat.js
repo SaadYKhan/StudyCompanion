@@ -208,7 +208,8 @@ Their answer: ${q.answer || "(not recorded)"}
 Correct answer / mark scheme: ${q.correct || "(not recorded)"}
 Marker's note on what went wrong: ${q.mistake || "(none)"}
 Marker's advice for next time: ${q.fix || "(none)"}
-${why ? `Kind of mistake: ${why}` : ""}`.trim();
+${why ? `Kind of mistake: ${why}` : ""}${ctx.photo ? `
+Their first message comes with a photo of this question from the marked paper, which may show their own working. Read it carefully, including any graph, diagram or table; it is the authority for the question text. Talk only about the question in the photo.` : ""}`.trim();
 }
 
 // A question the child added themselves (Fix my mistakes → Add a question). It lives in their saved progress
@@ -380,7 +381,9 @@ export async function send(env, who, request, now = Date.now()) {
   turns[turns.length - 1] = { role: last.role, content: [{ type: "text", text: last.content, cache_control: { type: "ephemeral" } }] };
   // A question added from a photo: the tutor sees the photo with the first message in the chat (inside the
   // cached part, so later messages pay the small cache-read price for it rather than the full price).
-  const photo = mine && mine.img ? await photoForTutor(env, s.id, mine.img) : null;
+  // ...and for a marked paper's question, its photo if one was saved with it (extra.img).
+  const qImg = qRow ? (() => { try { return (JSON.parse(qRow.extra || "{}") || {}).img || null; } catch { return null; } })() : null;
+  const photo = mine && mine.img ? await photoForTutor(env, s.id, mine.img) : qImg ? await photoForTutor(env, s.id, qImg) : null;
   if (photo) {
     const t0 = turns[0], c0 = typeof t0.content === "string" ? [{ type: "text", text: t0.content }] : t0.content;
     turns[0] = { role: "user", content: [{ type: "image", source: { type: "base64", media_type: photo.mime, data: photo.data } }, ...c0] };
@@ -391,7 +394,7 @@ export async function send(env, who, request, now = Date.now()) {
     const model = puzzle ? m.puzzle : m.tutor;
     const res = await claude(env, {
       model, ...(puzzle ? PUZZLE_OPTS : TUTOR_OPTS),
-      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : mine ? mineSystem({ mine, student, topic, photo: !!photo }) : tutorSystem({ q: qRow, paper, student, topic }), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : mine ? mineSystem({ mine, student, topic, photo: !!photo }) : tutorSystem({ q: qRow, paper, student, topic, photo: !!photo }), cache_control: { type: "ephemeral" } }],
       messages: turns,
     });
     reply = (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();

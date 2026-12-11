@@ -9,7 +9,9 @@
 //   GET    /api/photos/:id           the image
 //   DELETE /api/photos/:id           remove it (done when the question is deleted)
 //
-// A photo that no saved question points to is removed by the nightly clean-up after two days.
+// A photo can also belong to a question on a marked paper (question_results.extra = {"img": id}); those are
+// added when a paper is marked from photos. A photo that no saved or marked question points to is removed by
+// the nightly clean-up after two days.
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -109,6 +111,12 @@ export async function cleanup(env) {
     let used;
     try { used = new Set((JSON.parse(p ? p.value : "[]") || []).map((q) => q && q.img).filter(Boolean)); }
     catch { continue; }   // can't read the saved questions: delete nothing for this child
+    // photos of questions on marked papers (question_results.extra = {"img": …}) are in use too
+    const marked = (await env.DB.prepare(
+      "SELECT r.extra FROM question_results r JOIN papers pa ON pa.id = r.paper_id WHERE pa.student_id = ? AND r.extra LIKE '%\"img\"%'").bind(k.student_id).all()).results;
+    let bad = false;
+    for (const r of marked) { try { const id = (JSON.parse(r.extra) || {}).img; if (id) used.add(id); } catch { bad = true; } }
+    if (bad) continue;
     const old = (await env.DB.prepare(
       "SELECT id FROM photos WHERE student_id = ? AND created_at < datetime('now', '-2 days')").bind(k.student_id).all()).results;
     const gone = old.map((r) => r.id).filter((id) => !used.has(id));
