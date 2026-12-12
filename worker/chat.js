@@ -274,11 +274,12 @@ export async function usageFor(env, studentId, now) {
   const month = await env.DB.prepare("SELECT COALESCE(SUM(cost_micros), 0) AS c FROM chat_usage WHERE student_id = ? AND day LIKE ?").bind(studentId, t.month + "%").first();
   return { today: (today && today.messages) || 0, todayMicros: (today && today.cost_micros) || 0, monthMicros: (month && month.c) || 0 };
 }
-export async function addUsage(env, studentId, micros, now) {
+// messages: how many chat messages this counts as (flash card checks add cost but not messages)
+export async function addUsage(env, studentId, micros, now, messages = 1) {
   await env.DB.prepare(
-    `INSERT INTO chat_usage (student_id, day, messages, cost_micros) VALUES (?, ?, 1, ?)
-     ON CONFLICT (student_id, day) DO UPDATE SET messages = messages + 1, cost_micros = cost_micros + excluded.cost_micros`)
-    .bind(studentId, dubaiNow(now).day, micros).run();
+    `INSERT INTO chat_usage (student_id, day, messages, cost_micros) VALUES (?, ?, ?, ?)
+     ON CONFLICT (student_id, day) DO UPDATE SET messages = messages + excluded.messages, cost_micros = cost_micros + excluded.cost_micros`)
+    .bind(studentId, dubaiNow(now).day, messages, micros).run();
 }
 const isParentOf = (s) => s && s.role === "parent";
 const canChat = (s) => s && (s.role === "parent" || s.role === "student");

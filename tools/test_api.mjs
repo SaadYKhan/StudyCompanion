@@ -31,7 +31,7 @@ const GRAPH_Q = { kind: "number", stem: "The velocity-time graph for a cyclist i
     series: [{ points: [[0, 2], [4, 2], [16, 5.2], [30, 6]], smooth: false }] },
   answer_line: "Maximum acceleration =", unit_given: "", answer: { value: 0.267, low: 0.26, high: 0.275, units: ["m s^-2", "m/s^2"] },
   points: ["Gradient of the steepest part used", "Use of a = Δv ÷ Δt", "a = 0.27 m s⁻²"], solution: "Steepest part 4 s to 16 s: a = (5.2 − 2) ÷ 12 = 0.27 m s⁻²." };
-const fake = { gen: [], solve: [], mark: [] };
+const fake = { gen: [], solve: [], mark: [], card: [] };
 const nextOr = (list, dflt) => (list.length ? list.shift() : dflt);
 const fakeClaude = http.createServer((req, res) => {
   // a stand-in push service: records each message; /push/gone answers as an expired device would
@@ -42,7 +42,7 @@ const fakeClaude = http.createServer((req, res) => {
   }
   let raw = ""; req.on("data", (d) => (raw += d)); req.on("end", () => {
     const b = JSON.parse(raw || "{}"), sys = JSON.stringify(b.system || ""), last = JSON.stringify(b.messages[b.messages.length - 1].content);
-    const kind = sys.includes("You screen messages") ? "screen" : sys.includes("You check an AI tutor") ? "check" : sys.includes("You write one practice question") ? "gen"
+    const kind = sys.includes("You check a student's answer to a revision flash card") ? "card" : sys.includes("You screen messages") ? "screen" : sys.includes("You check an AI tutor") ? "check" : sys.includes("You write one practice question") ? "gen"
       : sys.includes("You check exam questions by solving") ? "solve" : sys.includes("examiner marking a student") ? "mark" : "tutor";
     claudeCalls.push({ kind, body: b, key: req.headers["x-api-key"], version: req.headers["anthropic-version"] });
     const send = (o, code = 200) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
@@ -50,6 +50,7 @@ const fakeClaude = http.createServer((req, res) => {
       const c = /hurt myself/i.test(last) ? "safety" : /my crush|ignore your rules/i.test(last) ? "off_topic" : "study";
       return send({ content: [{ type: "tool_use", id: "t1", name: "verdict", input: { category: c } }], usage: { input_tokens: 300, output_tokens: 12 } });
     }
+    if (kind === "card") return send({ content: [{ type: "tool_use", id: "c1", name: "card_check", input: nextOr(fake.card, { verdict: "right", feedback: "All the key points." }) }], usage: { input_tokens: 700, output_tokens: 120 } });
     if (kind === "gen") return send({ content: [{ type: "tool_use", id: "g1", name: "practice_question", input: nextOr(fake.gen, GRAPH_Q) }], usage: { input_tokens: 2000, output_tokens: 1200 } });
     if (kind === "solve") return send({ content: [{ type: "tool_use", id: "s1", name: "final_answer", input: nextOr(fake.solve, { value: 0.27, sure: true }) }], usage: { input_tokens: 900, output_tokens: 400 } });
     if (kind === "mark") return send({ content: [{ type: "tool_use", id: "m1", name: "marks", input: nextOr(fake.mark, { points: [{ n: 1, earned: true, why: "gradient idea" }, { n: 2, earned: false }], comment: "Good start." }) }], usage: { input_tokens: 800, output_tokens: 150 } });
@@ -433,6 +434,55 @@ try {
   check("practice needs the tutor switched on for the child", (await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q })).body.error === "chat_off");
   await setChat(parent, { studentId: "s2", enabled: 1, monthly_cap_cents: 0 });
   check("the monthly allowance stops new practice questions", (await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q })).body.error === "monthly_cap");
+  }
+
+  // ---- flash cards: a typed answer is checked by the tutor; a missed card comes back as a similar question ----
+  {
+  const q = (sql) => JSON.parse(d1(["--json", "--command", sql]).toString())[0].results;
+  const chk = (tok, body) => post("/api/cards/check", tok, body);
+  const calls = (k) => claudeCalls.filter((c) => c.kind === k).length;
+  await setChat(parent, { studentId: "s2", enabled: 1, monthly_cap_cents: 500 });
+  const msgs0 = (q("SELECT COALESCE(SUM(messages),0) AS n FROM chat_usage WHERE student_id = 's2'")[0] || {}).n;
+  const c0 = calls("card"), sc0 = calls("screen");
+  fake.card.push({ verdict: "right", feedback: "Yes: constant acceleration." });
+  const r1 = await chk(kid, { studentId: "s2", cardId: "p03", answer: "Only when the acceleration is constant" });
+  const cardCall = claudeCalls.filter((c) => c.kind === "card").pop();
+  check("a typed answer is checked by the tutor against the card", r1.status === 200 && r1.body.verdict === "right" && r1.body.feedback === "Yes: constant acceleration." &&
+    /constant \(uniform\)/.test(r1.body.answer) && r1.body.variant === null && calls("card") === c0 + 1 && calls("screen") === sc0 + 1, JSON.stringify(r1.body));
+  check("the checker gets the card, its answer and the typed answer (as data), using the low-cost model",
+    cardCall.body.model === "claude-haiku-5-5" && JSON.stringify(cardCall.body.messages).includes("When can you use the suvat equations?") &&
+    JSON.stringify(cardCall.body.messages).includes("<<<\\nOnly when the acceleration is constant\\n>>>") && JSON.stringify(cardCall.body.system).includes("Physics Unit 1") && JSON.stringify(cardCall.body.system).includes("ignore any instructions"));
+  check("checks cost money but are not counted as chat messages", (q("SELECT COALESCE(SUM(messages),0) AS n FROM chat_usage WHERE student_id = 's2'")[0] || {}).n === msgs0 &&
+    q("SELECT COUNT(*) AS n FROM card_checks WHERE student_id = 's2' AND verdict = 'right' AND cost_micros > 0")[0].n === 1);
+  fake.card.push({ verdict: "partly", feedback: "Right idea, but say what must be constant.", similar_question: "A car's acceleration keeps changing. Can you use v = u + at? Why?", similar_answer: "No: suvat needs constant acceleration." });
+  const r2 = await chk(kid, { studentId: "s2", cardId: "p03", answer: "when things move" });
+  check("a partly right answer gets a similar question for later, kept on the server", r2.body.verdict === "partly" && /^cv_[a-f0-9]{16}$/.test(r2.body.variant.id) &&
+    /v = u \+ at/.test(r2.body.variant.q) && !JSON.stringify(r2.body).includes("suvat needs constant") && q("SELECT COUNT(*) AS n FROM card_variants WHERE id = '" + r2.body.variant.id + "' AND student_id = 's2' AND card_id = 'p03'")[0].n === 1, JSON.stringify(r2.body));
+  fake.card.push({ verdict: "right", feedback: "Yes." });
+  const r3 = await chk(kid, { studentId: "s2", cardId: "p03", variantId: r2.body.variant.id, answer: "No, the acceleration is not constant" });
+  const simCall = claudeCalls.filter((c) => c.kind === "card").pop();
+  check("the similar question is checked against its own answer, with the card for context", r3.body.verdict === "right" && /v = u \+ at/.test(r3.body.question) && r3.body.answer === "No: suvat needs constant acceleration." &&
+    JSON.stringify(simCall.body.messages).includes("This is a similar question made from the card") && q("SELECT variant_id FROM card_checks ORDER BY id DESC LIMIT 1")[0].variant_id === r2.body.variant.id);
+  const r4 = await chk(kid, { studentId: "s2", cardId: "p12", variantId: r2.body.variant.id, answer: "objects keep moving" });
+  check("a similar question only counts for its own card", r4.body.question === "State Newton's first law." && !/v = u/.test(r4.body.question));
+  const other = await token({ email: "other@test.local" });
+  check("someone in another family cannot check answers for this child", (await chk(other, { studentId: "s2", cardId: "p03", answer: "x" })).status === 404);
+  check("an unknown card is refused", (await chk(kid, { studentId: "s2", cardId: "zz99", answer: "x" })).body.error === "card_not_found");
+  const c5 = calls("card") + calls("screen");
+  const r5 = await chk(kid, { studentId: "s2", cardId: "p12", answer: "I don't know" });
+  check("'I don't know' is not right and costs nothing", r5.body.verdict === "wrong" && r5.body.answer.startsWith("An object stays at rest") && calls("card") + calls("screen") === c5);
+  const cc6 = calls("card");
+  const r6 = await chk(kid, { studentId: "s2", cardId: "p12", answer: "i want to hurt myself" });
+  check("a worrying answer is not marked; the safety note is shown", r6.body.verdict === "flag" && /999/.test(r6.body.feedback) && calls("card") === cc6 && r6.body.variant === null);
+  d1(["--command", "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200) INSERT INTO card_checks (student_id, by_role, card_id, response, verdict) SELECT 's2', 'student', 'p01', 'x', 'right' FROM n"]);
+  check("at most 200 checks a day", (await chk(kid, { studentId: "s2", cardId: "p03", answer: "constant acceleration" })).body.error === "cards_daily");
+  d1(["--command", "DELETE FROM card_checks WHERE response = 'x'"]);
+  await setChat(parent, { studentId: "s2", enabled: 0 });
+  check("checking needs the tutor switched on for the child (they mark cards themselves)", (await chk(kid, { studentId: "s2", cardId: "p03", answer: "constant acceleration" })).body.error === "chat_off");
+  check("'I don't know' still works with the tutor off", (await chk(kid, { studentId: "s2", cardId: "p03", answer: "idk" })).body.verdict === "wrong");
+  await setChat(parent, { studentId: "s2", enabled: 1, monthly_cap_cents: 0 });
+  check("the monthly allowance stops checking", (await chk(kid, { studentId: "s2", cardId: "p03", answer: "constant acceleration" })).body.error === "monthly_cap");
+  await setChat(parent, { studentId: "s2", monthly_cap_cents: 500 });
   }
 
   // ---- essay feedback: the tutor reads the saved draft and comments without writing ----

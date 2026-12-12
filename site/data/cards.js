@@ -4,7 +4,7 @@
    "phr" = mark-scheme phrasing and definitions in mark-scheme wording, "exam" = exam technique. q = front of the card, a = back.
    The Physics and Maths papers come with a formula list, so those cards test when to use a formula,
    definitions and traps rather than memorising equations. Chemistry gives only a periodic table. */
-window.CARDS = {
+(typeof window !== "undefined" ? window : globalThis).CARDS = {   // the API reads the same cards to check answers
   updated: "2026-12-11",
   units: [
     { u: "WPH11", n: "Physics Unit 1", s: "Physics" },
@@ -165,7 +165,7 @@ window.CARDS = {
       q: "Shapes of s and p orbitals, and their energy order.", a: "s is spherical, p is dumbbell-shaped. In the same shell s < p in energy: 2p is higher than 2s." },
     { id: "c19", u: "WCH11", t: "Orbitals and ionisation energy", k: "know",
       q: "Order of filling up to 3d.", a: "1s 2s 2p 3s 3p 4s 3d: 4s fills before 3d, but 4s electrons are lost first when ions form." },
-    { id: "c20", u: "WCH11", t: "Periodic trends", k: "mine", src: "Chemistry Jan 2024 Q1(d)",
+    { id: "c20", u: "WCH11", t: "Periodicity", k: "mine", src: "Chemistry Jan 2024 Q1(d)",
       q: "Atomic radius: down a group, across a period, and at the start of a new period.", a: "Down a group: increases (more shells). Across: decreases (more protons, same shell). A new period (Group 1) starts much larger: one more occupied shell." },
     { id: "c21", u: "WCH11", t: "Bonding", k: "know",
       q: "Define an ionic bond.", a: "The strong electrostatic attraction between oppositely charged ions." },
@@ -333,11 +333,11 @@ window.CARDS = {
     { id: "w15", u: "WPH11", t: "Fluids", k: "phr", q: "Explain why a falling object reaches terminal velocity.", a: "As speed increases, drag increases until drag (plus upthrust) equals the weight. The resultant force is then zero, so there is no acceleration and the velocity is constant." },
     { id: "w16", u: "WPH11", t: "Fluids", k: "phr", q: "Why does a floating object stay where it is?", a: "Upthrust equals its weight, so the resultant force is zero: the forces are balanced." },
     { id: "w17", u: "WPH11", t: "Fluids", k: "phr", q: "State what upthrust equals.", a: "Upthrust equals the weight of fluid displaced." },
-    { id: "w18", u: "WPH11", t: "Forces", k: "phr", q: "A Newton's third law pair: the four things that make it one.", a: "Equal in size, opposite in direction, the same type of force, and acting on different objects." },
+    { id: "w18", u: "WPH11", t: "Newton's laws", k: "phr", q: "A Newton's third law pair: the four things that make it one.", a: "Equal in size, opposite in direction, the same type of force, and acting on different objects." },
     { id: "w19", u: "WPH11", t: "Projectiles", k: "phr", q: "Why is a projectile's horizontal velocity constant?", a: "No horizontal force acts on it (air resistance is negligible), so there is no horizontal acceleration." },
     { id: "w20", u: "WPH11", t: "Materials", k: "phr", q: "Limit of proportionality vs elastic limit.", a: "Limit of proportionality: beyond it, extension is no longer proportional to force. Elastic limit: beyond it, the material does not return to its original length when the force is removed." },
-    { id: "w21", u: "WPH11", t: "Motion", k: "phr", q: "Define a vector quantity.", a: "A quantity with both magnitude and direction. A scalar has magnitude only." },
-    { id: "w22", u: "WPH11", t: "Energy", k: "phr", q: "Why is an efficiency always less than 100%?", a: "Some of the input energy is transferred to the surroundings as wasted thermal energy (and sound), for example through friction." },
+    { id: "w21", u: "WPH11", t: "Forces and vectors", k: "phr", q: "Define a vector quantity.", a: "A quantity with both magnitude and direction. A scalar has magnitude only." },
+    { id: "w22", u: "WPH11", t: "Work, energy and power", k: "phr", q: "Why is an efficiency always less than 100%?", a: "Some of the input energy is transferred to the surroundings as wasted thermal energy (and sound), for example through friction." },
     /* ---------------- Definitions in mark-scheme wording (added 11 Dec 2026) ---------------- */
     { id: "d01", u: "WPH11", t: "Motion and graphs", k: "phr", q: "Distance vs displacement.", a: "Distance: the total length of the path travelled (a scalar). Displacement: the straight-line distance from the start to the end, in a stated direction (a vector). On a winding path, displacement is less than distance." },
     { id: "d02", u: "WPH11", t: "Motion and graphs", k: "phr", q: "Speed vs velocity.", a: "Speed: distance travelled per unit time (a scalar). Velocity: rate of change of displacement, i.e. displacement per unit time, in a stated direction (a vector)." },

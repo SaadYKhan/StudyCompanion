@@ -64,13 +64,13 @@ def install_api(pg, role='parent', student='s_zk'):
                        's_zk': {'profile': {'b': json.loads(json.dumps(PROFILES['b']))}}}, 'puts': [], 'forbidden': [], 'logins': {'s_mk': [], 's_zk': []}, 'n': 0,
           'chat': {'s_mk': {'enabled': False, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500},
                    's_zk': {'enabled': True, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500}},
-          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': [], 'practice': [], 'prac_new': [], 'prac_ans': []}
+          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': [], 'practice': [], 'prac_new': [], 'prac_ans': [], 'card_checks': []}
     visible = list(KIDS) if role == 'parent' else [student]
 
     def me():
         return {'signedIn': True, 'linked': True, 'isParent': role == 'parent', 'user': {'name': 'SYK' if role == 'parent' else None, 'email': 'x@test.local'},
                 'students': [dict(KIDS[k], role=role, papers=0, questions=0, chat=st['chat'][k]['enabled'], puzzleHelp=st['chat'][k]['puzzle_help']) for k in visible],
-                'legacy': {'questions': 246, 'needed': False}, 'chatConfigured': True}
+                'legacy': {'questions': 246, 'needed': False}, 'chatConfigured': not st.get('no_tutor')}
 
     def data():
         codes = {KIDS[k]['code'] for k in visible}
@@ -121,6 +121,15 @@ def install_api(pg, role='parent', student='s_zk'):
                 q['attempt'] = {'marks': mk, 'max': mx, 'by': 'parent' if role == 'parent' else 'student', 'at': '2026-11-26 10:01:00', 'response': b,
                                 'points': [{'text': 'Point %d' % (i + 1), 'earned': i < mk, 'why': ''} for i in range(mx)], 'comment': 'Marked.', 'flag': None}
                 out = {'attempt': q['attempt'], 'answer': {'display': {'number': '0.267 m s⁻²', 'choice': 'C', 'text': ''}[pub['kind']], 'points': ['Point 1'], 'solution': '1. Use the steepest part.\n2. a = 0.27 m s⁻²'}}
+        elif path == 'api/cards/check' and req.method == 'POST':
+            b = json.loads(req.post_data or '{}'); st['card_checks'].append(b)
+            a = (b.get('answer') or '').lower()
+            if b.get('studentId') not in visible: out, code = {'error': 'not_found'}, 404
+            elif st.get('cards_off') and "don't know" not in a: out, code = {'error': 'chat_off'}, 403
+            else:
+                verdict = 'wrong' if "don't know" in a else 'right' if 'ok' in a else 'partly' if 'half' in a else 'wrong'
+                var = None if verdict == 'right' or "don't know" in a else {'id': 'cv_%016x' % len(st['card_checks']), 'q': 'SIMILAR to ' + b['cardId']}
+                out = {'verdict': verdict, 'feedback': 'FB ' + verdict, 'answer': ('Similar answer' if b.get('variantId') else 'Card answer'), 'variant': var}
         elif path == 'api/practice' and req.method == 'GET':
             sid = re.search(r'studentId=([\w-]+)', req.url).group(1)
             if sid not in visible: out, code = {'error': 'not_found'}, 404
@@ -478,7 +487,8 @@ try:
                 pg.click('[data-act="qsoon"][data-v="a:0"]'); pg.wait_for_timeout(400)
                 if not pg.inner_text('#qCount').startswith('60 of'):
                     fails.append('Physics redo link did not open the 60 lost parts: ' + pg.inner_text('#qCount'))
-                # key notes: self-test flips, grades, re-queues a missed card, saves, and survives a reload
+                # key notes, marked by hand (no tutor to check answers): flips, grades, re-queues a missed card, saves, survives a reload
+                store['no_tutor'] = True; pg.reload(); pg.wait_for_timeout(500)
                 go(pg, 'notes'); pg.wait_for_timeout(300)
                 if '214' not in pg.inner_text('#t-notes') or 'Mark-scheme phrases' not in pg.inner_text('#t-notes'):
                     fails.append('key notes: card total missing')
@@ -502,6 +512,7 @@ try:
                     fails.append('key notes: a not-yet card did not come back in the session')
                 if '1 not yet' not in pg.inner_text('.nt-stage'):
                     fails.append('key notes: session summary wrong: ' + pg.inner_text('.nt-stage')[:120])
+                store['no_tutor'] = False
                 pg.reload(); pg.wait_for_selector('#ntDeckLine'); pg.wait_for_timeout(300)
                 if '27 new' not in pg.inner_text('#ntDeckLine'):
                     fails.append('key notes: progress did not survive a reload: ' + pg.inner_text('#ntDeckLine'))
@@ -513,6 +524,74 @@ try:
                 pg.click('[data-act="ntresetok"]'); pg.wait_for_timeout(150)
                 if '37 new' not in pg.inner_text('#ntDeckLine'):
                     fails.append('key notes: reset did not return the Maths S1 cards to new: ' + pg.inner_text('#ntDeckLine'))
+                # key notes, checked by the tutor: type an answer, Verify, see the verdict; a missed card comes back as a similar question
+                pg.click('[data-act="ntu"][data-v="WPH11"]'); pg.wait_for_timeout(150)
+                chips = pg.locator('.nt-chip').all_inner_texts()
+                if not any(c.startswith('Projectiles') for c in chips) or any(c.startswith(('Forces5', 'Motion1', 'Energy1')) or c in ('Forces', 'Motion', 'Energy') for c in chips):
+                    fails.append('key notes: topic buttons wrong: ' + ' | '.join(chips))
+                pg.click('.nt-chip[data-v="Projectiles"]'); pg.wait_for_timeout(150)
+                if 'This selection: 5 cards' not in pg.inner_text('#ntDeckLine'):
+                    fails.append('key notes: picking a topic should give its 5 cards: ' + pg.inner_text('#ntDeckLine'))
+                pg.click('.nt-chip[data-v="all"]'); pg.wait_for_timeout(150)
+                pg.click('[data-act="ntstart"][data-v="10"]'); pg.wait_for_timeout(200)
+                if not pg.locator('#ntAns').count() or pg.locator('#ntA').count() or 'Verify' not in pg.inner_text('#ntCard'):
+                    fails.append('key notes: a card should ask for a typed answer with Verify, answer hidden')
+                if pg.evaluate("document.activeElement && document.activeElement.id") != 'ntAns':
+                    fails.append('key notes: the answer box should have the focus')
+                first = pg.inner_text('#ntQ'); n0 = len(store['card_checks'])
+                pg.fill('#ntAns', 'half of it'); pg.keyboard.press('Enter'); pg.wait_for_selector('.nt-res'); pg.wait_for_timeout(100)
+                r = pg.inner_text('.nt-res')
+                if 'Partly right' not in r or 'FB partly' not in r or 'Card answer' not in r or 'half of it' not in r or 'similar question' not in r:
+                    fails.append('key notes: verdict not shown: ' + r[:200])
+                if len(store['card_checks']) != n0 + 1 or store['card_checks'][-1].get('studentId') != 's_mk' or store['card_checks'][-1].get('answer') != 'half of it':
+                    fails.append('key notes: the check request was wrong: ' + json.dumps(store['card_checks'][-1:]))
+                if pg.inner_text('#ntQ') != first:
+                    fails.append('key notes: the question changed on the result screen')
+                pg.keyboard.press('Enter'); pg.wait_for_timeout(150)
+                if pg.inner_text('#ntQ') == first or not pg.locator('#ntAns').count():
+                    fails.append('key notes: Enter after the verdict should open the next card')
+                pg.click('[data-act="ntidk"]'); pg.wait_for_selector('.nt-res')
+                if 'Not yet' not in pg.inner_text('.nt-res') or store['card_checks'][-1].get('answer') != "I don't know":
+                    fails.append('key notes: I don\'t know should count as not yet')
+                pg.click('[data-act="ntnext"]'); pg.wait_for_timeout(120)
+                sim_seen, sim_req = False, False
+                for _ in range(16):
+                    if not pg.locator('#ntAns').count(): break
+                    if pg.locator('.nt-sim').count() and pg.inner_text('#ntQ').startswith('SIMILAR to'):
+                        sim_seen = True
+                        pg.fill('#ntAns', 'ok then'); pg.keyboard.press('Enter'); pg.wait_for_selector('.nt-res')
+                        sim_req = sim_req or bool(store['card_checks'][-1].get('variantId'))
+                        if 'Similar answer' not in pg.inner_text('.nt-res'): fails.append('key notes: the similar question should be checked against its own answer')
+                    else:
+                        pg.fill('#ntAns', 'ok'); pg.keyboard.press('Enter'); pg.wait_for_selector('.nt-res')
+                    pg.keyboard.press('Enter'); pg.wait_for_timeout(80)
+                if not sim_seen or not sim_req:
+                    fails.append('key notes: a missed card did not come back as a similar question (seen %s, sent %s)' % (sim_seen, sim_req))
+                summ = pg.inner_text('.nt-stage')
+                if 'partly right' not in summ or 'not yet' not in summ or 'right' not in summ:
+                    fails.append('key notes: summary should count right, partly right and not yet: ' + summ[:160])
+                cs = pg.evaluate("JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /cards$/.test(k))) || '{}')")
+                if not any((v.get('h') or '').find('p') >= 0 for v in cs.values()) or not any((v.get('h') or '').endswith('r') and v.get('p') for v in cs.values()):
+                    fails.append('key notes: answer history not saved: ' + json.dumps(cs)[:200])
+                if 'Progress by topic' not in pg.inner_text('#t-notes') or not pg.locator('[data-act="ntpt"]').count():
+                    fails.append('key notes: progress by topic missing')
+                pg.click('[data-act="ntdone"]'); pg.wait_for_timeout(100)
+                pg.click('[data-act="ntpt"][data-v="Momentum"]'); pg.wait_for_timeout(200)
+                if 'Momentum' not in pg.inner_text('#ntCard .nt-meta') or 'Momentum' not in pg.inner_text('#ntDeckLine').replace('4 cards', 'Momentum') and 'This selection: 4 cards' not in pg.inner_text('#ntDeckLine'):
+                    fails.append('key notes: Practise on a topic should start that topic: ' + pg.inner_text('#ntDeckLine'))
+                # no tutor allowance: the card says so and falls back to marking it yourself
+                store['cards_off'] = True; e0 = len(errs)
+                pg.fill('#ntAns', 'momentum is conserved'); pg.keyboard.press('Enter'); pg.wait_for_timeout(250)
+                errs[e0:] = [e for e in errs[e0:] if '/api/cards/check' not in e and 'status of 403' not in e]   # the refusal is expected here
+                if 'switched on' not in pg.inner_text('#ntCard') or not pg.locator('[data-act="ntflip"]').count():
+                    fails.append('key notes: with checking off, the card should explain and offer Show answer: ' + pg.inner_text('#ntCard')[:200])
+                pg.click('[data-act="ntflip"]'); pg.wait_for_timeout(100)
+                if not pg.locator('#ntA').count() or not pg.locator('[data-act="ntyes"]').count():
+                    fails.append('key notes: self-marking fallback did not show the answer and the buttons')
+                store['cards_off'] = False
+                pg.click('[data-act="ntend"]'); pg.wait_for_timeout(100)
+                if pg.locator('#ntCard').count() and not pg.locator('[data-act="ntstart"]').count():
+                    fails.append('key notes: ending a session with nothing answered should go back to the start')
                 # everything above was saved to the right child's account
                 wait_saved(pg)
                 pm, pz = store['progress']['s_mk'], store['progress']['s_zk']

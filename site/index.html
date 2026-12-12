@@ -415,6 +415,24 @@ button.sc-box { cursor: pointer; } button.sc-box:hover { border-color: var(--pf-
 .nt-ctl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
 .nt-ctl .lb { font-size: 13px; color: var(--pf-table-head); margin-right: 2px; }
 .nt-hint { font-size: 13px; color: var(--pf-steel); text-align: center; margin-top: 8px; }
+.nt-in { width: 100%; min-height: 5.5rem; resize: vertical; font-size: 16px; line-height: 1.5; padding: 10px 12px; }
+.nt-ans { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.nt-ans .lb { font-size: 13px; color: var(--pf-table-head); }
+.nt-res { border-top: 1px dashed var(--pf-line-2); padding-top: var(--cds-pad-md); display: flex; flex-direction: column; gap: 10px; font-size: 15.5px; line-height: 1.6; color: var(--pf-ivory); }
+.nt-res .lb { display: block; font-size: 13px; color: var(--pf-gold-hi); margin-bottom: 2px; }
+.nt-res .mine { color: var(--pf-steel-2); white-space: pre-wrap; }
+.nt-verdict { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.nt-verdict .pf-badge { font-size: 14px; }
+.nt-err { font-size: 14.5px; color: var(--pf-warn); }
+.nt-sim { font-size: 13px; color: var(--pf-gold-hi); }
+.nt-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.nt-chips .lb { font-size: 13px; color: var(--pf-table-head); margin-right: 2px; }
+.nt-chip { font-size: 14px; padding: 5px 11px; border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-pill); background: none; color: var(--pf-ivory); cursor: pointer; }
+.nt-chip:hover { border-color: var(--pf-gold); }
+.nt-chip[aria-pressed="true"] { background: var(--pf-gold); border-color: var(--pf-gold); color: var(--pf-ink); }
+.nt-chip .n { opacity: .7; margin-left: 5px; font-size: 13px; }
+.nt-chip .d { color: var(--pf-gold-hi); margin-left: 5px; font-size: 13px; }
+.nt-chip[aria-pressed="true"] .d { color: var(--pf-ink); }
 .nt-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--cds-gap-sm); }
 .nt-list li { border: 1px solid var(--pf-line); border-radius: var(--pf-radius); padding: 10px 12px; background: var(--pf-card-2); break-inside: avoid; }
 .nt-list .q { font-weight: 500; color: var(--pf-ivory); font-size: 14.5px; line-height: 1.45; }
@@ -1519,7 +1537,12 @@ var NT_LBL = { 'new': ['New', 'gold'], learning: ['Learning', 'warn'], known: ['
 var NS = null;                       // the self-test session in progress (kept in memory only)
 var NR = null;                       // a reset waiting for confirmation: 'all' or a unit code
 function ntState() { return sget('cards', {}); }
-function ntF() { var f = sget('nf', {}); return { u: f.u || 'all', k: f.k || 'all', t: f.t || 'all', quiz: !!f.quiz, mode: f.mode || 'test' }; }
+function ntF() {
+  var f = sget('nf', {}), o = { u: f.u || 'all', k: f.k || 'all', t: f.t || 'all', quiz: !!f.quiz, mode: f.mode || 'test' };
+  // a topic that no longer exists in this unit (cards were regrouped) falls back to all topics
+  if (o.t !== 'all' && !CD.some(function (c) { return c.t === o.t && (o.u === 'all' || c.u === o.u); })) o.t = 'all';
+  return o;
+}
 function setNF(o) { var f = ntF(); Object.keys(o).forEach(function (k) { f[k] = o[k]; }); sset('nf', f); }
 function ntUnit(u) { for (var i = 0; i < CU.length; i++) if (CU[i].u === u) return CU[i]; return { u: u, n: u }; }
 function ntStatus(s) { if (!s || !s.n) return 'new'; if (s.b >= 4) return 'mastered'; if (s.b >= 2) return 'known'; return 'learning'; }
@@ -1542,23 +1565,61 @@ function ntStart(size, ids) {
     q = q.map(function (c) { return c.id; });
     if (size) q = q.slice(0, size);
   }
-  NS = { q: q, i: 0, flip: false, yes: 0, no: 0, missed: [], rep: {} };
+  NS = { q: q, i: 0, flip: false, yes: 0, part: 0, no: 0, missed: [], rep: {}, chk: null, self: null, noCheck: false, focus: true };
 }
-function ntGrade(knew) {
-  if (!NS || NS.i >= NS.q.length) return;
-  var id = NS.q[NS.i], st = ntState(), s = st[id] || { b: 0, n: 0, r: 0, w: 0 };
-  s.n++; s.l = TODAY;
-  if (knew) { s.r++; s.b = Math.min(s.b + 1, 5); s.d = addDays(TODAY, NT_INT[s.b]); NS.yes++; }
+// Record one answer: 2 = right, 1 = partly right, 0 = not yet. A similar question (from the tutor) is kept with the
+// card and asked instead of the card until she gets it right; a missed card also comes back a few cards later.
+function ntRecord(id, lvl, variant) {
+  var st = ntState(), s = st[id] || { b: 0, n: 0, r: 0, w: 0 };
+  s.n = (s.n || 0) + 1; s.l = TODAY; s.h = ((s.h || '') + ['w', 'p', 'r'][lvl]).slice(-8);
+  if (lvl === 2) { s.r = (s.r || 0) + 1; s.b = Math.min((s.b || 0) + 1, 5); s.d = addDays(TODAY, NT_INT[s.b]); delete s.v; NS.yes++; }
   else {
-    s.w++; s.b = 0; s.d = TODAY; NS.no++;
+    if (lvl === 1) { s.p = (s.p || 0) + 1; s.b = Math.max((s.b || 0) - 1, 0); s.d = addDays(TODAY, 1); NS.part++; }
+    else { s.w = (s.w || 0) + 1; s.b = 0; s.d = TODAY; NS.no++; }
+    if (variant && variant.id && variant.q) s.v = { id: String(variant.id).slice(0, 40), q: String(variant.q).slice(0, 400) };
     if (NS.missed.indexOf(id) < 0) NS.missed.push(id);
-    var r = NS.rep[id] || 0; if (r < 2) { NS.rep[id] = r + 1; NS.q.splice(Math.min(NS.i + 4, NS.q.length), 0, id); }   // comes back a few cards later
+    var r = NS.rep[id] || 0, most = lvl === 1 ? 1 : 2;
+    if (r < most) { NS.rep[id] = r + 1; NS.q.splice(Math.min(NS.i + 4, NS.q.length), 0, id); }   // comes back a few cards later
   }
-  st[id] = s; sset('cards', st); dayBump('a', 'c'); NS.i++; NS.flip = false; R.notes(); checkBadges();
+  st[id] = s; sset('cards', st); dayBump('a', 'c'); checkBadges();
+}
+function ntNext() { NS.i++; NS.flip = false; NS.chk = null; NS.self = null; NS.draft = ''; NS.focus = true; R.notes(); }
+function ntGrade(knew) { if (!NS || NS.i >= NS.q.length) return; ntRecord(NS.q[NS.i], knew ? 2 : 0); ntNext(); }
+var CARD_ERR = {
+  chat_off: 'Checking answers uses the tutor, and it isn\'t switched on for you. Mark cards yourself for now, or ask a parent to turn it on.',
+  monthly_cap: 'This month\'s tutor allowance is used up, so mark cards yourself until next month.',
+  cards_daily: 'That\'s the most answers that can be checked in a day. Mark the rest yourself today.',
+  chat_not_configured: 'Answer checking is not set up yet. Mark cards yourself for now.',
+  tutor_unavailable: 'The tutor is busy just now. Try again, or mark this one yourself.',
+  read_only: 'This account can look but not change anything.'
+};
+function ntSelfMarking() { return ntF().quiz || !tutorOn('a') || (NS && NS.noCheck); }
+function ntCheck(text) {
+  if (!NS || NS.i >= NS.q.length || (NS.chk && NS.chk.busy)) return;
+  var id = NS.q[NS.i], s = ntState()[id], v = s && s.v, stu = STU.a;
+  if (!String(text).trim()) { NS.chk = { err: 'Type your answer first, or tap I don\'t know.', text: '', again: false }; return R.notes(); }
+  var askQ = v ? v.q : (ntById(id) || {}).q;
+  NS.chk = { busy: true, text: text, askQ: askQ };
+  R.notes();
+  api('POST', '/api/cards/check', { studentId: stu.id, cardId: id, variantId: v ? v.id : undefined, answer: text }).then(function (r) {
+    if (!NS || NS.q[NS.i] !== id) return;
+    NS.chk = { res: r, text: text, sim: !!v, askQ: askQ };
+    if (r.verdict !== 'flag') ntRecord(id, r.verdict === 'right' ? 2 : r.verdict === 'partly' ? 1 : 0, r.variant);
+    NS.focus = true; R.notes();
+  }).catch(function (e) {
+    if (!NS || NS.q[NS.i] !== id) return;
+    var stop = ['chat_off', 'monthly_cap', 'cards_daily', 'chat_not_configured', 'read_only'].indexOf(e.message) >= 0;
+    NS.chk = { err: CARD_ERR[e.message] || (e.status ? 'Something went wrong (' + e.message + '). Try again.' : 'Couldn\'t reach the site. Check the connection, then try again.'), text: text, again: !stop, askQ: askQ };
+    if (stop) NS.noCheck = true;
+    R.notes();
+  });
 }
 function ntById(id) { for (var i = 0; i < CD.length; i++) if (CD[i].id === id) return CD[i]; return null; }
 function ntKindName(k) { for (var i = 0; i < NT_KINDS.length; i++) if (NT_KINDS[i][0] === k) return NT_KINDS[i][1]; return k; }
 R.notes = function () {
+  // keep what she has typed if the page redraws (a sync, a filter) before she checks it
+  var oldIn = document.getElementById('ntAns');
+  if (NS && oldIn && !oldIn.disabled) { NS.draft = oldIn.value; if (document.activeElement === oldIn) NS.focus = true; }
   var el = document.getElementById('t-notes'), f = ntF(), st = ntState(), deck = ntDeck(f), all = ntCounts(CD, st), dc = ntCounts(deck, st);
   var h = '<div class="pf-over">Key notes · self-test</div><div class="pf-kpis">' +
     kpi('Due today', String(all.due), all.due === 1 ? 'card' : 'cards', all.due ? 'cards she has seen that are due for review' : 'nothing due: start new cards', all.due > 0) +
@@ -1581,19 +1642,44 @@ R.notes = function () {
     })() : (all['new'] < all.total ? '<p class="pf-note" style="margin:10px 0 0"><button class="sc-qlink" style="margin:0" data-act="ntreset" data-v="all">Reset all cards</button> to start every unit from scratch.</p>' : '')) +
     '</div>' +
     '<div class="pf-card"><h2>How to use it</h2><ul class="sc-list" style="margin-top:0">' +
-    '<li>About 10 minutes most days: tap <b>Start 10 cards</b>. Cards due for review come first, then new ones.</li>' +
-    '<li>Say the answer out loud (or write it) <i>before</i> showing it, then be honest: <b>Not yet</b> or <b>Knew it</b>.</li>' +
-    '<li><b>Parent quizzing</b>: the answer shows straight away for the person asking; she answers aloud.</li>' +
+    '<li>About 10 minutes most days: tap <b>Start 10 cards</b>. Cards due for review come first, then new ones. Pick a topic to practise just that.</li>' +
+    (tutorOn('a') ? '<li>Type the answer and tap <b>Verify</b>. The tutor marks it <b>Right</b>, <b>Partly right</b> or <b>Not yet</b>, says what was missing and shows the full answer.</li>' +
+      '<li>A card she misses comes back a few cards later and again the next day, usually as a <b>similar question</b> asking the same thing another way. Once it\'s right, it moves on.</li>' +
+      '<li>Not sure? <b>I don\'t know</b> is quicker than guessing, and the card comes back.</li>'
+      : '<li>Say the answer out loud (or write it) <i>before</i> showing it, then be honest: <b>Not yet</b> or <b>Knew it</b>. With the tutor switched on, typed answers are checked for her.</li>') +
+    '<li><b>Parent quizzing</b>: the answer shows straight away for the person asking; she answers aloud and you mark it.</li>' +
     '<li><b>From her papers</b> cards come from marks she lost; start there.</li>' +
-    '<li>Keys on a computer: <b>Space</b> shows the answer, <b>1</b> = Not yet, <b>2</b> = Knew it.</li></ul></div></div>';
+    '<li>Keys on a computer: <b>Enter</b> checks the answer (Shift+Enter for a new line), then <b>Enter</b> again for the next card.' + (tutorOn('a') ? '' : ' <b>Space</b> shows the answer, <b>1</b> = Not yet, <b>2</b> = Knew it.') + '</li></ul></div></div>';
+  // progress by topic: how each topic is going, with a quick way to practise it
+  var tRows = [], tSeen = {};
+  CD.forEach(function (c) { if (f.u !== 'all' && c.u !== f.u) return; var key = c.u + '|' + c.t; if (!tSeen[key]) { tSeen[key] = { u: c.u, t: c.t, cards: [] }; tRows.push(tSeen[key]); } tSeen[key].cards.push(c); });
+  prog += '<div class="pf-card" style="margin-top:var(--cds-gap-md)"><div class="pf-ch"><div><h2>Progress by topic' + (f.u !== 'all' ? ': ' + esc(ntUnit(f.u).n) : '') + '</h2>' +
+    '<p class="pf-note">Right = share of answers marked right (partly right counts as not yet). Known = right at least twice, spaced out.</p></div></div>' +
+    '<div class="pf-scroll" style="max-height:none"><table class="pf-table"><thead><tr><th>Topic</th>' + (f.u === 'all' ? '<th>Unit</th>' : '') + '<th class="r">Cards</th><th class="r">Known</th><th class="r">Learning</th><th class="r">New</th><th class="r">Right</th><th class="r">Due</th><th class="nt-noprint"></th></tr></thead><tbody>' +
+    tRows.map(function (row) {
+      var c = ntCounts(row.cards, st), r = 0, tries = 0;
+      row.cards.forEach(function (x) { var y = st[x.id]; if (y) { r += y.r || 0; tries += (y.r || 0) + (y.p || 0) + (y.w || 0); } });
+      var pc = tries ? Math.round(100 * r / tries) : null;
+      return '<tr><td class="strong">' + esc(row.t) + '</td>' + (f.u === 'all' ? '<td>' + esc(ntUnit(row.u).n) + '</td>' : '') + '<td class="r">' + c.total + '</td><td class="r">' + (c.known + c.mastered) + '</td><td class="r">' + c.learning + '</td><td class="r">' + c['new'] + '</td>' +
+        '<td class="r">' + (pc == null ? '<span style="color:var(--pf-steel)">–</span>' : '<span style="color:var(' + (pc >= 80 ? '--pf-ok' : pc >= 50 ? '--pf-warn' : '--pf-bad') + ')">' + pc + '%</span> <span style="color:var(--pf-steel);font-size:13px">of ' + tries + '</span>') + '</td>' +
+        '<td class="r">' + (c.due ? '<b style="color:var(--pf-gold-hi)">' + c.due + '</b>' : '0') + '</td>' +
+        '<td class="r nt-noprint"><button class="sc-qlink" data-act="ntpt" data-u="' + esc(row.u) + '" data-v="' + esc(row.t) + '">Practise</button></td></tr>';
+    }).join('') + '</tbody></table></div></div>';
   // controls
   var topics = []; CD.forEach(function (c) { if ((f.u === 'all' || c.u === f.u) && topics.indexOf(c.t) < 0) topics.push(c.t); });
   h += '<div class="pf-card nt-noprint" style="margin-top:var(--cds-gap-md)"><div class="nt-ctl">' +
     '<span class="pf-seg" role="group" aria-label="Unit">' + [['all', 'All units']].concat(CU.map(function (u) { return [u.u, u.n]; })).map(function (o) { return '<button data-act="ntu" data-v="' + o[0] + '" aria-pressed="' + (f.u === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</span>' +
     '<span class="pf-seg" role="group" aria-label="Card type">' + NT_KINDS.map(function (o) { return '<button data-act="ntk" data-v="' + o[0] + '" aria-pressed="' + (f.k === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</span>' +
-    '<select class="pf-select" data-act="ntt" aria-label="Topic"><option value="all">All topics</option>' + topics.map(function (t) { return '<option' + (f.t === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' +
+    (f.u === 'all' ? '<select class="pf-select" data-act="ntt" aria-label="Topic"><option value="all">All topics</option>' + CU.map(function (u) {
+      var ts = []; CD.forEach(function (c) { if (c.u === u.u && ts.indexOf(c.t) < 0) ts.push(c.t); });
+      return '<optgroup label="' + esc(u.n) + '">' + ts.map(function (t) { return '<option' + (f.t === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</optgroup>';
+    }).join('') + '</select>' : '') +
     '<span class="pf-seg" role="group" aria-label="Mode" style="margin-left:auto">' + [['test', 'Self-test'], ['browse', 'Browse & print']].map(function (o) { return '<button data-act="ntmode" data-v="' + o[0] + '" aria-pressed="' + (f.mode === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>' +
-    '</div><p class="pf-note" style="margin:8px 0 0" id="ntDeckLine">This selection: <b>' + dc.total + '</b> cards · ' + dc.due + ' due today · ' + dc['new'] + ' new · ' + (dc.known + dc.mastered) + ' known</p></div>';
+    '</div>' + (f.u !== 'all' ? '<div class="nt-chips" role="group" aria-label="Topic"><span class="lb">Topic</span>' + [['all', 'All topics']].concat(topics.map(function (t) { return [t, t]; })).map(function (o) {
+      var cs = CD.filter(function (c) { return c.u === f.u && (o[0] === 'all' || c.t === o[0]) && (f.k === 'all' || c.k === f.k); }), due = cs.filter(function (c) { return ntDue(st[c.id]); }).length;
+      return '<button class="nt-chip" data-act="ntt2" data-v="' + esc(o[0]) + '" aria-pressed="' + (f.t === o[0]) + '">' + esc(o[1]) + '<span class="n">' + cs.length + '</span>' + (due ? '<span class="d">· ' + due + ' due</span>' : '') + '</button>';
+    }).join('') + '</div>' : '<p class="pf-note" style="margin:8px 0 0">Pick a subject to see its topics as buttons, or choose one from the list.</p>') +
+    '<p class="pf-note" style="margin:8px 0 0" id="ntDeckLine">This selection: <b>' + dc.total + '</b> cards · ' + dc.due + ' due today · ' + dc['new'] + ' new · ' + (dc.known + dc.mastered) + ' known</p></div>';
 
   if (f.mode === 'browse') {
     h += '<div class="pf-card" style="margin-top:var(--cds-gap-md)"><div class="pf-ch"><div><h2>' + esc(f.u === 'all' ? 'All units' : ntUnit(f.u).n) + (f.k !== 'all' ? ' · ' + esc(ntKindName(f.k)) : '') + (f.t !== 'all' ? ' · ' + esc(f.t) : '') + '</h2>' +
@@ -1620,10 +1706,36 @@ R.notes = function () {
       '<div class="nt-acts">' + (ready ? '<button class="nt-btn" data-act="ntstart" data-v="10">Start 10 cards</button><button class="nt-btn alt" data-act="ntstart" data-v="20">Start 20</button>' +
         (ready > 20 ? '<button class="nt-btn alt" data-act="ntstart" data-v="0">All ' + ready + '</button>' : '') :
         (deck.length ? '<button class="nt-btn" data-act="ntstart" data-v="10">Practise 10 anyway</button>' : '')) + '</div></div>';
+  } else if (NS.i < NS.q.length && !ntSelfMarking()) {
+    // typed answer, checked by the tutor
+    var c = ntById(NS.q[NS.i]), s0 = st[c.id], K = NS.chk || {}, res = K.res, sim = res ? K.sim : !!(s0 && s0.v), askQ = res ? res.question || K.askQ || c.q : sim ? s0.v.q : c.q;
+    h += '<div class="nt-prog" aria-hidden="true"><span style="width:' + Math.round(100 * NS.i / NS.q.length) + '%"></span></div>' +
+      '<div class="nt-card" id="ntCard"><div class="nt-meta"><span>' + esc(ntUnit(c.u).n) + ' · ' + esc(c.t) + '</span><span>Card ' + (NS.i + 1) + ' of ' + NS.q.length + (s0 && s0.n ? ' · seen ' + s0.n + '×' : ' · new') + '</span></div>' +
+      (sim ? '<div class="nt-sim">Similar question: the same idea as a card you missed, asked another way</div>' : '') +
+      '<div class="nt-q" id="ntQ">' + esc(askQ) + '</div>';
+    if (!res) {
+      h += '<form class="nt-ans" data-form="ntans" autocomplete="off"><label class="lb" for="ntAns">Your answer</label>' +
+        '<textarea class="pf-input nt-in" id="ntAns" name="a" maxlength="1200" placeholder="Type your answer, then Verify"' + (K.busy ? ' disabled' : '') + '>' + esc(K.busy || K.err ? K.text || '' : NS.draft || '') + '</textarea>' +
+        (K.err ? '<div class="nt-err" role="alert">' + esc(K.err) + '</div>' : '') +
+        '<div class="nt-acts">' + (K.busy ? '<button class="nt-btn" type="button" disabled>Checking…</button>'
+          : '<button class="nt-btn" type="submit">' + (K.err && K.again ? 'Try again' : 'Verify') + '<kbd>Enter</kbd></button><button class="nt-btn alt" type="button" data-act="ntidk">I don\'t know</button>' +
+            (K.err ? '<button class="nt-btn alt" type="button" data-act="ntself">Mark it myself</button>' : '')) + '</div></form></div>' +
+        '<p class="nt-hint">Write it as you would in the exam: the key words count. <button class="sc-qlink" data-act="ntend">End session</button></p>';
+    } else {
+      var VD = { right: ['Right', 'ok'], partly: ['Partly right', 'warn'], wrong: ['Not yet', 'bad'], flag: ['Not marked', 'gold'] }[res.verdict] || ['Checked', 'gold'];
+      h += '<div class="nt-res" role="status"><div class="nt-verdict"><span class="pf-badge ' + VD[1] + '">' + VD[0] + '</span><span>' + esc(res.feedback || '') + '</span></div>' +
+        (K.text ? '<div><span class="lb">Your answer</span><div class="mine">' + esc(K.text) + '</div></div>' : '') +
+        '<div><span class="lb">Answer</span>' + esc(res.answer || '') + (c.src && !sim ? '<div class="nt-src" style="margin-top:6px">From: ' + esc(c.src) + '</div>' : '') + '</div>' +
+        (res.verdict === 'right' ? '' : res.verdict === 'flag' ? '' : '<div class="nt-src">' + (res.variant ? 'It comes back in a few cards as a similar question, and again ' + (res.verdict === 'partly' ? 'tomorrow' : 'later today') + '.' : 'It comes back in a few cards, and again ' + (res.verdict === 'partly' ? 'tomorrow' : 'later today') + '.') + '</div>') +
+        '</div><div class="nt-acts"><button class="nt-btn" id="ntNextBtn" data-act="ntnext">' + (NS.i + 1 < NS.q.length ? 'Next card' : 'Finish') + '<kbd>Enter</kbd></button></div></div>' +
+        '<p class="nt-hint"><button class="sc-qlink" data-act="ntend">End session</button></p>';
+    }
   } else if (NS.i < NS.q.length) {
+    // marked by hand: parent quizzing, or no tutor to check
     var c = ntById(NS.q[NS.i]), s0 = st[c.id], showA = NS.flip || f.quiz;
     h += '<div class="nt-prog" aria-hidden="true"><span style="width:' + Math.round(100 * NS.i / NS.q.length) + '%"></span></div>' +
       '<div class="nt-card" id="ntCard"><div class="nt-meta"><span>' + esc(ntUnit(c.u).n) + ' · ' + esc(c.t) + '</span><span>Card ' + (NS.i + 1) + ' of ' + NS.q.length + (s0 && s0.n ? ' · seen ' + s0.n + '×' : ' · new') + '</span></div>' +
+      (NS.chk && NS.chk.err && !f.quiz ? '<div class="nt-err" role="alert">' + esc(NS.chk.err) + '</div>' : '') +
       '<div class="nt-q" id="ntQ">' + esc(c.q) + '</div>' +
       (showA ? '<div class="nt-a" id="ntA"><span class="lb">' + (f.quiz && !NS.flip ? 'Answer (for the person asking)' : 'Answer') + '</span>' + esc(c.a) + (c.src ? '<div class="nt-src" style="margin-top:6px">From: ' + esc(c.src) + '</div>' : '') + '</div>' : '') +
       '<div class="nt-acts">' + (showA ? '<button class="nt-btn no" data-act="ntno">Not yet<kbd>1</kbd></button><button class="nt-btn yes" data-act="ntyes">Knew it<kbd>2</kbd></button>'
@@ -1631,16 +1743,28 @@ R.notes = function () {
       '<p class="nt-hint">' + (showA ? 'Be honest: "Not yet" brings it back in a few cards and again tomorrow.' : 'Say the answer out loud first, then show it.') + ' <button class="sc-qlink" data-act="ntend">End session</button></p>';
   } else {
     h += '<div class="nt-card"><div class="nt-meta"><span>Session finished</span><span>' + NS.q.length + ' cards</span></div>' +
-      '<div class="nt-q">' + NS.yes + ' knew it · ' + NS.no + ' not yet</div>' +
+      '<div class="nt-q">' + NS.yes + ' right · ' + (NS.part ? NS.part + ' partly right · ' : '') + NS.no + ' not yet</div>' +
       (NS.missed.length ? '<div class="nt-a"><span class="lb">Go over these again</span><ul class="sc-list" style="margin:0">' + NS.missed.map(function (id) { var x = ntById(id); return '<li><b>' + esc(x.q) + '</b><br>' + esc(x.a) + '</li>'; }).join('') + '</ul></div>' : '<div class="nt-a">Every card right. They\'ll come back in a few days to make sure they stick.</div>') +
-      '<div class="nt-acts">' + (NS.missed.length ? '<button class="nt-btn no" data-act="ntagain">Again: the ' + NS.missed.length + ' not-yet card' + (NS.missed.length === 1 ? '' : 's') + '</button>' : '') +
+      '<div class="nt-acts">' + (NS.missed.length ? '<button class="nt-btn no" data-act="ntagain">Again: the ' + NS.missed.length + ' card' + (NS.missed.length === 1 ? '' : 's') + ' to go over</button>' : '') +
       '<button class="nt-btn" data-act="ntdone">Done</button></div></div>';
   }
   el.innerHTML = h + '</div>' + prog;
+  if (NS && NS.focus) {
+    NS.focus = false;
+    var fe = document.getElementById('ntAns') || document.getElementById('ntNextBtn');
+    if (fe && !fe.disabled) try { fe.focus({ preventScroll: true }); if (fe.id === 'ntAns') fe.selectionStart = fe.selectionEnd = fe.value.length; } catch (e) {}
+  }
 };
 document.addEventListener('keydown', function (e) {
-  if (sget('tab', 'overview') !== 'notes' || !NS || NS.i >= NS.q.length || e.metaKey || e.ctrlKey || e.altKey || CHAT || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
-  var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+  if (sget('tab', 'overview') !== 'notes' || !NS || NS.i >= NS.q.length || e.metaKey || e.ctrlKey || e.altKey || CHAT) return;
+  // in the answer box: Enter checks the answer, Shift+Enter starts a new line
+  if (e.target && e.target.id === 'ntAns') { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); var fm = e.target.form; if (fm && fm.requestSubmit) fm.requestSubmit(); else ntCheck(e.target.value); } return; }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+  if (!ntSelfMarking()) {
+    if (NS.chk && NS.chk.res && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ntNext(); }
+    else if (e.key === 'Escape') { NS = null; R.notes(); }
+    return;
+  }
   var showA = NS.flip || ntF().quiz;
   if ((e.key === ' ' || e.key === 'Enter') && !showA) { e.preventDefault(); NS.flip = true; R.notes(); }
   else if ((e.key === '1' || e.key === 'ArrowLeft') && showA) { e.preventDefault(); ntGrade(false); }
@@ -5890,8 +6014,13 @@ app.addEventListener('click', function (ev) {
   if (a === 'ntstart') { ntStart(Number(v)); R.notes(); var cd = document.getElementById('ntCard'); if (cd) cd.scrollIntoView({ block: 'center' }); return; }
   if (a === 'ntflip') { if (NS) NS.flip = true; return R.notes(); }
   if (a === 'ntyes') return ntGrade(true);
+  if (a === 'ntnext') { if (NS && NS.i < NS.q.length) ntNext(); return; }
+  if (a === 'ntidk') return ntCheck('I don\'t know');
+  if (a === 'ntself') { if (NS) { NS.noCheck = true; NS.flip = true; } return R.notes(); }
+  if (a === 'ntt2') { setNF({ t: v }); NS = null; return R.notes(); }
+  if (a === 'ntpt') { setNF({ u: b.getAttribute('data-u'), t: v, k: 'all', mode: 'test' }); ntStart(10); R.notes(); var cdx = document.getElementById('ntCard'); if (cdx) cdx.scrollIntoView({ block: 'center' }); return; }
   if (a === 'ntno') return ntGrade(false);
-  if (a === 'ntend') { if (NS && NS.yes + NS.no) NS.q = NS.q.slice(0, NS.i); else NS = null; return R.notes(); }
+  if (a === 'ntend') { if (NS && NS.yes + NS.part + NS.no) { NS.q = NS.q.slice(0, NS.i + (NS.chk && NS.chk.res ? 1 : 0)); NS.i = NS.q.length; NS.chk = null; } else NS = null; return R.notes(); }
   if (a === 'ntagain') { ntStart(0, NS.missed); return R.notes(); }
   if (a === 'ntdone') { NS = null; return R.notes(); }
   if (a === 'ntreset') { NR = v; return R.notes(); }
@@ -5946,6 +6075,7 @@ app.addEventListener('submit', function (ev) {
   if (kind === 'chat') return sendChat(g('m'));
   if (kind === 'phq') return phSave(g);
   if (kind === 'prac') return pracSubmit(g);
+  if (kind === 'ntans') return ntCheck(String(fd.get('a') || ''));
   if (newSubmit(kind, f, fd, g)) return;
   if (kind === 'profile') return saveProfile(f, fd, g);
   if (kind === 'goals') {
