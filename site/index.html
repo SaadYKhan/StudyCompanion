@@ -271,6 +271,8 @@ a:hover { color: var(--pf-ivory); }
 .sm-opts .po-opt span { line-height: 1.6; }
 .sm-spr { margin: 4px 0 0; align-items: flex-end; }
 .sm-spr .pf-input { width: 10rem; font-size: 17px; }
+.sm-boxmsg:empty { display: none; }
+.sm-boxmsg { color: var(--pf-warn); }
 .sm-typed { color: var(--pf-steel-2); margin: 10px 0 0; }
 .sm-sol { margin: 10px 0 0; padding-left: 1.25rem; color: var(--pf-steel-2); line-height: 1.7; font-size: 14.5px; }
 .sm-sol li + li { margin-top: 4px; }
@@ -5627,7 +5629,7 @@ function smSkipSet(w, id, st) {
 }
 function smToday(w) { return smGet(w, 'h', []).filter(function (e) { return e[0] === TODAY; }).length; }
 function smPct(a) { return a && a.n ? Math.round(100 * a.r / a.n) : null; }
-function smSeed() { return TODAY.replace(/-/g, '') + Math.floor(Math.random() * 2176782336).toString(36); }
+function smSeed() { return 'b' + TODAY.replace(/-/g, '') + Math.floor(Math.random() * 2176782336).toString(36); }
 // ZK's learning path: a stage opens once every topic in the stage before has 5 answers and 70% of them are right.
 function smPath(w) {
   var E = SM.EXAMS[SMC[w].ex]; if (!E.path) return null;
@@ -5689,7 +5691,7 @@ function smPracticeCard(w) {
   } else {
     h += c.done ? '<p class="sm-typed">You typed <b>' + esc(c.pick) + '</b>.</p>'
       : '<form class="sc-form sm-spr" data-form="smin"><label>Your answer<input class="pf-input" name="v" autocomplete="off" inputmode="text" maxlength="8" placeholder="e.g. 7/2 or 3.5" aria-describedby="smSprHelp' + w + '"></label><button class="pf-btn" type="submit">Check</button></form>' +
-        '<p class="pf-note" id="smSprHelp' + w + '">Type a number, a fraction like 7/2 or a decimal like 3.5. No mixed numbers, as on the real test.</p>';
+        '<p class="pf-note" id="smSprHelp' + w + '">Type a number, a fraction like 7/2 or a decimal like 3.5. Up to 5 characters, or 6 with a minus sign, and no mixed numbers, as on the real test.</p>';
   }
   if (!c.done && U.msg) h += '<div class="po-res" role="status">' + esc(U.msg) + '</div>';
   if (!c.done) h += '<div class="sc-form sm-stuck"><button class="pf-btn ghost" data-act="smskip">Skip for now</button>' + (tutorOn(w) ? '<button class="sc-tutor" data-act="smhint">' + TUTOR_ICON + 'Stuck? Ask the tutor for a hint</button>' : '') + '<span class="pf-note">Skipped questions wait under Skipped questions, so you can come back to them.</span></div>';
@@ -5751,7 +5753,7 @@ function smModuleHtml(w, run) {
     '<div class="sm-nav" role="group" aria-label="Questions">' + run.ids.map(function (id, i) { var done = run.ans[i] !== undefined && run.ans[i] !== ''; return '<button data-act="smgo" data-v="' + i + '" class="' + (done ? 'done' : '') + (run.flag[i] ? ' flag' : '') + '" aria-current="' + (i === run.i) + '" aria-label="Question ' + (i + 1) + (done ? ', answered' : '') + (run.flag[i] ? ', marked for review' : '') + '">' + (i + 1) + '</button>'; }).join('') + '</div></div>';
   h += '<div class="pf-card sm-card" data-qid="' + esc(q.id) + '"><div class="sm-hd"><span class="sm-qn">Question ' + (run.i + 1) + ' of 22</span><button class="sc-qlink" data-act="smflag">' + (run.flag[run.i] ? 'Unmark' : 'Mark for review') + '</button></div>' + smBody(q);
   if (q.in === 'mc') h += '<div class="po-opts sm-opts">' + q.o.map(function (o, i) { return '<button class="po-opt' + (a === i ? ' pick' : '') + '" data-act="smmc" data-v="' + i + '" aria-pressed="' + (a === i) + '"><b>' + 'ABCD'.charAt(i) + '</b><span>' + o + '</span></button>'; }).join('') + '</div>';
-  else h += '<div class="sc-form sm-spr"><label>Your answer<input class="pf-input sm-sprin" id="smSpr' + w + '" autocomplete="off" maxlength="8" value="' + esc(a == null ? '' : a) + '" placeholder="e.g. 7/2 or 3.5"></label></div><p class="pf-note">Saved as you type. A number, a fraction like 7/2, or a decimal like 3.5.</p>';
+  else h += '<div class="sc-form sm-spr"><label>Your answer<input class="pf-input sm-sprin" id="smSpr' + w + '" autocomplete="off" maxlength="8" value="' + esc(a == null ? '' : a) + '" placeholder="e.g. 7/2 or 3.5"></label></div><p class="pf-note">Saved as you type. A number, a fraction like 7/2, or a decimal like 3.5. Up to 5 characters, or 6 with a minus sign, as on the real test.</p><p class="pf-note sm-boxmsg" id="smSprMsg' + w + '" role="status">' + esc(smBoxMsg(a)) + '</p>';
   h += '<div class="sc-form sm-btns"><button class="pf-btn ghost" data-act="smgo" data-v="' + (run.i - 1) + '"' + (run.i ? '' : ' disabled') + '>Back</button>' +
     (run.i < 21 ? '<button class="pf-btn" data-act="smgo" data-v="' + (run.i + 1) + '">Next</button>' : '') + '<button class="pf-btn' + (run.i < 21 ? ' ghost' : '') + '" data-act="smfin">Finish the module</button></div>';
   if (U.conf) {
@@ -5912,9 +5914,11 @@ function smClick(a, b, v) {
   if (a === 'smfin') { if (v === 'yes') smFinish(w); else { U.conf = v !== 'no'; smRender(w); } return true; }
   return true;
 }
+function smBoxMsg(a) { if (a == null || !String(a).trim()) return ''; var p = SM.parseTyped(a); return p.err || ''; }  // only problems with the form of the answer, never whether it is right
 function smTyped(el) {
   var w = smWof(el), run = smRun(w); if (!run) return;
   run.ans[run.i] = String(el.value).trim(); setLocal('smrun:' + w, run);
+  var bm = document.getElementById('smSprMsg' + w); if (bm) bm.textContent = smBoxMsg(el.value);
   var nb = document.querySelector('#t-' + SMC[w].tab + ' .sm-nav button[aria-current="true"]'); if (nb) nb.classList.toggle('done', !!run.ans[run.i]);
 }
 setInterval(function () {

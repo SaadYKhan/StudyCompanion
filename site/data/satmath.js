@@ -1,9 +1,14 @@
 /* SAT maths practice (the SAT maths page).
    Questions are made from a seed, so the same id always gives the same question, and there is no
    end to them. They follow the College Board's four Math areas and their skills, at three levels.
-   About 3 in 10 are typed-in answers ("student-produced responses"), the rest are multiple choice
-   with four options, numeric options in increasing order, as on the digital SAT. Wrong options come
-   from the mistakes students actually make. Every question carries its worked solution.
+   About 1 in 4 are typed-in answers ("student-produced responses"; the College Board says about 25%), the
+   rest are multiple choice with four options, numeric options in increasing order, as on the digital SAT.
+   Wrong options come from the mistakes students actually make. Checked against the College Board's
+   Math specifications for the SAT and the PSAT 8/9 (domains, skills, shares, timing) on 12 Dec 2026.
+   Questions whose seed starts with "b" (made from that date) follow the stricter option rules below:
+   a whole-number answer has only whole-number options, percent answers show %, money answers show $,
+   and the PSAT 8/9 has typed answers about 1 time in 4. Older seeds keep their original options, so a
+   past module's review still matches what was answered. Every question carries its worked solution.
    Loaded by the page and by tools/test_satmath.mjs, which makes thousands of each and checks the
    answers a second, independent way. */
 (function (root) {
@@ -64,9 +69,9 @@ var INTRO = {
 // The tests. Each lists its skills, its mix of areas (from the College Board's specifications) and any question types it leaves out.
 // For the PSAT 8/9 the path runs from topics usually met in Year 7 to ones usually met in Year 9 or later.
 var EXAMS = {
-  sat: { name: 'SAT', skills: ['lin1', 'lin2', 'linf', 'sys', 'ineq', 'equiv', 'nonlin', 'nfun', 'ratio', 'pct', 'data1', 'data2', 'prob', 'infer', 'claims', 'area', 'angles', 'trig', 'circ'],
+  sat: { name: 'SAT', spr: 0.37, skills: ['lin1', 'lin2', 'linf', 'sys', 'ineq', 'equiv', 'nonlin', 'nfun', 'ratio', 'pct', 'data1', 'data2', 'prob', 'infer', 'claims', 'area', 'angles', 'trig', 'circ'],
     mix: { alg: 8, adv: 8, psda: 3, geo: 3 }, pct: { alg: 35, adv: 35, psda: 15, geo: 15 }, dom: { geo: 'Geometry and Trigonometry' } },
-  p89: { name: 'PSAT 8/9', skills: ['lin1', 'lin2', 'linf', 'sys', 'ineq', 'equiv', 'nonlin', 'nfun', 'ratio', 'pct', 'data1', 'data2', 'prob', 'area', 'angles', 'rtri'],
+  p89: { name: 'PSAT 8/9', spr: 0.34, skills: ['lin1', 'lin2', 'linf', 'sys', 'ineq', 'equiv', 'nonlin', 'nfun', 'ratio', 'pct', 'data1', 'data2', 'prob', 'area', 'angles', 'rtri'],
     mix: { alg: 9, adv: 4, psda: 6, geo: 3 }, pct: { alg: 42.5, adv: 20, psda: 25, geo: 12.5 }, dom: { geo: 'Geometry' }, skip: { nonlinb: 1, nonling: 1, equive: 1 },
     path: [{ n: 'Start here', d: 'Topics usually met in Year 7', sk: ['ratio', 'pct', 'data1', 'area', 'angles', 'lin1', 'prob'] },
       { n: 'Next', d: 'Topics usually met in Year 8', sk: ['lin2', 'linf', 'ineq', 'equiv', 'data2', 'rtri'] },
@@ -151,7 +156,7 @@ function decLin(m, b) { return (m === 1 ? '' : m === -1 ? MI : num(m)) + X + (b 
 function quad(a, b, c, v) { v = v || X; return T([[a, v + P(2)], [b, v], [c]]); }
 function pt(x, y) { return '(' + SHOW(x) + ', ' + SHOW(y) + ')'; }
 function fx(f, arg) { return V(f || 'f') + '(' + (arg == null ? X : arg) + ')'; }
-function money(x) { return '$' + num(x); }
+function money(x) { return '$' + (Math.abs(x - Math.round(x)) < 1e-9 ? num(x) : num(Math.floor(x)) + '.' + String(Math.round((x - Math.floor(x)) * 100) + 100).slice(1)); }  // $39.10, not $39.1
 function pm(n) { return n < 0 ? ' ' + MI + ' ' + num(-n) : ' + ' + num(n); }
 function pn(n) { return n < 0 ? '(' + num(n) + ')' : num(n); }  // a negative number in brackets, for arithmetic
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -251,7 +256,7 @@ G.lin2 = function (r, l) {
     var A = r.i(9, 16), C = r.i(4, 8), na = r.i(20, 60), nc = r.i(15, 70), Tt = A * na + C * nc, av = V('a'), cv = V('c');
     return { tp: 'lin2b', x: { A: A, C: C, T: Tt, na: na }, q: 'A theater sold adult tickets for ' + money(A) + ' each and child tickets for ' + money(C) + ' each. The equation ' + T([[A, av], [C, cv]]) + ' = ' + num(Tt) +
       ' represents the total ticket sales, where ' + av + ' is the number of adult tickets and ' + cv + ' is the number of child tickets sold. If ' + na + ' adult tickets were sold, how many child tickets were sold?',
-      num: { right: nc, wrong: [fr(Tt - C * na, A), fr(Tt, C) , fr(Tt - na, C), nc + na] },
+      num: { right: nc, whole: 1, w2: [na, nc + na, Math.floor(Tt / C)], wrong: [fr(Tt - C * na, A), fr(Tt, C) , fr(Tt - na, C), nc + na] },
       s: ['Substitute ' + av + ' = ' + na + ': ' + A + '(' + na + ') + ' + C + cv + ' = ' + num(Tt) + ', so ' + C + cv + ' = ' + num(Tt - A * na) + '.', 'Divide by ' + C + ': ' + cv + ' = ' + nc + '.'] };
   }
   var ctx = r.pick([['small boxes', 'large boxes', 'packs a truck'], ['hours on project A', 'hours on project B', 'plans a work week'], ['bags of soil', 'bags of gravel', 'loads a trailer'], ['chairs', 'tables', 'fills a storage room']]);
@@ -259,7 +264,7 @@ G.lin2 = function (r, l) {
   var dx = fr(b * k, a);
   return { tp: 'lin2c', x: { a: a, b: b, k: k }, q: 'A company ' + ctx[2] + ' using the equation ' + T([[a, X], [b, Y]]) + ' = ' + num(c) + ', where ' + X + ' is the number of ' + ctx[0] + ' and ' + Y + ' is the number of ' + ctx[1] +
     '. If ' + Y + ' increases by ' + k + ', by how much does ' + X + ' decrease?',
-    num: { right: dx, wrong: [fr(a * k, b), b * k, k] },
+    num: { right: dx, whole: 1, w2: [b * k, k, a * k], wrong: [fr(a * k, b), b * k, k] },
     s: ['Each extra unit of ' + Y + ' uses up ' + b + ' of the total, which is worth ' + RQ(fr(b, a)) + ' of a unit of ' + X + '.', 'So ' + X + ' decreases by ' + RQ(fr(b, a)) + ' × ' + k + ' = ' + RQ(dx) + '.'] };
 };
 
@@ -350,7 +355,7 @@ G.sys = function (r, l) {
     var CTX = r.pick([['shirts', 'cotton shirts', 'silk shirts'], ['tickets', 'student tickets', 'general tickets'], ['plants', 'small plants', 'large plants'], ['books', 'paperback books', 'hardcover books']]);
     var pa = r.i(4, 14), pb = pa + r.i(3, 12), n1 = r.i(10, 50), n2 = r.i(10, 50), N = n1 + n2, Tt = pa * n1 + pb * n2;
     return { tp: 'sysd', x: { pa: pa, pb: pb, N: N, T: Tt }, q: 'A store sold ' + N + ' ' + CTX[0] + ': ' + CTX[1] + ' for ' + money(pa) + ' each and ' + CTX[2] + ' for ' + money(pb) + ' each. The total sales were ' + money(Tt) + '. How many ' + CTX[2] + ' did the store sell?',
-      num: { right: n2, wrong: [n1, fr(Tt, pb), fr(N, 2), fr(Tt - pb * N, pa - pb)] },
+      num: { right: n2, whole: 1, w2: [n1, Math.round(N / 2), Math.floor(Tt / pb)], wrong: [n1, fr(Tt, pb), fr(N, 2), fr(Tt - pb * N, pa - pb)] },
       s: ['Let ' + V('c') + ' and ' + V('s') + ' be the numbers of each. ' + V('c') + ' + ' + V('s') + ' = ' + N + ' and ' + pa + V('c') + ' + ' + pb + V('s') + ' = ' + num(Tt) + '.',
         'Replace ' + V('c') + ' with ' + N + ' ' + MI + ' ' + V('s') + ': ' + pa + '(' + N + ' ' + MI + ' ' + V('s') + ') + ' + pb + V('s') + ' = ' + num(Tt) + ', so ' + (pb - pa) + V('s') + ' = ' + num(Tt - pa * N) + ' and ' + V('s') + ' = ' + n2 + '.'] };
   }
@@ -404,7 +409,7 @@ G.ineq = function (r, l) {
       'Each of the other points fails one of the two inequalities.', 'Desmos check: graph both inequalities and look for the point in the overlap.'] };
 };
 
-G.equiv = function (r, l) {
+G.equiv = function (r, l, v2) {
   var t = l === 1 ? 'a' : l === 2 ? r.pick(['b', 'c']) : r.pick(['d', 'e', 'f']);
   if (t === 'a') {
     var a = r.i(2, 6), b = r.i(1, 6), c = nz(r, -9, 9), d = r.i(2, 6), e = r.i(1, 5), f = nz(r, -9, 9); if (a * b === d * e) e++;
@@ -450,7 +455,7 @@ G.equiv = function (r, l) {
       mc: { right: right2, wrong: w2.slice(0, 3) },
       s: ['Factor the top: ' + quad(1, pa + qa, pa * qa) + ' = (' + lin(1, pa) + ')(' + lin(1, qa) + ').', 'Cancel the common factor (' + lin(1, pa) + '): the result is ' + right2 + '.'] };
   }
-  var ea = r.i(2, 7), eb = r.i(2, 7), ec = r.i(1, 6); if (ea === 2 && eb === 2) eb = 3; while (ea + eb - ec <= 0) ec = r.i(1, 6);
+  var lo = v2 ? 2 : 1, ea = r.i(2, 7), eb = r.i(2, 7), ec = r.i(lo, 6); if (ea === 2 && eb === 2) eb = 3; while (ea + eb - ec <= (v2 ? 1 : 0)) ec = r.i(lo, 6);
   var e1 = ea + eb - ec, opts = [e1, ea * eb - ec, ea + eb + ec, ea * eb + ec, e1 + 1].filter(function (z, i, all) { return z > 0 && all.indexOf(z) === i; });
   return { tp: 'equivf', x: { a: ea, b: eb, c: ec }, q: 'Which expression is equivalent to ' + F(X + P(ea) + ' · ' + X + P(eb), X + P(ec)) + ', for ' + X + ' &gt; 0?',
     mc: { right: X + P(e1), wrong: opts.slice(1, 4).map(function (z) { return X + P(z); }) },
@@ -567,7 +572,7 @@ G.ratio = function (r, l) {
     var C = r.pick([['A car travels', 'miles', 'on', 'gallons of gas'], ['A printer prints', 'pages', 'in', 'minutes'], ['A machine fills', 'bottles', 'in', 'hours'], ['A cyclist rides', 'kilometers', 'in', 'hours']]);
     var unit = r.i(3, 40), g1 = r.i(2, 9), g2 = r.i(4, 25); while (g2 === g1) g2 = r.i(4, 25);
     return { tp: 'ratioa', x: { u: unit, g1: g1, g2: g2 }, q: C[0] + ' ' + unit * g1 + ' ' + C[1] + ' ' + C[2] + ' ' + g1 + ' ' + C[3] + '. At this rate, how many ' + C[1] + ' ' + (C[2] === 'on' ? 'can it travel on' : 'in') + ' ' + g2 + ' ' + C[3] + '?',
-      num: { right: unit * g2, wrong: [unit * g1 * g2, unit * g1 + g2, fr(g2 * g1, unit), unit * (g2 - g1)] },
+      num: { right: unit * g2, whole: 1, wrong: [unit * g1 * g2, unit * g1 + g2, fr(g2 * g1, unit), unit * (g2 - g1)] },
       s: ['Rate: ' + unit * g1 + ' ÷ ' + g1 + ' = ' + unit + ' ' + C[1] + ' per ' + C[3].split(' ')[0].replace(/s$/, '') + '.', 'For ' + g2 + ': ' + unit + ' × ' + g2 + ' = ' + unit * g2 + '.'] };
   }
   if (t === 'b') {
@@ -624,33 +629,33 @@ G.pct = function (r, l) {
     if ((pc * N2) % 100) N2 = 100 * r.i(2, 9);
     var part = pc * N2 / 100;
     return { tp: 'pctb', x: { part: part, N: N2 }, q: num(part) + ' is what percent of ' + num(N2) + '?',
-      num: { right: pc, wrong: [fr(N2 * 100, part), part, fr(part, N2 * 100)] },
+      num: { right: pc, unit: '%', w2: [pc / 100, Math.round(N2 / part * 1000) / 10, part, N2 - part], wrong: [fr(N2 * 100, part), part, fr(part, N2 * 100)] },
       s: ['Divide the part by the whole: ' + num(part) + ' ÷ ' + num(N2) + ' = ' + num(pc / 100) + '.', 'As a percent: ' + num(pc / 100) + ' × 100 = ' + pc + '%.'] };
   }
   if (t === 'c') {
     var old = r.i(4, 40) * 5, ch = r.pick([10, 20, 25, 30, 40, 50, 60, 15, 35]), up = r.chance(0.55), nw = old * (up ? 100 + ch : 100 - ch) / 100;
     if (nw !== Math.round(nw)) { old = 20 * r.i(2, 15); nw = old * (up ? 100 + ch : 100 - ch) / 100; }
     return { tp: 'pctc', x: { old: old, nw: nw }, q: 'The price of an item changed from ' + money(old) + ' to ' + money(nw) + '. By what percent did the price ' + (up ? 'increase' : 'decrease') + '?',
-      num: { right: ch, wrong: [Math.abs(nw - old), up ? 100 + ch : 100 - ch, Math.round(Math.abs(nw - old) / nw * 1000) / 10] },
+      num: { right: ch, unit: '%', wrong: [Math.abs(nw - old), up ? 100 + ch : 100 - ch, Math.round(Math.abs(nw - old) / nw * 1000) / 10] },
       s: ['Change: ' + money(Math.abs(nw - old)) + '.', 'Percent change is the change divided by the ORIGINAL price: ' + num(Math.abs(nw - old)) + ' ÷ ' + num(old) + ' = ' + num(ch / 100) + ', which is ' + ch + '%.'] };
   }
   if (t === 'd') {
     var a = r.pick([10, 20, 25, 40, 50, 60]), b = r.pick([10, 20, 25, 40, 50]), fin = (100 + a) * (100 - b) / 100;
     return { tp: 'pctd', x: { a: a, b: b }, q: 'The price of a jacket was increased by ' + a + '%. Later, the new price was decreased by ' + b + '%. The final price is what percent of the original price?',
-      num: { right: fin, wrong: [100 + a - b, 100 - a + b, (100 - a) * (100 + b) / 100] },
+      num: { right: fin, unit: '%', wrong: [100 + a - b, 100 - a + b, (100 - a) * (100 + b) / 100] },
       s: ['An increase of ' + a + '% multiplies by ' + num(1 + a / 100) + '; a decrease of ' + b + '% multiplies by ' + num(1 - b / 100) + '.', num(1 + a / 100) + ' × ' + num(1 - b / 100) + ' = ' + num(fin / 100) + ', so the final price is ' + num(fin) + '% of the original.',
         'The two changes do not simply add: the second percent is taken of a different price.'] };
   }
   if (t === 'e') {
     var d = r.pick([10, 15, 20, 25, 30, 40]), orig = 20 * r.i(2, 15), sale = orig * (100 - d) / 100;
     return { tp: 'pcte', x: { d: d, sale: sale }, q: 'After a ' + d + '% discount, the sale price of a bicycle is ' + money(sale) + '. What was the price before the discount?',
-      num: { right: orig, wrong: [sale * (100 + d) / 100, sale + d, Math.round(sale / (d / 100) * 100) / 100] },
+      num: { right: orig, unit: '$', wrong: [sale * (100 + d) / 100, sale + d, Math.round(sale / (d / 100) * 100) / 100] },
       s: ['The sale price is ' + (100 - d) + '% of the original: ' + num((100 - d) / 100) + V('p') + ' = ' + num(sale) + '.', 'So ' + V('p') + ' = ' + num(sale) + ' ÷ ' + num((100 - d) / 100) + ' = ' + money(orig) + '. (Adding ' + d + '% back on to the sale price gives the wrong answer, because the ' + d + '% was taken from the original price.)'] };
   }
   var a2 = r.pick([20, 40, 50, 60, 75, 80, 120, 150, 200, 250]), b2 = r.pick([20, 30, 40, 50, 60, 80, 120, 150]), pv = V('p'), qv = V('q'), rv = V('r');
   if ((a2 * b2) % 100) b2 = 40;
   return { tp: 'pctf', x: { a: a2, b: b2 }, q: pv + ' is ' + a2 + '% of ' + qv + ', and ' + qv + ' is ' + b2 + '% of ' + rv + '. ' + pv + ' is what percent of ' + rv + '?',
-    num: { right: a2 * b2 / 100, wrong: [a2 + b2, Math.abs(a2 - b2), a2 * b2] },
+    num: { right: a2 * b2 / 100, unit: '%', wrong: [a2 + b2, Math.abs(a2 - b2), a2 * b2] },
     s: [pv + ' = ' + num(a2 / 100) + qv + ' and ' + qv + ' = ' + num(b2 / 100) + rv + '.', 'So ' + pv + ' = ' + num(a2 / 100) + ' × ' + num(b2 / 100) + rv + ' = ' + num(a2 * b2 / 10000) + rv + ', which is ' + num(a2 * b2 / 100) + '% of ' + rv + '.'] };
 };
 
@@ -936,7 +941,7 @@ G.angles = function (r, l) {
   }
   var n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]), ang = (n - 2) * 180 / n;
   if (r.chance(0.5)) return { tp: 'anglesf', x: { ang: ang }, q: 'Each interior angle of a regular polygon measures ' + ang + DEG + '. How many sides does the polygon have?',
-    num: { right: n, wrong: [Math.round(360 / ang * 10) / 10, n + 2, Math.round(180 / (180 - ang) * 10) / 10] },
+    num: { right: n, whole: 1, w2: [n % 2 ? n + 1 : n / 2, n + 2, 2 * n], wrong: [Math.round(360 / ang * 10) / 10, n + 2, Math.round(180 / (180 - ang) * 10) / 10] },
     s: ['Each exterior angle is 180 ' + MI + ' ' + ang + ' = ' + (180 - ang) + DEG + ', and the exterior angles of any polygon add up to 360' + DEG + '.', 'Number of sides = 360 ÷ ' + (180 - ang) + ' = ' + n + '.'] };
   return { tp: 'anglesf2', x: { n: n }, q: 'What is the sum, in degrees, of the interior angles of a polygon with ' + n + ' sides?',
     num: { right: (n - 2) * 180, wrong: [n * 180, 360, (n - 1) * 180] },
@@ -1061,8 +1066,20 @@ function sprStrings(q) {  // the forms a typed answer can take, shortest first
   else { out.push(q[0] + '/' + q[1]); if (term) out.push(String(+dec.toFixed(6)).replace(/^(-?)0\./, '$1.')); }
   return out;
 }
+// What to show as the right typed answer: the forms that fit the answer box (5 characters, 6 with a minus sign),
+// and, when no exact decimal fits, the decimal rounded at the last place that fits (2/3 → .6667), as the directions say.
+function sprForms(q) {
+  q = toRat(q); var lim = q[0] < 0 ? 6 : 5, fit = function (z) { return z.length <= lim; };
+  var out = sprStrings(q).filter(fit);
+  if (q[1] !== 1 && !out.some(function (z) { return z.indexOf('/') < 0; })) {
+    var v = Math.abs(q[0] / q[1]), ip = Math.floor(v), room = lim - (q[0] < 0 ? 1 : 0) - (ip ? String(ip).length : 0) - 1;
+    if (room >= 1) { var t = v.toFixed(room).replace(/^0\./, '.'), z = (q[0] < 0 ? '-' : '') + t; if (fit(z) && +z !== q[0] / q[1]) out.push(z); }
+  }
+  return out.length ? out : sprStrings(q);
+}
 function fitsGrid(q) { return sprStrings(q).some(function (s) { return s.length <= (s.charAt(0) === '-' ? 6 : 5); }); }
-function finish(r, g) {
+function finish(r, g, opt) {
+  opt = opt || {};
   var o = { tp: g.tp, q: g.q, s: g.s, x: g.x };
   if (g.fig) o.fig = g.fig; if (g.tab) o.tab = g.tab;
   if (g.mc) {
@@ -1071,18 +1088,24 @@ function finish(r, g) {
     o.in = 'mc'; return o;
   }
   var N = g.num, right = N.right, rv = val(right), vals = [right], seen = [rv];
-  var okv = function (x) { var v = val(x); if (typeof x === 'number' && Math.abs(x * 10000 - Math.round(x * 10000)) > 1e-6) return false; return isFinite(v) && seen.every(function (s) { return Math.abs(s - v) > 1e-9; }); };
-  N.wrong.forEach(function (x) { if (vals.length < 4 && okv(x)) { vals.push(x); seen.push(val(x)); } });
+  // New seeds: when the answer counts things (sides, tickets, chairs), every option is a whole number, as on the real test.
+  var wholeOnly = opt.v2 && N.whole && Math.abs(rv - Math.round(rv)) < 1e-9;
+  var okv = function (x) { var v = val(x); if (typeof x === 'number' && Math.abs(x * 10000 - Math.round(x * 10000)) > 1e-6) return false;
+    if (wholeOnly && Math.abs(v - Math.round(v)) > 1e-9) return false;
+    return isFinite(v) && seen.every(function (s) { return Math.abs(s - v) > 1e-9; }); };
+  // New seeds try w2 first: wrong answers from real mistakes that still look like a possible answer (whole counts, decimal percents).
+  ((opt.v2 && N.w2) ? N.w2.concat(N.wrong) : N.wrong).forEach(function (x) { if (vals.length < 4 && okv(x)) { vals.push(x); seen.push(val(x)); } });
   var step = 1;
   while (vals.length < 4) {
     var cand = right && right.pi != null ? { pi: fadd(toRat(right.pi), [step, 1]) } : right && right.rad != null ? { c: right.c + step, rad: right.rad } : isRat(right) ? fadd(toRat(right), [step % 2 ? (step + 1) / 2 : -step / 2, 1]) : rv + (step % 2 ? (step + 1) / 2 : -step / 2);
     if (okv(cand)) { vals.push(cand); seen.push(val(cand)); } step++;
   }
   var plainNum = typeof right === 'number' || isRat(right);
-  var spr = N.spr !== false && plainNum && r.chance(0.4) && fitsGrid(toRat(right));
-  if (spr) { o.in = 'spr'; o.a = toRat(right); o.forms = sprStrings(o.a); o.ans = (N.show || SHOW)(right); return o; }
+  var spr = N.spr !== false && plainNum && r.chance(opt.v2 ? opt.spr || 0.4 : 0.4) && fitsGrid(toRat(right));
+  var show = (opt.v2 && N.unit === '%') ? function (v) { return SHOW(v) + '%'; } : (opt.v2 && N.unit === '$') ? money : (N.show || SHOW);
+  if (spr) { o.in = 'spr'; o.a = toRat(right); o.forms = sprForms(o.a); o.ans = show(right); return o; }
   vals.sort(function (u, v) { return val(u) - val(v); });
-  o.in = 'mc'; o.o = vals.map(N.show || SHOW); o.ov = vals; o.a = vals.indexOf(right);
+  o.in = 'mc'; o.o = vals.map(show); o.ov = vals; o.a = vals.indexOf(right);
   return o;
 }
 function fadd(a, b) { return fr(a[0] * b[1] + b[0] * a[1], a[1] * b[1]); }
@@ -1092,9 +1115,9 @@ function make(sk, l, seed, ex) {
   ex = EXAMS[ex] ? ex : 'sat';
   var S = SK[sk], E = EXAMS[ex]; if (!S || E.skills.indexOf(sk) < 0) return null;
   l = Math.max(1, Math.min(3, Math.round(+l) || 2));
-  var id = (ex === 'sat' ? '' : ex + '.') + sk + ':' + l + ':' + seed, r = Rng(id), g = G[sk](r, l), n = 0;
-  while (E.skip && E.skip[g.tp] && ++n < 60) g = G[sk](r, l);
-  var q = finish(r, g);
+  var v2 = /^b/.test(String(seed)), id = (ex === 'sat' ? '' : ex + '.') + sk + ':' + l + ':' + seed, r = Rng(id), g = G[sk](r, l, v2), n = 0;
+  while (E.skip && E.skip[g.tp] && ++n < 60) g = G[sk](r, l, v2);
+  var q = finish(r, g, { v2: v2, spr: E.spr });
   q.id = id; q.sk = sk; q.dm = S.d; q.l = l; q.ex = ex;
   return q;
 }
@@ -1110,6 +1133,7 @@ function parseTyped(s) {
   if (!s) return { err: 'Type your answer first.' };
   if (/^-?\d+\s+\d+\/\d+$/.test(s)) return { err: 'Mixed numbers are not allowed on the SAT. Write it as an improper fraction like 7/2 or a decimal like 3.5.' };
   s = s.replace(/\s+/g, '');
+  if (s.length > (s.charAt(0) === '-' ? 6 : 5)) return { err: 'Too long for the answer box: it takes 5 characters, or 6 with a minus sign. Enter a fraction that does not fit as a decimal, and cut a long decimal at the fourth digit (like .6667).' };
   var m = /^(-?)(\d+)\/(\d+)$/.exec(s);
   if (m) { if (+m[3] === 0) return { err: 'A fraction cannot have 0 on the bottom.' }; return { q: fr((m[1] ? -1 : 1) * +m[2], +m[3]), s: s }; }
   m = /^(-?)(\d*)\.?(\d*)$/.exec(s);
@@ -1130,7 +1154,7 @@ function check(q, inp) {
 // Plain text of a question, for the tutor.
 function plain(h) {
   return String(h).replace(/<span class="sm-f"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1)/($2)').replace(/<sup>(.*?)<\/sup>/g, '^($1)').replace(/<sub>(.*?)<\/sub>/g, '_$1')
-    .replace(/√<span class="sm-rt">(.*?)<\/span>/g, '√($1)').replace(/<br\s*\/?>/g, '\n').replace(/<\/(tr|p|li)>/g, '\n').replace(/<\/t[hd]>/g, ' | ').replace(/<[^>]+>/g, '')
+    .replace(/√<span class="sm-rt">(.*?)<\/span>/g, '√($1)').replace(/<br\s*\/?>/g, '\n').replace(/<\/(tr|p|li)>/g, '\n').replace(/<\/t[hd]>/g, ' | ').replace(/<\/?[a-z][^>]*>/gi, '')
     .replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\^\((\w)\)/g, '^$1').replace(/[ \t]+\n/g, '\n').trim();
 }
 function answerText(q) { return q.in === 'spr' ? q.forms.join(' or ') : 'ABCD'.charAt(q.a) + ') ' + plain(q.o[q.a]); }
@@ -1145,7 +1169,7 @@ function moduleMix(n, rnd, ex) {
 function domName(dk, ex) { var E = EXAMS[EXAMS[ex] ? ex : 'sat']; return (E.dom && E.dom[dk]) || DOMAINS.filter(function (d) { return d.k === dk; })[0].n; }
 
 root.SATMATH = {
-  DOMAINS: DOMAINS, SKILLS: SKILLS, SK: SK, LEVELS: LEVELS, EXAMS: EXAMS, INTRO: INTRO, make: make, fromId: fromId, exOf: exOf, skOf: skOf, domName: domName, check: check, parseTyped: parseTyped,
+  DOMAINS: DOMAINS, SKILLS: SKILLS, SK: SK, LEVELS: LEVELS, EXAMS: EXAMS, INTRO: INTRO, make: make, fromId: fromId, sprForms: sprForms, exOf: exOf, skOf: skOf, domName: domName, check: check, parseTyped: parseTyped,
   plain: plain, answerText: answerText, moduleMix: moduleMix, Rng: Rng, fnv: fnv, val: val, toRat: toRat, sprStrings: sprStrings, fitsGrid: fitsGrid,
   mean: mean, median: median, sd: sd
 };

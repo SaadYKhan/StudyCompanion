@@ -157,16 +157,23 @@ const V = {
 /* ---------- run ---------- */
 const BAD = /undefined|NaN|Infinity|\[object|null/;
 function balanced(h) { for (const t of ["span", "sup", "sub", "i", "table", "tr", "td", "th", "svg"]) { const o = (h.match(new RegExp("<" + t + "[ >]", "g")) || []).length, c = (h.match(new RegExp("</" + t + ">", "g")) || []).length; if (o !== c) return t; } return null; }
-const seenTp = {}, perSkill = {};
+const seenTp = {}, perSkill = {}, total2 = {}, spr2 = {};
+const COUNT = { anglesf: 1, sysd: 1, lin2b: 1, lin2c: 1, ratioa: 1 }, PCT = { pctb: 1, pctc: 1, pctd: 1, pctf: 1 };
 let spr = 0, total = 0, maxMs = 0;
 const exTp = { sat: {}, p89: {} };
 for (const ex of Object.keys(S.EXAMS)) for (const k of S.EXAMS[ex].skills) { const sk = S.SK[k];
   ok(!!S.INTRO[k], "skill " + k + " has an introduction");
   for (const l of [1, 2, 3]) {
-    for (let i = 0; i < N; i++) {
-      const id = (ex === "sat" ? "" : ex + ".") + sk.k + ":" + l + ":t" + i, t0 = performance.now();
+    for (let i = 0; i < 2 * N; i++) {
+      const sd = (i % 2 ? "b" : "t") + (i >> 1), id = (ex === "sat" ? "" : ex + ".") + sk.k + ":" + l + ":" + sd, t0 = performance.now();
       let q;
-      try { q = S.make(sk.k, l, "t" + i, ex); } catch (e) { fail(id + " threw " + e.message); continue; }
+      try { q = S.make(sk.k, l, sd, ex); } catch (e) { fail(id + " threw " + e.message); continue; }
+      const v2 = sd.charAt(0) === "b"; total2[ex + v2] = (total2[ex + v2] || 0) + 1; if (q.in === "spr") spr2[ex + v2] = (spr2[ex + v2] || 0) + 1;
+      if (v2 && q.in === "mc" && q.ov && COUNT[q.tp]) ok(q.ov.every((z) => Number.isInteger(Array.isArray(z) ? z[0] / z[1] : z)), id + " counting question has whole-number options: " + q.o.map(plainOf).join(" | "));
+      if (v2 && q.in === "mc" && PCT[q.tp]) ok(q.o.every((z) => /%$/.test(plainOf(z))), id + " percent options show %: " + q.o.map(plainOf).join(" | "));
+      if (v2 && q.in === "mc" && q.tp === "pcte") ok(q.o.every((z) => /^\$\d[\d,]*(\.\d\d)?$/.test(plainOf(z))), id + " money options show $ and cents: " + q.o.map(plainOf).join(" | "));
+      if (v2 && q.tp === "equivf") ok(!/\^\(?1\)?(?!\d)|<sup>1<\/sup>/.test(q.o.join(" ")) && q.x.c >= 2, id + " no first powers in the exponent question");
+      if (q.in === "spr") ok(q.forms.length >= 1 && q.forms.every((f) => f.length <= (f.charAt(0) === "-" ? 6 : 5)), id + " every answer shown fits the box: " + q.forms);
       exTp[ex][q.tp] = 1;
       ok(q.ex === ex && S.exOf(q.id) === ex && S.skOf(q.id) === sk.k, id + " exam recorded");
       if (ex === "p89") ok(!(S.EXAMS.p89.skip || {})[q.tp], id + " PSAT 8/9 question type it leaves out: " + q.tp);
@@ -205,6 +212,13 @@ ok(path.length === S.EXAMS.p89.skills.length && new Set(path).size === path.leng
 ok(!Object.keys(S.EXAMS.p89.skip).some((tp) => exTp.p89[tp]), "PSAT 8/9 never makes the question types it leaves out");
 const rate = spr / total;
 ok(rate > 0.12 && rate < 0.4, "typed-answer share " + rate.toFixed(2));
+// College Board: about 25% of Math questions are student-produced responses. Checked on new seeds, in module proportions.
+for (const ex of ["sat", "p89"]) {
+  let n = 0, t = 0; const rnd = ((a) => () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648)(7);
+  for (let m = 0; m < 400; m++) S.moduleMix(22, rnd, ex).forEach((k, j) => { const q = S.make(k, 1 + (j % 3), "bm" + m + "x" + j, ex); t++; if (q.in === "spr") n++; });
+  ok(n / t > 0.2 && n / t < 0.31, ex + " typed-answer share in a module " + (n / t).toFixed(3) + " (College Board: about 0.25)");
+  console.log(ex + " typed answers in a module: " + (100 * n / t).toFixed(1) + "%");
+}
 ok(maxMs < 50, "slowest question " + maxMs.toFixed(1) + " ms");
 
 /* typed answers, as the SAT reads them */
@@ -213,6 +227,11 @@ const tcase = (q, s, want) => ok(!!S.check(q, s).ok === want, "typed '" + s + "'
 tcase(q23, "2/3", true); tcase(q23, ".6666", true); tcase(q23, ".6667", true); tcase(q23, "0.666", true); tcase(q23, "0.667", true); tcase(q23, "0.67", false); tcase(q23, ".66", false); tcase(q23, "4/6", true);
 tcase(q72, "7/2", true); tcase(q72, "3.5", true); tcase(q72, "3.50", true); tcase(q72, "14/4", true); tcase(q72, "7/3", false);
 tcase(qn, "-5/4", true); tcase(qn, "−1.25", true); tcase(qn, "-1.2", false);
+// The answer box takes 5 characters, or 6 with a minus sign (Bluebook directions).
+ok(!!S.parseTyped("0.6667").err && !!S.parseTyped("13/125").err && !!S.parseTyped("-0.6667").err, "too-long entries are refused, as the box would");
+ok(!S.parseTyped("-.6667").err && !S.parseTyped("1,248").err && !S.parseTyped("10.67").err, "entries that fit are read");
+ok(JSON.stringify(S.sprForms([2, 3])) === '["2/3",".6667"]' && JSON.stringify(S.sprForms([13, 125])) === '[".104"]' && JSON.stringify(S.sprForms([32, 3])) === '["32/3","10.67"]', "answers shown in forms that fit the box");
+for (const [a, f] of [[[2, 3], ".6667"], [[32, 3], "10.67"], [[1, 32], ".0313"], [[-2, 3], "-.6667"]]) ok(!!S.check({ in: "spr", a }, f).ok, "the shown form " + f + " is marked right");
 ok(!!S.check(q72, "3 1/2").err, "mixed numbers refused with a message");
 ok(!!S.check(q72, "").err && !!S.check(q72, "abc").err, "empty or text refused with a message");
 ok(S.check(q23, "0.67").short === true, "a too-short decimal gets a hint");

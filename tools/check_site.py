@@ -1141,7 +1141,13 @@ try:
             doms.add(pg.evaluate("(id) => window.SATMATH.fromId(id).dm", qid))
             if i < 16:
                 if q['in'] == 'mc': pg.click('#t-satm [data-act="smmc"][data-v="%d"]' % q['a'])
-                else: pg.fill('#smSpra', q['forms'][-1])
+                else:
+                    pg.fill('#smSpra', '0.66667')
+                    if 'Too long for the answer box' not in pg.inner_text('#smSprMsga'):
+                        fails.append('SAT maths: a typed answer longer than the box should be flagged as you type')
+                    pg.fill('#smSpra', q['forms'][-1])
+                    if pg.inner_text('#smSprMsga').strip():
+                        fails.append('SAT maths: the box message should clear once the answer fits: ' + pg.inner_text('#smSprMsga'))
             if i == 3: pg.click('#t-satm [data-act="smflag"]')
             if i < 21: pg.click('#t-satm .sm-btns [data-act="smgo"][data-v="%d"]' % (i + 1)); pg.wait_for_timeout(30)
         if doms != {'alg', 'adv', 'psda', 'geo'} or 'flag' not in (pg.get_attribute('#t-satm .sm-nav button:nth-child(4)', 'class') or ''):
