@@ -98,8 +98,8 @@ window.PRACTICE = {
 
   formulas: [
     { u: "WPH11", n: "Physics Unit 1: Mechanics and Materials", given: true, note: "Most of these are on the exam's formula sheet. Know what each letter means, its unit, and when the formula applies.", items: [
-      ["Constant acceleration", "v = u + at · s = ut + ½at² · v² = u² + 2as · s = ½(u + v)t", "Only when acceleration is constant. Up is positive, so g = −9.81 m s⁻² going up."],
-      ["Force and momentum", "ΣF = ma · p = mv · ΣF = Δp/Δt", "Resultant force. W = mg for weight (g = 9.81 N kg⁻¹)."],
+      ["Constant acceleration", "v = u + at · s = ut + ½at² · v² = u² + 2as · s = ½(u + v)t", "Only when the acceleration is constant. Taking up as positive, an object in free fall has a = −9.81 m s⁻²."],
+      ["Force and momentum", "ΣF = ma · g = F/m · W = mg · p = mv", "ΣF is the resultant force; g = 9.81 N kg⁻¹. (Force as rate of change of momentum, Δp/Δt, is Unit 4.)"],
       ["Moments", "moment = Fx", "x is the perpendicular distance from the pivot to the line of the force."],
       ["Work, energy, power", "ΔW = FΔs · ΔEₖ = ½mv² · ΔEgrav = mgΔh · P = E/t = W/t", "Work done uses the distance moved in the direction of the force."],
       ["Efficiency", "efficiency = useful energy output ÷ total energy input (or useful power ÷ total power)", "Input power = useful power ÷ efficiency."],

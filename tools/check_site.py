@@ -501,7 +501,7 @@ try:
                 # key notes, marked by hand (no tutor to check answers): flips, grades, re-queues a missed card, saves, survives a reload
                 store['no_tutor'] = True; pg.reload(); pg.wait_for_timeout(500)
                 go(pg, 'notes'); pg.wait_for_timeout(300)
-                if '214' not in pg.inner_text('#t-notes') or 'Mark-scheme phrases' not in pg.inner_text('#t-notes'):
+                if '210' not in pg.inner_text('#t-notes') or 'Mark-scheme phrases' not in pg.inner_text('#t-notes'):
                     fails.append('key notes: card total missing')
                 pg.click('[data-act="ntu"][data-v="WST01"]'); pg.wait_for_timeout(150)
                 if '37' not in pg.inner_text('#ntDeckLine'):
@@ -588,7 +588,7 @@ try:
                     fails.append('key notes: progress by topic missing')
                 pg.click('[data-act="ntdone"]'); pg.wait_for_timeout(100)
                 pg.click('[data-act="ntpt"][data-v="Momentum"]'); pg.wait_for_timeout(200)
-                if 'Momentum' not in pg.inner_text('#ntCard .nt-meta') or 'Momentum' not in pg.inner_text('#ntDeckLine').replace('4 cards', 'Momentum') and 'This selection: 4 cards' not in pg.inner_text('#ntDeckLine'):
+                if 'Momentum' not in pg.inner_text('#ntCard .nt-meta') or 'This selection: 3 cards' not in pg.inner_text('#ntDeckLine'):
                     fails.append('key notes: Practise on a topic should start that topic: ' + pg.inner_text('#ntDeckLine'))
                 # no tutor allowance: the card says so and falls back to marking it yourself
                 store['cards_off'] = True; e0 = len(errs)
@@ -614,10 +614,10 @@ try:
                     fails.append('key notes: after a report the next card should show with a thank-you')
                 pg.click('[data-act="ntend"]'); pg.wait_for_timeout(100)
                 if pg.locator('[data-act="ntdone"]').count(): pg.click('[data-act="ntdone"]'); pg.wait_for_timeout(100)
-                if 'This selection: 3 cards' not in pg.inner_text('#ntDeckLine') or 'Reported cards' not in pg.inner_text('#t-notes'):
+                if 'This selection: 2 cards' not in pg.inner_text('#ntDeckLine') or 'Reported cards' not in pg.inner_text('#t-notes'):
                     fails.append('key notes: a reported card should leave the deck and be listed: ' + pg.inner_text('#ntDeckLine'))
                 pg.click('[data-act="ntunrep"]'); pg.wait_for_timeout(120)
-                if 'This selection: 4 cards' not in pg.inner_text('#ntDeckLine') or 'Reported cards' in pg.inner_text('#t-notes'):
+                if 'This selection: 3 cards' not in pg.inner_text('#ntDeckLine') or 'Reported cards' in pg.inner_text('#t-notes'):
                     fails.append('key notes: Put back should return the card: ' + pg.inner_text('#ntDeckLine'))
                 # the parent sees reports on the Family page and can close them
                 go(pg, 'family'); pg.wait_for_timeout(400)
