@@ -340,6 +340,61 @@ a:hover { color: var(--pf-ivory); }
 .sm-sklist .t small { color: var(--pf-steel); font-size: 13px; }
 .sm-sklist .b { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .sm-skdone { margin: 6px 0 0; }
+/* Where marks are lost: paper score (blue) and marks won back by practice (gold), checked with the palette validator on the card */
+.mk-subj h2 { margin-bottom: 2px; }
+.mk-line { color: var(--pf-steel-2); margin: 2px 0 14px; font-size: 14.5px; }
+.mk-line b { color: var(--pf-ivory); font-weight: 500; }
+.mk-cols { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 820px) { .mk-cols { grid-template-columns: 1fr; } }
+.mk-wrap { position: relative; }
+.mk-chart { width: 100%; height: auto; display: block; margin-top: 6px; overflow: visible; }
+.mk-grid { stroke: var(--pf-line); stroke-width: 1; }
+.mk-sep { stroke: var(--pf-line-2); stroke-width: 1; stroke-dasharray: 2 3; }
+.mk-ax { fill: var(--pf-steel); font-size: 13px; } .mk-ax.strong { fill: var(--pf-ivory); }
+.mk-sc { fill: #6b95d8; } .mk-wn { fill: #bf9746; }
+.mk-val { fill: var(--pf-ivory); font-size: 13px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.mk-aim { stroke: var(--pf-gold-hi); stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
+.mk-aimlab { fill: var(--pf-gold-hi); font-size: 13px; }
+.mk-hit { fill: transparent; cursor: pointer; } .mk-hit.on { fill: rgba(255,255,255,.045); }
+.mk-legend, .mk-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--pf-steel); }
+.mk-key { margin: 10px 0 0; }
+.mk-legend i, .mk-key i, .mk-split i, .mk-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.mk-legend .sc, .mk-sw.sc { background: #6b95d8; } .mk-legend .wn, .mk-sw.wn { background: #bf9746; }
+.mk-legend .aim { width: 16px; height: 0; border-top: 2px dashed var(--pf-gold-hi); border-radius: 0; vertical-align: 3px; }
+.mk-bar { display: flex; gap: 2px; height: 10px; min-width: 4rem; }
+.mk-bar i { display: block; flex: 1 1 0; min-width: 3px; }
+.mk-bar i:first-child { border-radius: 4px 0 0 4px; } .mk-bar i:last-child { border-radius: 0 4px 4px 0; } .mk-bar i:only-child { border-radius: 4px; }
+.mk-bar .p, .mk-key .p, .mk-split .p { background: #bf9746; }
+.mk-bar .s, .mk-key .s, .mk-split .s { background: repeating-linear-gradient(135deg, #bf9746 0 2px, #5c4a24 2px 5px); }
+.mk-bar .f, .mk-key .f, .mk-split .f { background: var(--pf-line-2); }
+.mk-lost { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 10px; color: var(--pf-steel); font-size: 14px; }
+.mk-big { font-family: var(--font-serif); font-size: 34px; line-height: 1; color: var(--pf-ivory); }
+.mk-split { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; color: var(--pf-ivory); }
+.mk-split b { font-weight: 500; margin-right: 4px; }
+.mk-split small { display: block; color: var(--pf-steel); font-size: 13px; margin-left: 16px; }
+.pf-card h3.mk-h3 { margin: 24px 0 2px; color: var(--pf-ivory); font-family: var(--font-serif); font-weight: 400; font-size: var(--fs-4); }
+.mk-plan { margin: 6px 0 4px; padding-left: 1.6rem; display: flex; flex-direction: column; gap: 4px; }
+.mk-plan li { padding: 8px 0 10px; border-bottom: 1px solid var(--pf-line); }
+.mk-plan li::marker { color: var(--pf-gold); font-family: var(--font-serif); }
+.mk-plan li.reach { border-bottom: 1px solid var(--pf-gold-lo); }
+.mk-pt { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.mk-pt b { font-weight: 500; color: var(--pf-ivory); }
+.mk-pv { color: var(--pf-gold-hi); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mk-pd { font-size: 13px; color: var(--pf-steel); margin-top: 2px; }
+.mk-pa { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.pf-btn.mk-do { padding: 4px 12px; font-size: 13px; }
+.mk-reachnote { margin-top: 8px; font-size: 13px; color: var(--pf-gold-hi); }
+.mk-more { margin-top: 12px; }
+.mk-more > summary { cursor: pointer; font-size: 13.5px; color: var(--pf-steel-2); padding: 4px 0; }
+.mk-more .pf-scroll { margin-top: 8px; }
+.mk-why { list-style: none; margin: 6px 0 8px; padding: 0; }
+.mk-why li { padding: 8px 0; border-bottom: 1px solid var(--pf-line); }
+.mk-glance .mk-gs { overflow-x: auto; }
+.mk-glance .pf-table th { white-space: normal; vertical-align: bottom; }
+.mk-glance .pf-table tr.pick { cursor: pointer; }
+@media (max-width: 600px) { .mk-glance .mk-gbar { display: none; } .mk-glance .pf-table td, .mk-glance .pf-table th { padding-left: 6px; padding-right: 6px; } }
+.mk-glance .mk-bar { margin-top: 5px; }
+.mk-how { max-width: 62rem; margin-top: var(--cds-gap-md); }
 /* Mistakes fixed: two series colours checked against the dark card (lightness, colour-blind separation, contrast) */
 :root { --fx-lock: #3fb386; --fx-und: #bf9845; }
 .fx-how { margin: 0 0 var(--cds-gap-md); max-width: 62rem; }
@@ -1132,6 +1187,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-log" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-sources" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-family" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-marks" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-goals" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-profile" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-roadmap" role="tabpanel" hidden></section>
@@ -1412,11 +1468,11 @@ function rHead() {
 
 /* ---------- tabs ---------- */
 var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
-  ['goals', 'Goals'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
+  ['marks', 'Where marks are lost'], ['goals', 'Goals'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
   ['report', 'Weekly report'], ['family', 'Family'], ['phub', 'Practice'], ['kset', 'Reminders'], ['topics', 'Topics']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
 var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'topics', 'formulas']],
-  ['progress', 'Progress', ['goals', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
+  ['progress', 'Progress', ['marks', 'goals', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
 /* The children's layout (a child signed in, or a parent viewing "exactly what X sees"): four places instead of five
@@ -1424,7 +1480,7 @@ var SECLAST = {};
    another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
 var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
-var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['goals', 'badges', 'log', 'sat', 'reading'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
+var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['marks', 'goals', 'badges', 'log', 'sat', 'reading'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
 var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
   log: 'Study time', dates: 'Dates', sat: 'SAT scores', reading: 'Reading', maths: 'Competitions', alevel: 'AS exams', topics: 'AS and A level topics', puzzles: 'Brain puzzles', sources: 'Where the dates come from' };
 function kidUI() { return !!(VIEW && ACCT && ACCT.linked); }
@@ -2024,6 +2080,210 @@ function fixSection(w) {
   return h;
 }
 var FX_HOW = 'Every question that lost marks moves through three stages. Marking it "Got it" in the question log or on Today makes it <b>Understood</b>. Still getting it right at the 1-week and the 1-month check makes it <b>Locked in</b>. "Not yet" or "Shaky" sends it back to <b>To fix</b>, and it comes back the next day.';
+
+/* ---------- Where marks are lost: each subject's lost marks, how they were won back, and the shortest way to the target ----------
+   Built from the marked papers (question by question), the review ratings and the child's own practice questions.
+   A lost question counts as "won back by practice" only when its current "Got it" came with full marks on a similar
+   practice question (recoveryOf). Questions the child marked "Got it" are shown apart and are not added to the
+   projected score until a practice question proves them. Per-paper figures divide by the papers marked question by question. */
+var MK_SCORE = '#6b95d8', MK_WIN = '#bf9746';   // checked with the dataviz palette validator on the dark card (#0f1e40)
+var MK_NAME = { Physics: 'Physics Unit 1', Chemistry: 'Chemistry Unit 1', Maths: 'Maths S1' };
+var MK_WHY = { concept: 'Re-learn the idea, then practise a similar question until it gets full marks.',
+  wording: 'Learn the definitions in the mark scheme\'s words; Flashcards check them.',
+  count: 'Write the multiplier or ratio down before calculating.', arith: 'Estimate the answer first, then check each calculation once.',
+  units: 'Convert to SI units first and check the size of the answer.', read: 'Underline what is asked, and the command word, before starting.',
+  incomplete: 'Count the marks: make one clear point for each mark.', blank: 'Write something for every part: the first equation or step earns marks.',
+  notyet: 'Not taught yet: learn the topic before the exam.' };
+var MK_PTS = {};
+function mkName(w, sj) { return gradeable(w, sj) && MK_NAME[sj] ? MK_NAME[sj] : sj; }
+function mkAim(T0) { return /^[A-E]$/.test(T0.lab) ? (/^[AE]$/.test(T0.lab) ? 'an ' : 'a ') + T0.lab : T0.lab; }
+function mkNum(v) { return v == null ? '—' : String(Math.round(v)); }
+function mkPer(v) { return v >= 9.95 ? String(Math.round(v)) : String(Math.round(v * 10) / 10); }
+// The mark to aim for: the subject's goal (grade A unless another grade or a percentage is set on the Goals page).
+function mkTarget(w, sj, papers) {
+  var g = goalsFor(w)[sj], ref = gradeable(w, sj) ? gradeRef(sj) : null;
+  if (ref && (!g || g.kind === 'grade')) { var gr = g ? g.target : 'A'; if (ref[gr] != null) return { v: ref[gr], max: ref.max, lab: gr, note: ref.note }; }
+  if (g && g.kind === 'pct' && papers.length) { var mx = papers[papers.length - 1].x; return { v: Math.round(g.target / 100 * mx), max: mx, lab: g.target + '%', note: 'the goal on the Goals page' }; }
+  return null;
+}
+function mkModel(w) {
+  var rd = redoState(), sp = spacedAll(), pd = pracDates(w), out = [];
+  var qs = stuQs(w).filter(function (q) { return q.x != null && q.m != null; });
+  qSubjects(w).forEach(function (sj) {
+    var sq = qs.filter(function (q) { return qPaper(q).subj === sj; }); if (!sq.length) return;
+    var S = { w: w, subj: sj, name: mkName(w, sj), lost: 0, prac: 0, self: 0, open: 0, nPrac: 0, nSelf: 0, nOpen: 0, topics: {}, whys: {}, wonOn: {}, qp: {} };
+    sq.forEach(function (q) {
+      S.qp[q.p] = 1;
+      var lm = lostMarks(q); if (!lm) return;
+      var how = recoveryOf(q, rd, sp, pd), t = S.topics[q.t] || (S.topics[q.t] = { k: q.t, lost: 0, prac: 0, self: 0, open: 0, nPrac: 0, nSelf: 0, nOpen: 0, best: null, bestSelf: null });
+      S.lost += lm; t.lost += lm;
+      if (how === 'p') { S.prac += lm; t.prac += lm; S.nPrac++; t.nPrac++; S.wonOn[q.p] = (S.wonOn[q.p] || 0) + lm; }
+      else if (how === 's') { S.self += lm; t.self += lm; S.nSelf++; t.nSelf++; if (!t.bestSelf || lm > lostMarks(t.bestSelf)) t.bestSelf = q; }
+      else { S.open += lm; t.open += lm; S.nOpen++; t.nOpen++; if (!t.best || lm > lostMarks(t.best)) t.best = q; }
+      if (how !== 'p') { var k = (q.w || [])[0] || 'other', o = S.whys[k] || (S.whys[k] = { k: k, m: 0, n: 0 }); o.m += lm; o.n++; }
+    });
+    S.papers = attempts(w, sj).map(function (a) { return { code: a.code, label: a.label, short: a.short, m: a.m, x: a.x, won: S.wonOn[a.code] || 0 }; });
+    S.target = mkTarget(w, sj, S.papers);
+    S.max = S.target ? S.target.max : (S.papers.length ? S.papers[S.papers.length - 1].x : 0);
+    S.nq = S.papers.filter(function (p) { return S.qp[p.code]; }).length;
+    if (S.papers.length) {
+      var sc = function (v, x) { return x && S.max ? v * S.max / x : v; };
+      S.now = S.papers.reduce(function (a, p) { return a + sc(p.m, p.x); }, 0) / S.papers.length;
+      S.withP = S.papers.reduce(function (a, p) { return a + sc(p.m + p.won, p.x); }, 0) / S.papers.length;
+      S.gap = S.target ? Math.max(0, S.target.v - S.withP) : null;
+    }
+    // Where time wins back the most: topics by marks a paper still not proven (to fix, plus marked "Got it" but not yet proven).
+    var per = Math.max(1, S.nq);
+    S.plan = Object.keys(S.topics).map(function (k) { var t = S.topics[k]; return { t: t, v: (t.open + t.self) / per, fix: t.open / per, prove: t.self / per }; })
+      .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v || b.t.open - a.t.open; });
+    var cum = 0; S.reach = -1;
+    S.plan.forEach(function (x, i) { cum += x.v; x.cum = cum; if (S.gap != null && S.gap > 0.5 && S.reach < 0 && cum >= S.gap - 0.05) S.reach = i; });
+    S.whyRows = Object.keys(S.whys).map(function (k) { return S.whys[k]; }).sort(function (a, b) { return b.m - a.m; });
+    out.push(S);
+  });
+  return out;
+}
+function mkBar(S) {
+  var seg = function (c, v) { return v > 0 ? '<i class="' + c + '" style="flex-grow:' + v + '"></i>' : ''; };
+  return '<span class="mk-bar" role="img" aria-label="' + S.prac + ' marks won back by practice questions, ' + S.self + ' marked Got it, ' + S.open + ' still to fix, out of ' + S.lost + ' lost">' +
+    (S.lost ? seg('p', S.prac) + seg('s', S.self) + seg('f', S.open) : '<i class="f" style="flex-grow:1"></i>') + '</span>';
+}
+var MK_KEY = '<div class="mk-key"><span><i class="p"></i>Won back by practice questions</span><span><i class="s"></i>Marked Got it, not proven yet</span><span><i class="f"></i>Still to fix</span></div>';
+// One bar per paper (the paper's score, then the marks since won back by practice on top), an Average bar, and the target line.
+function mkChart(S, W) {
+  W = Math.max(300, Math.min(760, Math.round(W || 620)));
+  var small = W < 460, H = small ? 220 : 240, L = 30, Rm = S.target ? (small ? 46 : 54) : 12, T = 22, B = 30, max = S.max || 1;
+  var bars = S.papers.map(function (p) { var k = p.x && max ? max / p.x : 1; return { lab: p.short, full: p.label, m: p.m * k, won: p.won * k, raw: p, avg: false }; });
+  bars.push({ lab: 'Average', full: 'Average of ' + S.papers.length + ' paper' + (S.papers.length === 1 ? '' : 's'), m: S.now, won: S.withP - S.now, avg: true });
+  var n = bars.length, pw = W - L - Rm, slot = pw / (n + 0.6), bw = Math.min(small ? 30 : 40, slot * 0.62);
+  var x = function (i) { return L + slot * (i + 0.5) + (i === n - 1 ? slot * 0.6 : 0); }, y = function (v) { return T + (H - T - B) * (1 - Math.max(0, Math.min(max, v)) / max); };
+  var top = function (x0, y0, w, h, r) { r = Math.min(r, h, w / 2); return 'M' + x0 + ' ' + (y0 + h) + 'V' + (y0 + r) + 'Q' + x0 + ' ' + y0 + ' ' + (x0 + r) + ' ' + y0 + 'H' + (x0 + w - r) + 'Q' + (x0 + w) + ' ' + y0 + ' ' + (x0 + w) + ' ' + (y0 + r) + 'V' + (y0 + h) + 'Z'; };
+  var g = '', i;
+  [0, Math.round(max / 2), max].forEach(function (v) { g += '<line class="mk-grid" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="mk-ax" x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>'; });
+  var sep = L + slot * (n - 1) + slot * 0.3; g += '<line class="mk-sep" x1="' + sep + '" x2="' + sep + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+  bars.forEach(function (b, j) {
+    var cx = x(j), x0 = cx - bw / 2, ym = y(b.m), yt = y(b.m + b.won), hasW = b.won > 0.05;
+    g += hasW ? '<rect class="mk-sc' + (b.avg ? ' avg' : '') + '" x="' + x0 + '" y="' + ym + '" width="' + bw + '" height="' + Math.max(0, y(0) - ym) + '"/>' +
+        '<path class="mk-wn' + (b.avg ? ' avg' : '') + '" d="' + top(x0, yt, bw, Math.max(0, ym - yt - 2), 4) + '"/>'
+      : '<path class="mk-sc' + (b.avg ? ' avg' : '') + '" d="' + top(x0, ym, bw, Math.max(0, y(0) - ym), 4) + '"/>';
+    g += '<text class="mk-val" x="' + cx + '" y="' + (yt - 6) + '" text-anchor="middle">' + mkNum(b.m + b.won) + '</text>';
+    g += '<text class="mk-ax' + (b.avg ? ' strong' : '') + '" x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle">' + esc(b.lab) + '</text>';
+  });
+  if (S.target) {
+    var yv = y(S.target.v);
+    g += '<line class="mk-aim" x1="' + L + '" x2="' + (W - Rm + 4) + '" y1="' + yv + '" y2="' + yv + '"/><text class="mk-aimlab" x="' + (W - Rm + 8) + '" y="' + (yv + 4) + '">' + esc(S.target.lab) + ' ' + S.target.v + '</text>';
+  }
+  bars.forEach(function (b, j) {
+    var x0 = j ? (x(j - 1) + x(j)) / 2 : L, x1 = j < n - 1 ? (x(j) + x(j + 1)) / 2 : W - Rm;
+    g += '<rect class="mk-hit" x="' + x0 + '" y="' + T + '" width="' + (x1 - x0) + '" height="' + (H - T - B) + '" data-i="' + j + '"/>';
+  });
+  MK_PTS[S.w + ':' + S.subj] = { S: S, bars: bars };
+  return '<svg class="mk-chart" data-w="' + W + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(S.name + ': ' + bars.map(function (b) { return b.lab + ' ' + mkNum(b.m) + (b.won > 0.05 ? ' plus ' + mkNum(b.won) + ' won back' : ''); }).join('; ') + (S.target ? '. Target ' + S.target.lab + ' ' + S.target.v : '')) + '">' + g + '</svg><div class="pf-tip"></div>';
+}
+function mkTipHtml(S, b) {
+  var max = S.max, tot = b.m + b.won;
+  return '<div class="t">' + esc(b.full) + '</div>' +
+    '<div class="r"><span><i class="mk-sw sc"></i>' + (b.avg ? 'Papers average' : 'On the paper') + '</span><span>' + (b.avg ? mkNum(b.m) : (b.raw ? b.raw.m : mkNum(b.m))) + ' / ' + (b.raw ? b.raw.x : max) + '</span></div>' +
+    '<div class="r"><span><i class="mk-sw wn"></i>Won back by practice</span><span>+' + mkNum(b.won) + '</span></div>' +
+    '<div class="r"><span>Together</span><span>' + mkNum(tot) + ' / ' + max + '</span></div>' +
+    (S.target ? '<div class="r"><span>' + esc(S.target.lab) + ' needs about</span><span>' + S.target.v + (tot < S.target.v ? ' (' + mkNum(S.target.v - tot) + ' to go)' : ' · reached') + '</span></div>' : '');
+}
+function mkTable(S) {
+  return '<details class="fx-table"><summary>Show as a table</summary><table class="pf-table"><thead><tr><th>Paper</th><th class="r">Score</th><th class="r">Won back by practice</th><th class="r">Together</th></tr></thead><tbody>' +
+    S.papers.map(function (p) { return '<tr><td>' + esc(p.label) + '</td><td class="r">' + p.m + ' / ' + p.x + '</td><td class="r">' + (p.won ? '+' + p.won : '0') + '</td><td class="r">' + (p.m + p.won) + ' / ' + p.x + '</td></tr>'; }).join('') +
+    '<tr><td class="strong">Average</td><td class="r">' + mkNum(S.now) + '</td><td class="r">+' + mkNum(S.withP - S.now) + '</td><td class="r strong">' + mkNum(S.withP) + ' / ' + S.max + '</td></tr></tbody></table></details>';
+}
+// Redraw each chart at the width it is shown at, and add the hover: one tooltip per bar.
+function mkHover(root) {
+  Array.prototype.forEach.call(root.querySelectorAll('.mk-wrap'), function (wrap) {
+    var D0 = MK_PTS[wrap.getAttribute('data-k')]; if (!D0) return;
+    var pw = wrap.clientWidth; if (pw && Math.abs(pw - 620) > 8) wrap.innerHTML = mkChart(D0.S, pw);
+    var D1 = MK_PTS[wrap.getAttribute('data-k')], svg = wrap.querySelector('svg'), tip = wrap.querySelector('.pf-tip');
+    var show = function (r, py) {
+      var b = D1.bars[+r.getAttribute('data-i')], box = svg.getBoundingClientRect(), k = box.width / +svg.getAttribute('data-w');
+      Array.prototype.forEach.call(svg.querySelectorAll('.mk-hit'), function (h) { h.classList.toggle('on', h === r); });
+      tip.innerHTML = mkTipHtml(D1.S, b); tip.style.display = 'block';
+      var px = (+r.getAttribute('x') + +r.getAttribute('width') / 2) * k;
+      tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, px + 14 + tip.offsetWidth > box.width ? px - tip.offsetWidth - 14 : px + 14)) + 'px'; tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+    };
+    var hide = function () { tip.style.display = 'none'; Array.prototype.forEach.call(svg.querySelectorAll('.mk-hit.on'), function (h) { h.classList.remove('on'); }); };
+    svg.addEventListener('mousemove', function (ev) { var r = ev.target.closest ? ev.target.closest('.mk-hit') : null; if (!r) return hide(); show(r, ev.clientY - svg.getBoundingClientRect().top); });
+    svg.addEventListener('click', function (ev) { var r = ev.target.closest ? ev.target.closest('.mk-hit') : null; if (r) show(r, 40); });
+    svg.addEventListener('mouseleave', hide);
+  });
+}
+function mkPractise(S, q, label) {
+  if (!q || !tutorOn(S.w)) return '';
+  return '<button class="pf-btn ghost mk-do" data-act="pracnew" data-k="' + esc(qid(q)) + '" title="' + esc(q.q + ' · ' + qPaper(q).label) + '">' + esc(label || 'Practise one') + '</button>';
+}
+function mkPlanHtml(S) {
+  if (!S.plan.length) return '<p class="pf-note">Every lost mark here has been won back by a practice question.</p>';
+  var showN = S.reach >= 0 ? Math.min(S.plan.length, Math.max(3, S.reach + 1)) : Math.min(S.plan.length, 5), per = Math.max(1, S.nq);
+  var h = '<ol class="mk-plan">' + S.plan.slice(0, showN).map(function (x, i) {
+    var t = x.t, bits = [];
+    var both = t.nOpen && t.nSelf;
+    if (t.nOpen) bits.push(t.nOpen + ' question' + (t.nOpen === 1 ? '' : 's') + ' to fix' + (both ? ' (' + mkPer(x.fix) + ' a paper)' : ''));
+    if (t.nSelf) bits.push(t.nSelf + ' marked Got it, to prove with a practice question' + (both ? ' (' + mkPer(x.prove) + ' a paper)' : ''));
+    return '<li' + (i === S.reach ? ' class="reach"' : '') + '><div class="mk-pt"><b>' + esc(qTopic(t.k).n) + '</b><span class="mk-pv">+' + mkPer(x.v) + ' a paper</span></div>' +
+      '<div class="mk-pd">' + esc(bits.join(' · ')) + '</div><div class="mk-pa">' + mkPractise(S, t.best || t.bestSelf, t.best ? 'Practise one' : 'Prove one') +
+      '<button class="sc-qlink" data-act="mkgo" data-w="' + S.w + '" data-k="' + esc(t.k) + '">See the questions</button></div>' +
+      (i === S.reach ? '<div class="mk-reachnote">Up to here adds about ' + mkPer(x.cum) + ' marks a paper: enough for ' + esc(mkAim(S.target)) + ' (' + S.target.v + ').</div>' : '') + '</li>';
+  }).join('') + '</ol>';
+  if (S.target && S.gap > 0 && S.reach < 0) {
+    var all = S.plan.length ? S.plan[S.plan.length - 1].cum : 0;
+    h += '<p class="pf-note">Winning back every mark logged so far adds about ' + mkPer(all) + ' a paper; ' + esc(S.target.lab) + ' needs ' + mkPer(S.gap) + '. The rest comes from topics no paper has tested yet: marking another past paper will show where.</p>';
+  }
+  if (S.plan.length > showN) h += '<p class="pf-note" style="margin-bottom:0">' + (S.plan.length - showN) + ' more topic' + (S.plan.length - showN === 1 ? '' : 's') + ' in the full list below.</p>';
+  return h;
+}
+function mkTopicTable(S) {
+  var per = Math.max(1, S.nq), rows = Object.keys(S.topics).map(function (k) { return S.topics[k]; }).sort(function (a, b) { return (b.open + b.self) - (a.open + a.self) || b.lost - a.lost; });
+  return '<details class="mk-more" data-keep="mkt:' + S.w + ':' + S.subj + '"' + (KEEP['mkt:' + S.w + ':' + S.subj] ? ' open' : '') + '><summary>All ' + rows.length + ' topics</summary><div class="pf-scroll" style="max-height:none"><table class="pf-table"><thead><tr><th>Topic</th><th class="r">Lost</th><th class="r">By practice</th><th class="r">Marked Got it</th><th class="r">To fix</th><th class="r">Still open a paper</th></tr></thead><tbody>' +
+    rows.map(function (t) { return '<tr><td><button class="sc-qlink" data-act="mkgo" data-w="' + S.w + '" data-k="' + esc(t.k) + '">' + esc(qTopic(t.k).n) + '</button></td><td class="r">' + t.lost + '</td><td class="r">' + (t.prac || '—') + '</td><td class="r">' + (t.self || '—') + '</td><td class="r">' + (t.open || '—') + '</td><td class="r">' + mkPer((t.open + t.self) / per) + '</td></tr>'; }).join('') +
+    '</tbody></table></div></details>';
+}
+function mkWhyHtml(S) {
+  var per = Math.max(1, S.nq), rows = S.whyRows.filter(function (r) { return r.k !== 'other'; }).slice(0, 5);
+  if (!rows.length) return '';
+  return '<details class="mk-more" data-keep="mkw:' + S.w + ':' + S.subj + '"' + (KEEP['mkw:' + S.w + ':' + S.subj] ? ' open' : '') + '><summary>By type of mistake, and what helps</summary><ul class="mk-why">' +
+    rows.map(function (r) { return '<li><div class="mk-pt"><b>' + esc(QL.why[r.k] || r.k) + '</b><span class="mk-pv">' + mkPer(r.m / per) + ' a paper</span></div><div class="mk-pd">' + esc(MK_WHY[r.k] || '') + '</div></li>'; }).join('') +
+    '</ul><p class="pf-note" style="margin-bottom:0">Marks not yet won back by practice, by the main reason each was lost.</p></details>';
+}
+function mkSubjectHtml(S) {
+  var kid = kidUI(), k = S.w + ':' + S.subj, T0 = S.target, h = '<div class="pf-card mk-subj" id="mk-' + esc(S.w + '-' + S.subj) + '">';
+  h += '<div class="mk-head"><h2>' + esc(S.name) + '</h2><p class="mk-line">' + (S.papers.length
+    ? 'Papers average <b>' + mkNum(S.now) + '</b> · with practice wins <b>' + mkNum(S.withP) + '</b>' + (T0 ? ' · ' + esc(T0.lab) + ' needs about <b>' + T0.v + '</b> of ' + T0.max + (S.gap > 0.5 ? ' · <span class="warn">' + mkPer(S.gap) + ' to go</span>' : ' · <span class="pos">on track</span>') : '')
+    : 'No fully marked paper yet: lost marks below come from questions logged one by one.') + '</p></div>';
+  h += '<div class="mk-cols">';
+  if (S.papers.length) h += '<div class="mk-c1"><div class="mk-legend"><span><i class="sc"></i>Paper score</span><span><i class="wn"></i>Won back by practice questions</span>' + (T0 ? '<span><i class="aim"></i>' + esc(T0.lab) + ' target</span>' : '') + '</div>' +
+    '<div class="mk-wrap" data-k="' + esc(k) + '">' + mkChart(S) + '</div>' + mkTable(S) + '</div>';
+  h += '<div class="mk-c2"><div class="mk-lost"><span class="mk-big">' + S.lost + '</span><span>marks lost' + (S.nq ? ' on ' + S.nq + ' marked paper' + (S.nq === 1 ? '' : 's') + ', about ' + mkPer(S.lost / S.nq) + ' a paper' : '') + '</span></div>' + mkBar(S) +
+    '<ul class="mk-split"><li><i class="p"></i><b>' + S.prac + '</b> won back by practice questions<small>' + S.nPrac + ' question' + (S.nPrac === 1 ? '' : 's') + ' · counted in the chart</small></li>' +
+    '<li><i class="s"></i><b>' + S.self + '</b> marked Got it<small>' + S.nSelf + ' question' + (S.nSelf === 1 ? '' : 's') + ' · counted once a practice question proves them</small></li>' +
+    '<li><i class="f"></i><b>' + S.open + '</b> still to fix<small>' + S.nOpen + ' question' + (S.nOpen === 1 ? '' : 's') + '</small></li></ul></div>';
+  h += '</div>';
+  h += '<h3 class="mk-h3">Best use of time' + (T0 && S.gap > 0.5 ? ' to reach ' + esc(mkAim(T0)) : '') + '</h3><p class="pf-note">Topics in order of the marks a paper they still hold' + (tutorOn(S.w) ? '. "Practise one" gives a new question on the same idea, marked straight away; full marks counts the original as won back' : '') + '.</p>' + mkPlanHtml(S);
+  h += mkTopicTable(S) + mkWhyHtml(S);
+  return h + '</div>';
+}
+R.marks = function () {
+  var el = document.getElementById('t-marks'), ks = kids(), kid = kidUI(), h = '';
+  ks.forEach(function (w) {
+    var M = mkModel(w);
+    if (ks.length > 1) h += '<div class="pf-over fx-who">' + esc(D.students[w].label) + '</div>';
+    if (!M.length) { h += '<div class="pf-empty">No lost marks yet. Subjects appear here once a paper is marked question by question.</div>'; return; }
+    if (M.length > 1) {
+      h += '<div class="pf-card mk-glance"><div class="mk-gs"><table class="pf-table"><thead><tr><th>Subject</th><th class="r">Papers average</th><th class="r">With practice wins</th><th class="r">Target</th><th class="r">To go a paper</th><th class="mk-gbar" style="width:28%">Lost marks</th></tr></thead><tbody>' +
+        M.map(function (S) { return '<tr class="pick" data-act="mkjump" data-v="' + esc(w + '-' + S.subj) + '"><td class="strong">' + esc(S.name) + '</td><td class="r">' + (S.papers.length ? mkNum(S.now) + ' / ' + S.max : '—') + '</td><td class="r">' + (S.papers.length ? mkNum(S.withP) : '—') + '</td>' +
+          '<td class="r nw">' + (S.target ? esc(S.target.lab) + ' ' + S.target.v : '—') + '</td><td class="r">' + (S.gap == null ? '—' : S.gap > 0.5 ? '<span class="warn">' + mkPer(S.gap) + '</span>' : '<span class="pos">0</span>') + '</td><td class="mk-gbar">' + mkBar(S) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' + MK_KEY + '</div>';
+    } else h += MK_KEY;
+    h += M.map(mkSubjectHtml).join('');
+  });
+  h += '<p class="pf-note mk-how">How this works: lost marks come from the marked papers, question by question. A question counts as <b>won back by practice</b> when a similar practice question gets full marks; that is the only kind added to the chart. Questions marked <b>Got it</b> without one are shown apart until a practice question proves them. Targets use recent Pearson grade boundaries (the Goals page sets a different grade). Marks a paper are estimates: they assume the next papers test each topic about as much as the marked ones did.' + (kid ? '' : ' Each question in the question log also shows how it was won back.') + '</p>';
+  el.innerHTML = h;
+  mkHover(el);
+};
 R.fixed = function () {
   var el = document.getElementById('t-fixed'), ks = kids();
   el.innerHTML = (kidUI() ? '' : '<p class="pf-note fx-how">' + FX_HOW + '</p>') +
@@ -2320,13 +2580,35 @@ function qMatch(q, f, text) {
   }
   return true;
 }
-// Where a lost question is on its way back: understood (and when its next check is) or locked in.
+// Where a lost question is on its way back: understood (and when its next check is) or locked in, and how it was won back.
 function qStageTag(q, rd) {
   if (rd !== 2) return '';
-  var s = spacedAll()[qid(q)];
-  if (s && s.n >= 3) return '<span class="fx-tag l" title="Still right at the 1-week and 1-month checks">Locked in</span>';
-  if (!s || !s.d) return '<span class="fx-tag u">Understood</span>';
-  return '<span class="fx-tag u" title="Marked Got it. Redo it at the check to lock it in.">Understood · ' + (s.n >= 2 ? '1-month' : '1-week') + ' check ' + (s.d <= TODAY ? 'due now' : esc(fmtS(s.d))) + '</span>';
+  var s = spacedAll()[qid(q)], how = recoveryOf(q, redoState(), spacedAll(), pracDates(qWho(q))) === 'p' ? ' · by a practice question' : ' · marked Got it';
+  if (s && s.n >= 3) return '<span class="fx-tag l" title="Still right at the 1-week and 1-month checks">Locked in' + how + '</span>';
+  if (!s || !s.d) return '<span class="fx-tag u">Understood' + how + '</span>';
+  return '<span class="fx-tag u" title="Redo it at the check to lock it in.">Understood' + how + ' · ' + (s.n >= 2 ? '1-month' : '1-week') + ' check ' + (s.d <= TODAY ? 'due now' : esc(fmtS(s.d))) + '</span>';
+}
+/* How a lost mark was won back. 'p': the current run of "Got it" ratings includes full marks on one of the child's own
+   practice questions (tagged in the rating history, or, for ratings from before the tag existed, a full-marks attempt
+   on or after the day the run began). 's': marked "Got it" by the child. null: still to fix. */
+var REC_TAGGED = '2026-12-13';
+function recoveryOf(q, rd, sp, pd) {
+  var id = qid(q); if (rd[id] !== 2) return null;
+  var h = fixHist(id, rd, sp), r = -1, i;
+  for (i = 0; i < h.length; i++) if (h[i][1] < 2) r = i;
+  var run = h.slice(r + 1); if (!run.length) return 's';
+  if (run.some(function (e) { return e[3] === 'p'; })) return 'p';
+  if (run[0][0] >= REC_TAGGED) return 's';   // from this day on every practice credit is tagged, so the tags alone decide
+  var ds = pd && pd[qDbRef(q)];
+  return ds && ds.some(function (d) { return d >= run[0][0]; }) ? 'p' : 's';
+}
+// Days (Dubai time) of the child's full-marks practice answers, by the question each was based on. Null until loaded.
+function utcToDubaiDay(t) { var ms = Date.parse(String(t || '').replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(t) ? '' : 'Z')); return isFinite(ms) ? new Date(ms + 4 * 3600000).toISOString().slice(0, 10) : ''; }
+function pracDates(w) {
+  var L = pracLoad(w); if (!L || L.loading) return null;
+  if (L.dates) return L.dates;
+  var o = {}; L.rows.forEach(function (r) { var a = r.attempt; if (a && a.by === 'student' && a.marks >= a.max) (o[r.source] = o[r.source] || []).push(utcToDubaiDay(a.at)); });
+  return (L.dates = o);
 }
 function qCard(q) {
   var st = qStatus(q), P = qPaper(q), id = qid(q), rd = redoState()[id] || 0, mine = q.p === 'mine', key = 'q:' + id;
@@ -3297,8 +3579,10 @@ var PRAC_ERR = {
   read_only: 'This account can look but not change anything.'
 };
 function pracErr(e) { var f = PRAC_ERR[e.message]; return typeof f === 'function' ? f(e.body || {}) : (f || 'Something went wrong (' + e.message + '). Try again.'); }
-function pracList(w) {
-  var s = STU[w]; if (!s || !tutorOn(w)) return null;
+function pracList(w) { return tutorOn(w) ? pracLoad(w) : null; }
+// The child's practice questions and results, loaded once (also when the tutor is off, for the marks already won back).
+function pracLoad(w) {
+  var s = STU[w]; if (!s) return null;
   var L = PRACL[s.id];
   if (!L) {
     L = PRACL[s.id] = { loading: true, rows: [] };
@@ -3307,7 +3591,7 @@ function pracList(w) {
   }
   return L;
 }
-function pracRerender() { var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
+function pracRerender() { var mk = document.getElementById('t-marks'); if (mk && !mk.hidden && R.marks) R.marks(); var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
 // The child's own results on practice questions from one mistake (a parent trying one out does not count).
 function pracFor(q) {
   var L = pracList(qWho(q)); if (!L) return null;
@@ -3425,7 +3709,7 @@ function pracMake(c) {
   }, function (e) { if (PRAC !== c) return; c.busy = false; c.err = pracErr(e); renderPractice(); });
 }
 function pracUpsert(sid, pq, attempt) {
-  var L = PRACL[sid]; if (!L) return;
+  var L = PRACL[sid]; if (!L) return; delete L.dates;
   var row = L.rows.filter(function (r) { return r.id === pq.id; })[0];
   if (!row) { row = { id: pq.id, source: pq.source, subject: pq.subject, topic: pq.topic, at: pq.at, kind: pq.kind, marks: pq.marks, stem: String(pq.stem || '').slice(0, 160), attempt: null }; L.rows.unshift(row); }
   if (attempt) row.attempt = { marks: attempt.marks, max: attempt.max, by: attempt.by, at: attempt.at };
@@ -3496,7 +3780,7 @@ function pracSubmit(g) {
 function pracCredit(c, a) {
   if (IS_PARENT || !a || a.by !== 'student' || a.flag) return;
   var id = c.srcId, v = a.marks >= a.max ? 2 : a.marks > 0 ? 1 : 0, rr = {}, cur = redoState();
-  Object.keys(cur).forEach(function (k) { rr[k] = cur[k]; }); rr[id] = v; sset('redo', rr); spacedAfter(id, v); dayBump(c.w, 'r'); checkBadges();
+  Object.keys(cur).forEach(function (k) { rr[k] = cur[k]; }); rr[id] = v; sset('redo', rr); spacedAfter(id, v, 'p'); dayBump(c.w, 'r'); checkBadges();
 }
 function openPracticeChat() {
   var p = PRAC; if (!p || !p.pq) return;
@@ -5534,7 +5818,8 @@ function renderPuzzleChat() {
 }
 
 /* ---------- the new pages' clicks and forms ---------- */
-function spacedAfter(id, v) {
+// src 'p': the rating came from the child's own practice question (full marks = Got it); anything else is self-marked.
+function spacedAfter(id, v, src) {
   var sp = {}, all = spacedAll(); Object.keys(all).forEach(function (k) { sp[k] = all[k]; });
   var o = sp[id] || { n: 0 }, n0 = o.n || 0, s;
   // Rating history, kept for the Mistakes fixed page. Records from before the history began start from their last rating.
@@ -5546,8 +5831,10 @@ function spacedAfter(id, v) {
     else s = { n: n0, d: o.d };
   } else s = { n: 0, d: addDays(TODAY, 1) };
   s.l = TODAY;
-  if (h.length && h[h.length - 1][0] === TODAY) h.pop();
-  h.push([TODAY, v, s.n]); s.h = h.slice(-12);
+  // One entry a day: a later rating the same day replaces it, but a "Got it" earned by a practice question that day stays credited to practice.
+  var keepP = false;
+  if (h.length && h[h.length - 1][0] === TODAY) { var old = h.pop(); keepP = old[3] === 'p' && old[1] === 2 && v === 2; }
+  h.push(src === 'p' || keepP ? [TODAY, v, s.n, 'p'] : [TODAY, v, s.n]); s.h = h.slice(-12);
   sp[id] = s; sset('spaced', sp); return s;
 }
 function todayGo(w, k) {
@@ -6036,6 +6323,8 @@ app.addEventListener('click', function (ev) {
   if (a === 'retryboot') return boot();
   if (a === 'profedit') { var pw = b.getAttribute('data-w'); PROFOPEN[pw] = !PROFOPEN[pw]; PROFMSG[pw] = ''; return R.profile(); }
   if (a === 'goaledit') { var gw = b.getAttribute('data-w'); GOALOPEN[gw] = !GOALOPEN[gw]; return R.goals(); }
+  if (a === 'mkgo') { sset('qwho', b.getAttribute('data-w')); sset('qf', { subj: 'all', paper: 'all', res: 'fix', topic: b.getAttribute('data-k'), why: 'all', chk: '', sort: 'lost' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
+  if (a === 'mkjump') { var mj = document.getElementById('mk-' + v); if (mj && mj.scrollIntoView) mj.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (a === 'goaltopic') { sset('qwho', b.getAttribute('data-w')); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: b.getAttribute('data-k'), why: 'all', chk: '', sort: 'paper' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
   if (a === 'chat') return openChat(b.getAttribute('data-k'));
   if (a === 'chatclose') return closeChat();

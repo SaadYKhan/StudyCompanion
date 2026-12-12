@@ -31,7 +31,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 httpd = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=site))
 port = httpd.server_address[1]
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
-TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'fixed', 'potd', 'puzzles', 'satm', 'psatm', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'topics', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
+TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'marks', 'fixed', 'potd', 'puzzles', 'satm', 'psatm', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'topics', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
 BAD = ('undefined', 'NaN', '[object Object]', 'Invalid Date')
 fails = []
 
@@ -224,7 +224,7 @@ def tabs_shown(pg):
 
 
 # In the children's layout: where each page lives (a combined page, or a tile on the Practice page).
-KID_HOME = {'fixed': 'kfix', 'qlog': 'kfix', 'goals': 'kprog', 'badges': 'kprog', 'log': 'kprog', 'sat': 'kprog', 'reading': 'kprog',
+KID_HOME = {'fixed': 'kfix', 'qlog': 'kfix', 'marks': 'kprog', 'goals': 'kprog', 'badges': 'kprog', 'log': 'kprog', 'sat': 'kprog', 'reading': 'kprog',
             'dates': 'kplan', 'roadmap': 'kplan', 'apps': 'kplan', 'profile': 'kplan', 'kset': 'kplan'}
 
 
@@ -975,7 +975,7 @@ try:
         # an early Got it in the question log is not the 1-week check
         go(pg, 'qlog'); pg.wait_for_timeout(200)
         card = open_q(pg, qk)
-        if 'Understood · 1-week check 3 Dec' not in card.inner_text():
+        if 'Understood · marked Got it · 1-week check 3 Dec' not in card.inner_text():
             fails.append('question log: the stage tag should show the next check: ' + card.inner_text()[-200:])
         card.locator('[data-act="redo"][data-v="2"]').click(); pg.wait_for_timeout(200); wait_saved(pg)
         rec = hst['progress']['s_mk'].get('spaced', {}).get(qk, {})
@@ -1475,7 +1475,7 @@ try:
                     pg.click('#t-qlog .ql-bar [data-act="qsubj"][data-v="all"]'); pg.wait_for_timeout(200)
                 # My progress and My plan: the pages shown one after another, each under a heading, with links to each part
                 pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(200)
-                want = ['goals', 'badges', 'log', 'reading'] + (['sat'] if who == 'MK' else [])
+                want = ['marks', 'goals', 'badges', 'log', 'reading'] + (['sat'] if who == 'MK' else [])
                 shown = pg.evaluate("Array.from(document.querySelectorAll('.pf-tab:not([hidden])')).map(function (s) { return s.id.slice(2); })")
                 if sorted(shown) != sorted(want) or any(pg.locator('#kh-' + t).is_hidden() for t in want) or pg.locator('#subtabs [data-act="kjump"]').count() != len(want):
                     fails.append(tag + 'My progress should stack ' + str(want) + ', got ' + str(shown))
@@ -1724,6 +1724,115 @@ try:
                 pg.screenshot(path=os.path.join(shots, 'practice-%d.png' % vw))
             fails.extend(tag + e for e in errs)
             ctx.close()
+        # ---- Where marks are lost: lost marks per subject, how each was won back, the chart and the path to the target ----
+        for vw in (1280, 390):
+            ctx = br.new_context(viewport={'width': vw, 'height': 900}); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+            pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+            # as MK herself on a computer (her practice counts), and as the parent on a phone
+            st = install_api(pg, 'student' if vw == 1280 else 'parent', 's_mk'); st['chat']['s_mk']['enabled'] = True
+            tag = f'marks {vw}px: '
+            phq = [q for q in LEGACY['q'] if LEGACY['papers'][q['p']]['who'] == 'a' and LEGACY['papers'][q['p']]['subj'] == 'Physics' and q.get('x') is not None and q.get('m') is not None and q['x'] > q['m']]
+            ids = [q['p'] + ':' + q['q'] for q in phq]
+            # tagged practice credit; self-marked; an older run proved by a practice answer the server knows about (no tag);
+            # a run begun after tagging started with an untagged practice answer (self-marked); one rated Not yet
+            P_TAG, SELF, P_OLD, SELF_NEW, NOTYET = ids[0], ids[1], ids[2], ids[3], ids[4]
+            redo = {P_TAG: 2, SELF: 2, P_OLD: 2, SELF_NEW: 2, NOTYET: 0}
+            spaced = {P_TAG: {'n': 1, 'd': '2026-12-27', 'l': '2026-12-20', 'h': [['2026-12-18', 0, 0], ['2026-12-20', 2, 1, 'p']]},
+                      SELF: {'n': 1, 'd': '2026-12-27', 'l': '2026-12-20', 'h': [['2026-12-20', 2, 1]]},
+                      P_OLD: {'n': 1, 'd': '2026-12-08', 'l': '2026-12-01', 'h': [['2026-12-01', 2, 1]]},
+                      SELF_NEW: {'n': 1, 'd': '2026-12-22', 'l': '2026-12-15', 'h': [['2026-12-15', 2, 1]]},
+                      NOTYET: {'n': 0, 'd': '2026-12-21', 'l': '2026-12-20', 'h': [['2026-12-19', 2, 1, 'p'], ['2026-12-20', 0, 0]]}}
+            st['progress']['s_mk']['redo'] = redo; st['progress']['s_mk']['spaced'] = spaced
+            def srow(i, qid, at):
+                pp, qq = qid.split(':', 1)
+                return {'id': 'pq_m%d' % i, 'sid': 's_mk', 'source': 's_mk:' + pp + '#' + qq, 'pub': {'topic': 'kin', 'at': at, 'kind': 'text', 'marks': 2, 'stem': 'x'}, 'attempt': {'marks': 2, 'max': 2, 'by': 'student', 'at': at}}
+            st['practice'] += [srow(1, P_OLD, '2026-12-05 08:00:00'), srow(2, SELF_NEW, '2026-12-16 08:00:00'), srow(3, NOTYET, '2026-12-19 08:00:00')]
+            lost = {q['p'] + ':' + q['q']: q['x'] - q['m'] for q in phq}
+            exp_p = lost[P_TAG] + lost[P_OLD]; exp_s = lost[SELF] + lost[SELF_NEW]; exp_f = sum(lost.values()) - exp_p - exp_s
+            pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-20', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+            go(pg, 'marks'); pg.wait_for_timeout(400)
+            card = pg.locator('#t-marks .mk-subj', has_text='Physics Unit 1')
+            ct = card.inner_text() if card.count() else ''
+            for want in ('%d won back by practice questions' % exp_p, '%d marked Got it' % exp_s, '%d still to fix' % exp_f, '%d\nmarks lost' % sum(lost.values())):
+                if want.replace('\n', ' ') not in ct.replace('\n', ' '):
+                    fails.append(tag + 'Physics should show %r: %s' % (want, ct[:400].replace('\n', ' | ')))
+            # the chart: each paper's score plus the marks won back on it, and the average of both
+            pp = {}
+            for q in phq:
+                k = q['p'] + ':' + q['q']
+                if k in (P_TAG, P_OLD): pp[q['p']] = pp.get(q['p'], 0) + lost[k]
+            scores = [(k, int(v['score'].split('/')[0])) for k, v in LEGACY['papers'].items() if v['who'] == 'a' and v['subj'] == 'Physics' and re.match(r'^\s*\d+\s*/\s*\d+\s*$', v.get('score') or '')]
+            vals = pg.evaluate("Array.from(document.querySelectorAll('#t-marks .mk-subj')).filter(function (c) { return /Physics Unit 1/.test(c.textContent); })[0].querySelectorAll('.mk-val').length ? Array.from(Array.from(document.querySelectorAll('#t-marks .mk-subj')).filter(function (c) { return /Physics Unit 1/.test(c.textContent); })[0].querySelectorAll('.mk-val')).map(function (t) { return t.textContent; }) : []")
+            want_vals = [str(m + pp.get(k, 0)) for k, m in scores] + [str(int(sum(m + pp.get(k, 0) for k, m in scores) / len(scores) + 0.5))]
+            if vals != want_vals:
+                fails.append(tag + 'the chart should show each paper with its practice wins, then the average: %s, want %s' % (vals, want_vals))
+            if 'A 58' not in card.locator('.mk-chart').text_content():
+                fails.append(tag + 'the chart should draw the A target')
+            if pg.locator('#t-marks .mk-glance tbody tr').count() != 3:
+                fails.append(tag + 'the overview should have one row per subject')
+            if pg.evaluate('document.documentElement.scrollWidth') > vw + 1:
+                fails.append(tag + 'the page should fit the screen: %d' % pg.evaluate('document.documentElement.scrollWidth'))
+            if card.locator('.mk-plan li').count() < 1 or '+' not in card.locator('.mk-plan li').first.inner_text():
+                fails.append(tag + 'Best use of time should list topics with the marks a paper they hold')
+            if vw == 1280:
+                card.locator('.mk-hit').first.hover(); pg.wait_for_timeout(120)
+                tip = card.locator('.pf-tip').inner_text()
+                if 'On the paper' not in tip or 'Won back by practice' not in tip or 'A needs about' not in tip:
+                    fails.append(tag + 'hovering a bar should explain it: ' + tip)
+                # the question log says how each was won back
+                card.locator('.mk-plan [data-act="mkgo"]').first.click(); pg.wait_for_timeout(300)
+                if pg.get_attribute('#tabs [data-sec="practice"]', 'aria-selected') != 'true' or not pg.locator('#t-qlog').is_visible():
+                    fails.append(tag + '"See the questions" should open the question log on that topic')
+                if pg.locator('#t-qlog [data-act="qclear"]').count(): pg.click('#t-qlog [data-act="qclear"]'); pg.wait_for_timeout(150)
+                cq = open_q(pg, P_TAG)
+                if 'by a practice question' not in cq.inner_text():
+                    fails.append(tag + 'a question won back by practice should say so in the log: ' + cq.inner_text()[-200:])
+                cs = open_q(pg, SELF)
+                if 'marked Got it' not in cs.inner_text():
+                    fails.append(tag + 'a self-marked question should say so in the log: ' + cs.inner_text()[-200:])
+                # practise one from the page: full marks tags the rating as practice, and the page counts it
+                go(pg, 'marks'); pg.wait_for_timeout(300)
+                card = pg.locator('#t-marks .mk-subj', has_text='Physics Unit 1')
+                btn = card.locator('.mk-plan [data-act="pracnew"]').first; qk = btn.get_attribute('data-k')
+                btn.click(); pg.wait_for_selector('#prac .sc-graph, #prac .sc-diagram, #prac textarea', timeout=5000); pg.wait_for_timeout(150)
+                if pg.locator('#prac input[name="value"]').count(): pg.fill('#prac input[name="value"]', '0.27'); pg.fill('#prac input[name="unit"]', 'm s^-2')
+                elif pg.locator('#prac .sc-pqopts').count(): pg.locator('#prac .sc-pqopts label', has_text='W sin θ').click()
+                else: pg.fill('#prac textarea', 'The sum of clockwise moments equals the sum of anticlockwise moments.')
+                pg.click('#prac button[type="submit"]'); pg.wait_for_selector('#prac .sc-pqres', timeout=4000); pg.wait_for_timeout(200)
+                for _ in range(30):
+                    h = ((st['progress']['s_mk'].get('spaced') or {}).get(qk) or {}).get('h') or []
+                    if h and len(h[-1]) == 4: break
+                    pg.wait_for_timeout(200)
+                if not h or h[-1][1:] != [2, 1, 'p'] or (st['progress']['s_mk'].get('redo') or {}).get(qk) != 2:
+                    fails.append(tag + 'full marks on a practice question should be recorded as won back by practice: %s' % h)
+                pg.click('#prac [data-act="pracclose"]') if pg.locator('#prac [data-act="pracclose"]').count() else pg.keyboard.press('Escape')
+                pg.wait_for_timeout(300)
+                ct2 = pg.locator('#t-marks .mk-subj', has_text='Physics Unit 1').inner_text()
+                if '%d won back by practice questions' % (exp_p + lost[qk]) not in ct2.replace('\n', ' '):
+                    fails.append(tag + 'the page should count the new practice win: ' + ct2[:300].replace('\n', ' | '))
+                # a "Got it" the same day keeps the practice credit; "Not yet" takes it away
+                go(pg, 'qlog'); pg.wait_for_timeout(150)
+                if pg.locator('#t-qlog [data-act="qclear"]').count(): pg.click('#t-qlog [data-act="qclear"]'); pg.wait_for_timeout(150)
+                c3 = open_q(pg, qk); c3.locator('[data-act="redo"][data-v="2"]').click(); pg.wait_for_timeout(300)
+                h = ((st['progress']['s_mk'].get('spaced') or {}).get(qk) or {}).get('h') or [[0, 0, 0]]
+                if h[-1][1:] != [2, 1, 'p']:
+                    fails.append(tag + 'marking Got it the same day should keep the practice credit: %s' % h)
+                c3 = open_q(pg, qk); c3.locator('[data-act="redo"][data-v="0"]').click()
+                for _ in range(30):
+                    h = ((st['progress']['s_mk'].get('spaced') or {}).get(qk) or {}).get('h') or [[0, 0, 0, 0]]
+                    if h[-1][1] == 0: break
+                    pg.wait_for_timeout(200)
+                if len(h[-1]) != 3 or h[-1][1] != 0:
+                    fails.append(tag + 'Not yet should clear the practice credit: %s' % h)
+                go(pg, 'marks'); pg.wait_for_timeout(300)
+                ct3 = pg.locator('#t-marks .mk-subj', has_text='Physics Unit 1').inner_text()
+                if '%d won back by practice questions' % exp_p not in ct3.replace('\n', ' '):
+                    fails.append(tag + 'after Not yet the mark should be back to fix: ' + ct3[:200].replace('\n', ' | '))
+            if shots:
+                pg.screenshot(path=os.path.join(shots, 'marks-%d.png' % vw), full_page=True)
+            fails.extend(tag + e for e in errs)
+            ctx.close()
         # a parent trying a practice question: it does not count as the child's result
         ctx = br.new_context(viewport={'width': 1280, 'height': 860}); pg = ctx.new_page()
         st = install_api(pg, 'parent'); pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
@@ -1751,7 +1860,7 @@ try:
         kid = install_api(pg, 'student', 's_zk')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         t = tabs_shown(pg)
-        if t != ['today', 'qlog', 'fixed', 'potd', 'puzzles', 'psatm', 'mock', 'maths', 'ks3', 'goals', 'badges', 'log', 'reading', 'dates', 'roadmap', 'profile', 'sources']:
+        if t != ['today', 'qlog', 'fixed', 'potd', 'puzzles', 'psatm', 'mock', 'maths', 'ks3', 'marks', 'goals', 'badges', 'log', 'reading', 'dates', 'roadmap', 'profile', 'sources']:
             fails.append('student ZK: wrong tabs ' + str(t))
         if pg.locator('[data-act="view"]').count():
             fails.append('student ZK: should not have the view switcher')
