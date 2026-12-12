@@ -1,5 +1,6 @@
 /* Key notes: self-test cards for MK's AS units.
    Each card: id (never reuse or renumber: progress is saved against it), u (unit code), t (topic),
+   fixed: "YYYY-MM-DD" when a card is corrected after a report (a card a child reported before that date comes back into her deck).
    k: "mine" = a rule from a mark she lost on a marked paper (src says which), "know" = must know by heart,
    "phr" = mark-scheme phrasing and definitions in mark-scheme wording, "exam" = exam technique. q = front of the card, a = back.
    The Physics and Maths papers come with a formula list, so those cards test when to use a formula,

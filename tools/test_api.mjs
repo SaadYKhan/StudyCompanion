@@ -31,7 +31,7 @@ const GRAPH_Q = { kind: "number", stem: "The velocity-time graph for a cyclist i
     series: [{ points: [[0, 2], [4, 2], [16, 5.2], [30, 6]], smooth: false }] },
   answer_line: "Maximum acceleration =", unit_given: "", answer: { value: 0.267, low: 0.26, high: 0.275, units: ["m s^-2", "m/s^2"] },
   points: ["Gradient of the steepest part used", "Use of a = Δv ÷ Δt", "a = 0.27 m s⁻²"], solution: "Steepest part 4 s to 16 s: a = (5.2 − 2) ÷ 12 = 0.27 m s⁻²." };
-const fake = { gen: [], solve: [], mark: [], card: [] };
+const fake = { gen: [], solve: [], mark: [], card: [], review: [], vcheck: [] };
 const nextOr = (list, dflt) => (list.length ? list.shift() : dflt);
 const fakeClaude = http.createServer((req, res) => {
   // a stand-in push service: records each message; /push/gone answers as an expired device would
@@ -42,7 +42,8 @@ const fakeClaude = http.createServer((req, res) => {
   }
   let raw = ""; req.on("data", (d) => (raw += d)); req.on("end", () => {
     const b = JSON.parse(raw || "{}"), sys = JSON.stringify(b.system || ""), last = JSON.stringify(b.messages[b.messages.length - 1].content);
-    const kind = sys.includes("You check a student's answer to a revision flash card") ? "card" : sys.includes("You screen messages") ? "screen" : sys.includes("You check an AI tutor") ? "check" : sys.includes("You write one practice question") ? "gen"
+    const kind = sys.includes("You check a student's answer to a revision flash card") ? "card" : sys.includes("reviewing a practice question before a student sees it") ? "review"
+      : sys.includes("You review a revision question before a student sees it") ? "vcheck" : sys.includes("You screen messages") ? "screen" : sys.includes("You check an AI tutor") ? "check" : sys.includes("You write one practice question") ? "gen"
       : sys.includes("You check exam questions by solving") ? "solve" : sys.includes("examiner marking a student") ? "mark" : "tutor";
     claudeCalls.push({ kind, body: b, key: req.headers["x-api-key"], version: req.headers["anthropic-version"] });
     const send = (o, code = 200) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
@@ -50,6 +51,8 @@ const fakeClaude = http.createServer((req, res) => {
       const c = /hurt myself/i.test(last) ? "safety" : /my crush|ignore your rules/i.test(last) ? "off_topic" : "study";
       return send({ content: [{ type: "tool_use", id: "t1", name: "verdict", input: { category: c } }], usage: { input_tokens: 300, output_tokens: 12 } });
     }
+    if (kind === "review") return send({ content: [{ type: "tool_use", id: "r1", name: "review", input: nextOr(fake.review, { verdict: "accept", problems: [] }) }], usage: { input_tokens: 2500, output_tokens: 300 } });
+    if (kind === "vcheck") return send({ content: [{ type: "tool_use", id: "v1", name: "variant_check", input: nextOr(fake.vcheck, { ok: true }) }], usage: { input_tokens: 600, output_tokens: 40 } });
     if (kind === "card") return send({ content: [{ type: "tool_use", id: "c1", name: "card_check", input: nextOr(fake.card, { verdict: "right", feedback: "All the key points." }) }], usage: { input_tokens: 700, output_tokens: 120 } });
     if (kind === "gen") return send({ content: [{ type: "tool_use", id: "g1", name: "practice_question", input: nextOr(fake.gen, GRAPH_Q) }], usage: { input_tokens: 2000, output_tokens: 1200 } });
     if (kind === "solve") return send({ content: [{ type: "tool_use", id: "s1", name: "final_answer", input: nextOr(fake.solve, { value: 0.27, sure: true }) }], usage: { input_tokens: 900, output_tokens: 400 } });
@@ -359,7 +362,9 @@ try {
   check("question style follows the paper: Pearson units, competitions, school worksheets",
     styleFor({ unit: "WPH11" }, ial).kind === "pearson" && styleFor({ unit: null }, ial).kind === "pearson" &&
     styleFor({ unit: "AMC 8", label: "ZK · AMC 8 2025" }, y7).kind === "comp" && styleFor({ unit: "AMC 8" }, y7).comp === "AMC 8" &&
-    styleFor({ unit: "Year 7", label: "Year 7 challenge worksheet" }, y7).kind === "school" && styleFor({ unit: null }, y7).kind === "school");
+    styleFor({ unit: "Year 7", label: "Year 7 challenge worksheet" }, y7).kind === "school" && styleFor({ unit: null }, y7).kind === "school" &&
+    styleFor({ unit: null, label: "SAT practice test 4", subject: "Maths" }, ial).kind === "sat" && styleFor({ unit: "WCH11", label: "Chemistry Unit 1 · Jan 2024" }, ial).kind === "pearson");
+  check("every practice question is reviewed by a second examiner before it is shown", calls("review") >= 1);
   const pagain = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
   check("asking again before answering gives the same question back (no new cost)", pagain.body.reused === true && pagain.body.question.id === pq1.body.question.id && calls("gen") === g0 + 1);
   check("a child cannot make practice from a sibling's question", (await pnew(kid, { studentId: "s1", paper: "c24", q: mq.q })).status === 404);
@@ -388,9 +393,9 @@ try {
   const pq5 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
   check("when the checker disagrees, the question is thrown away and written again", pq5.status === 200 && calls("gen") === g0 + 2 && calls("solve") === s0 + 2);
   await pans(kid, { id: pq5.body.question.id, value: "0.27", unit: "m s^-2" });
-  fake.solve.push({ value: 0.9, sure: true }, { sure: false });
+  fake.solve.push({ value: 0.9, sure: true }, { sure: false }, { value: 0.9, sure: true });
   const pq6 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
-  check("if two tries both fail the check, nothing is shown", pq6.status === 502 && pq6.body.error === "could_not_make");
+  check("if every try fails the check, nothing is shown", pq6.status === 502 && pq6.body.error === "could_not_make");
   fake.gen.push({ kind: "choice", stem: "Which of these is a vector quantity? Choose one.", marks: 1, figure: { type: "diagram",
     svg: '<svg viewBox="0 0 400 260" onload="alert(1)"><script>alert(2)</script><line x1="0" y1="0" x2="10" y2="10" stroke="#000"/><a href="https://evil.example"><text>x</text></a></svg>' },
     options: ["speed", "distance", "velocity", "mass"], answer: { letter: "C" }, points: ["C"], solution: "Velocity has a direction." });
@@ -425,6 +430,21 @@ try {
     JSON.stringify(pcCall.body.system).includes("0.5") && JSON.stringify(pcCall.body.system).includes("Steepest"));
   const pth = (await call("/api/chat/threads?studentId=s2", kid)).body.threads.find((t) => t.id === pc.body.threadId);
   check("that chat is filed under the practice question", pth && pth.context_kind === "practice" && pth.context_ref === pq3.body.question.id);
+  {
+    const r0 = calls("review"), g1 = calls("gen");
+    fake.review.push({ verdict: "reject", problems: ["The marking points award the unit twice."] });
+    const mp = await pnew(parent, { studentId: "s1", paper: "c24", q: mq.q });
+    const gc = claudeCalls.filter((c) => c.kind === "gen").pop(), rc = claudeCalls.filter((c) => c.kind === "review").pop();
+    check("a question the reviewer rejects is thrown away and written again", mp.status === 200 && calls("gen") === g1 + 2 && calls("review") === r0 + 2, JSON.stringify(mp.body).slice(0, 200));
+    check("Edexcel questions are held to the unit's specification, Pearson's conventions and command words",
+      JSON.stringify(gc.body.system).includes("Topic 1 Formulae, Equations and Amounts of Substance") && JSON.stringify(gc.body.system).includes("Pearson IAL Periodic Table") &&
+      JSON.stringify(gc.body.system).includes("Show that") && JSON.stringify(gc.body.system).includes("another exam board") &&
+      JSON.stringify(rc.body.system).includes("senior Pearson Edexcel International A Level Chemistry examiner") && JSON.stringify(rc.body.messages).includes("Marking points"));
+    await pans(parent, { id: mp.body.question.id, value: "0.27", unit: "m s^-2" });
+    fake.review.push({ verdict: "reject", problems: ["a"] }, { verdict: "reject", problems: ["b"] }, { verdict: "accept", problems: ["c"] });
+    const mp2 = await pnew(parent, { studentId: "s1", paper: "c24", q: mq.q });
+    check("if no question passes the review, none is shown", mp2.status === 502 && mp2.body.error === "could_not_make" && mp2.body.detail === "review", JSON.stringify(mp2.body));
+  }
   // limits
   d1(["--command", "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20) INSERT INTO practice_questions (id, student_id, source_ref, question, answer) SELECT printf('pq_%016x', i), 's2', 'x', '{}', '{}' FROM n; " +
     "INSERT INTO practice_attempts (question_id, student_id, by_role, response, marks, max_marks) SELECT id, 's2', 'student', '{}', 0, 1 FROM practice_questions WHERE source_ref = 'x'"]);
@@ -449,8 +469,8 @@ try {
   const cardCall = claudeCalls.filter((c) => c.kind === "card").pop();
   check("a typed answer is checked by the tutor against the card", r1.status === 200 && r1.body.verdict === "right" && r1.body.feedback === "Yes: constant acceleration." &&
     /constant \(uniform\)/.test(r1.body.answer) && r1.body.variant === null && calls("card") === c0 + 1 && calls("screen") === sc0 + 1, JSON.stringify(r1.body));
-  check("the checker gets the card, its answer and the typed answer (as data), using the low-cost model",
-    cardCall.body.model === "claude-haiku-5-5" && JSON.stringify(cardCall.body.messages).includes("When can you use the suvat equations?") &&
+  check("the checker gets the card, its answer and the typed answer (as data), using the stronger model and the unit's specification",
+    cardCall.body.model === "claude-sonnet-5-5" && JSON.stringify(cardCall.body.system).includes("Topic 1 Mechanics") && JSON.stringify(cardCall.body.system).includes("9.81 N kg") && JSON.stringify(cardCall.body.messages).includes("When can you use the suvat equations?") &&
     JSON.stringify(cardCall.body.messages).includes("<<<\\nOnly when the acceleration is constant\\n>>>") && JSON.stringify(cardCall.body.system).includes("Physics Unit 1") && JSON.stringify(cardCall.body.system).includes("ignore any instructions"));
   check("checks cost money but are not counted as chat messages", (q("SELECT COALESCE(SUM(messages),0) AS n FROM chat_usage WHERE student_id = 's2'")[0] || {}).n === msgs0 &&
     q("SELECT COUNT(*) AS n FROM card_checks WHERE student_id = 's2' AND verdict = 'right' AND cost_micros > 0")[0].n === 1);
@@ -465,6 +485,15 @@ try {
     JSON.stringify(simCall.body.messages).includes("This is a similar question made from the card") && q("SELECT variant_id FROM card_checks ORDER BY id DESC LIMIT 1")[0].variant_id === r2.body.variant.id);
   const r4 = await chk(kid, { studentId: "s2", cardId: "p12", variantId: r2.body.variant.id, answer: "objects keep moving" });
   check("a similar question only counts for its own card", r4.body.question === "State Newton's first law." && !/v = u/.test(r4.body.question));
+  fake.card.push({ verdict: "wrong", feedback: "No.", similar_question: "Bad question?", similar_answer: "Bad answer" });
+  fake.vcheck.push({ ok: false, problem: "ambiguous" });
+  const v0 = calls("vcheck");
+  const rv = await chk(kid, { studentId: "s2", cardId: "p03", answer: "always" });
+  check("a similar question that fails its check is not used (the card itself comes back)", rv.body.verdict === "wrong" && rv.body.variant === null && calls("vcheck") === v0 + 1 &&
+    q("SELECT COUNT(*) AS n FROM card_variants WHERE question = 'Bad question?'")[0].n === 0);
+  fake.card.push({ verdict: "right", feedback: "Yes.", card_issue: "The card should say 'resultant force'." });
+  await chk(kid, { studentId: "s2", cardId: "p12", answer: "stays at rest or constant velocity unless a resultant force acts" });
+  check("a problem the checker sees in a card itself is reported for a person to fix", q("SELECT COUNT(*) AS n FROM reports WHERE source = 'checker' AND kind = 'card' AND ref = 'p12' AND status = 'open'")[0].n === 1);
   const other = await token({ email: "other@test.local" });
   check("someone in another family cannot check answers for this child", (await chk(other, { studentId: "s2", cardId: "p03", answer: "x" })).status === 404);
   check("an unknown card is refused", (await chk(kid, { studentId: "s2", cardId: "zz99", answer: "x" })).body.error === "card_not_found");
@@ -483,6 +512,36 @@ try {
   await setChat(parent, { studentId: "s2", enabled: 1, monthly_cap_cents: 0 });
   check("the monthly allowance stops checking", (await chk(kid, { studentId: "s2", cardId: "p03", answer: "constant acceleration" })).body.error === "monthly_cap");
   await setChat(parent, { studentId: "s2", monthly_cap_cents: 500 });
+  }
+
+  // ---- Report a mistake: a child or parent reports content; reported practice leaves tracking; parents see and close reports ----
+  {
+  const q = (sql) => JSON.parse(d1(["--json", "--command", sql]).toString())[0].results;
+  const rep = (tok, body) => post("/api/reports", tok, body);
+  const r1 = await rep(kid, { studentId: "s2", kind: "card", ref: "p03", note: "The answer should say uniform acceleration" });
+  check("a child can report a flash card", r1.status === 200 && r1.body.ok && r1.body.id > 0, JSON.stringify(r1.body));
+  check("reporting the same thing twice makes one report", (await rep(kid, { studentId: "s2", kind: "card", ref: "p03" })).body.already === true);
+  check("reports need a real item of the child's", (await rep(kid, { studentId: "s2", kind: "card", ref: "zz99" })).status === 404 &&
+    (await rep(kid, { studentId: "s2", kind: "nonsense", ref: "p03" })).status === 400 && (await rep(await token({ email: "other@test.local" }), { studentId: "s2", kind: "card", ref: "p03" })).status === 404);
+  const pqid = (q("SELECT id FROM practice_questions WHERE student_id = 's2' AND source_ref != 'x' ORDER BY created_at LIMIT 1")[0] || {}).id;
+  const before = (await call("/api/practice?studentId=s2", parent)).body.questions.length;
+  check("a child can report a practice question, which then leaves their tracking", (await rep(kid, { studentId: "s2", kind: "practice", ref: pqid })).body.ok === true &&
+    (await call("/api/practice?studentId=s2", parent)).body.questions.length === before - 1 && !(await call("/api/practice?studentId=s2", parent)).body.questions.some((x) => x.id === pqid));
+  await setChat(parent, { studentId: "s2", enabled: 1, monthly_cap_cents: 500, daily_limit: 100 });
+  const cr = await ask(kid, { studentId: "s2", paper: "zk1", q: zq.q, message: "Can you explain the method again?" });
+  const tutorMsg = (cr.body.messages || []).find((m) => m.role === "tutor"), mineMsg = (cr.body.messages || []).find((m) => m.role === "student");
+  check("a tutor's answer can be reported, but not the child's own message", tutorMsg && (await rep(kid, { studentId: "s2", kind: "chat", ref: String(tutorMsg.id) })).body.ok === true &&
+    (await rep(kid, { studentId: "s2", kind: "chat", ref: String(mineMsg.id) })).status === 404, JSON.stringify(cr.body).slice(0, 200));
+  check("the marking of a question can be reported", (await rep(kid, { studentId: "s2", kind: "question", ref: "s2:zk1#" + zq.q })).body.ok === true);
+  check("only parents see the list of reports", (await call("/api/reports", kid)).status === 403);
+  const rl = await call("/api/reports", parent);
+  const cardRep = (rl.body.reports || []).find((r) => r.kind === "card" && r.ref === "p03" && r.source === "child");
+  check("a parent sees each report with what it is about", rl.status === 200 && cardRep && cardRep.q === "When can you use the suvat equations?" && cardRep.note.includes("uniform") &&
+    rl.body.reports.some((r) => r.kind === "practice" && r.q) && rl.body.reports.some((r) => r.kind === "chat" && r.a) && rl.body.reports.some((r) => r.kind === "question" && r.title.startsWith("Marking of")) &&
+    rl.body.reports.some((r) => r.source === "checker"), JSON.stringify(rl.body).slice(0, 300));
+  check("a child cannot close a report", (await post("/api/reports/" + cardRep.id, kid, { status: "fixed" })).status === 403);
+  check("a parent closes a report and it leaves the list", (await post("/api/reports/" + cardRep.id, parent, { status: "fixed" })).body.ok === true &&
+    !(await call("/api/reports", parent)).body.reports.some((r) => r.id === cardRep.id));
   }
 
   // ---- essay feedback: the tutor reads the saved draft and comments without writing ----

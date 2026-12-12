@@ -261,3 +261,21 @@ CREATE TABLE IF NOT EXISTS card_checks (
 );
 CREATE INDEX IF NOT EXISTS idx_cc_student ON card_checks(student_id, created_at);
 INSERT INTO schema_version (version) SELECT 9 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 9);
+
+-- v10: Report a mistake (see migrations/0010_reports.sql)
+CREATE TABLE IF NOT EXISTS reports (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_id  TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  by_user     TEXT REFERENCES users(id) ON DELETE SET NULL,
+  by_role     TEXT,                           -- 'student' or 'parent'
+  source      TEXT NOT NULL,                  -- 'child', 'parent' or 'checker'
+  kind        TEXT NOT NULL,                  -- 'card', 'card_variant', 'practice', 'chat' or 'question'
+  ref         TEXT NOT NULL,                  -- card id, cv_ id, pq_ id, chat message id or question_results id
+  note        TEXT,
+  status      TEXT NOT NULL DEFAULT 'open',   -- 'open', 'fixed' or 'dismissed'
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  resolved_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_reports_student ON reports(student_id, status);
+CREATE INDEX IF NOT EXISTS idx_reports_ref ON reports(kind, ref);
+INSERT INTO schema_version (version) SELECT 10 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 10);

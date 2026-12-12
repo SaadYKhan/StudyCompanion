@@ -425,6 +425,11 @@ button.sc-box { cursor: pointer; } button.sc-box:hover { border-color: var(--pf-
 .nt-verdict .pf-badge { font-size: 14px; }
 .nt-err { font-size: 14.5px; color: var(--pf-warn); }
 .nt-sim { font-size: 13px; color: var(--pf-gold-hi); }
+.sc-repd { font-size: 13px; color: var(--pf-steel-2); }
+.ch-rep { display: block; margin: 4px 0 0; font-size: 13px; }
+.rp-list { grid-template-columns: 1fr; }
+.nt-rep { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.nt-rep .lb { font-size: 13px; color: var(--pf-table-head); }
 .nt-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
 .nt-chips .lb { font-size: 13px; color: var(--pf-table-head); margin-right: 2px; }
 .nt-chip { font-size: 14px; padding: 5px 11px; border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-pill); background: none; color: var(--pf-ivory); cursor: pointer; }
@@ -1547,7 +1552,7 @@ function setNF(o) { var f = ntF(); Object.keys(o).forEach(function (k) { f[k] = 
 function ntUnit(u) { for (var i = 0; i < CU.length; i++) if (CU[i].u === u) return CU[i]; return { u: u, n: u }; }
 function ntStatus(s) { if (!s || !s.n) return 'new'; if (s.b >= 4) return 'mastered'; if (s.b >= 2) return 'known'; return 'learning'; }
 function ntDue(s) { return !!(s && s.n && s.d <= TODAY); }
-function ntDeck(f) { return CD.filter(function (c) { return (f.u === 'all' || c.u === f.u) && (f.k === 'all' || c.k === f.k) && (f.t === 'all' || c.t === f.t); }); }
+function ntDeck(f) { var st = ntState(); return CD.filter(function (c) { return !ntOff(c, st) && (f.u === 'all' || c.u === f.u) && (f.k === 'all' || c.k === f.k) && (f.t === 'all' || c.t === f.t); }); }
 function ntCounts(cards, st) {
   var o = { total: cards.length, 'new': 0, learning: 0, known: 0, mastered: 0, due: 0, notyet: 0 };
   cards.forEach(function (c) { var s = st[c.id]; o[ntStatus(s)]++; if (ntDue(s)) o.due++; if (s && s.n && s.b === 0) o.notyet++; });
@@ -1583,7 +1588,7 @@ function ntRecord(id, lvl, variant) {
   }
   st[id] = s; sset('cards', st); dayBump('a', 'c'); checkBadges();
 }
-function ntNext() { NS.i++; NS.flip = false; NS.chk = null; NS.self = null; NS.draft = ''; NS.focus = true; R.notes(); }
+function ntNext() { NS.i++; NS.flip = false; NS.chk = null; NS.self = null; NS.draft = ''; NS.repOpen = false; NS.msg = ''; NS.focus = true; R.notes(); }
 function ntGrade(knew) { if (!NS || NS.i >= NS.q.length) return; ntRecord(NS.q[NS.i], knew ? 2 : 0); ntNext(); }
 var CARD_ERR = {
   chat_off: 'Checking answers uses the tutor, and it isn\'t switched on for you. Mark cards yourself for now, or ask a parent to turn it on.',
@@ -1593,6 +1598,22 @@ var CARD_ERR = {
   tutor_unavailable: 'The tutor is busy just now. Try again, or mark this one yourself.',
   read_only: 'This account can look but not change anything.'
 };
+// Report a mistake: recorded for a person to check and fix (the Family page lists them for parents).
+function sendReport(sid, kind, ref, note) { return api('POST', '/api/reports', { studentId: sid, kind: kind, ref: String(ref), note: note || '' }); }
+// A card reported as wrong stays out of the deck until it is fixed (the card gets a later "fixed" date) or put back.
+function ntOff(c, st) { var x = st[c.id] && st[c.id].x; return !!x && !(c.fixed && c.fixed >= x); }
+function ntReport(note) {
+  if (!NS || NS.i >= NS.q.length) return;
+  var id = NS.q[NS.i], st = ntState(), s = st[id] || { b: 0, n: 0, r: 0, w: 0 }, K = NS.chk || {};
+  var vid = K.res ? K.vid : (s.v && s.v.id), stu = STU.a;
+  if (vid) delete s.v; else s.x = TODAY;          // a bad similar question is dropped; a bad card leaves the deck
+  st[id] = s; sset('cards', st);
+  NS.q = NS.q.filter(function (x, i) { return i <= NS.i || x !== id || vid; });
+  NS.repOpen = false; ntNext();
+  NS.msg = vid ? 'Thanks. That similar question won\'t be used again; the card itself comes back instead.' : 'Thanks. That card is out of your deck until it has been checked.';
+  if (stu) sendReport(stu.id, vid ? 'card_variant' : 'card', vid || id, note).then(null, function () { if (NS) { NS.msg += ' (The report could not be sent just now; the card stays out of your deck.)'; R.notes(); } });
+  R.notes();
+}
 function ntSelfMarking() { return ntF().quiz || !tutorOn('a') || (NS && NS.noCheck); }
 function ntCheck(text) {
   if (!NS || NS.i >= NS.q.length || (NS.chk && NS.chk.busy)) return;
@@ -1603,7 +1624,7 @@ function ntCheck(text) {
   R.notes();
   api('POST', '/api/cards/check', { studentId: stu.id, cardId: id, variantId: v ? v.id : undefined, answer: text }).then(function (r) {
     if (!NS || NS.q[NS.i] !== id) return;
-    NS.chk = { res: r, text: text, sim: !!v, askQ: askQ };
+    NS.chk = { res: r, text: text, sim: !!v, askQ: askQ, vid: v ? v.id : null };
     if (r.verdict !== 'flag') ntRecord(id, r.verdict === 'right' ? 2 : r.verdict === 'partly' ? 1 : 0, r.variant);
     NS.focus = true; R.notes();
   }).catch(function (e) {
@@ -1620,7 +1641,7 @@ R.notes = function () {
   // keep what she has typed if the page redraws (a sync, a filter) before she checks it
   var oldIn = document.getElementById('ntAns');
   if (NS && oldIn && !oldIn.disabled) { NS.draft = oldIn.value; if (document.activeElement === oldIn) NS.focus = true; }
-  var el = document.getElementById('t-notes'), f = ntF(), st = ntState(), deck = ntDeck(f), all = ntCounts(CD, st), dc = ntCounts(deck, st);
+  var el = document.getElementById('t-notes'), f = ntF(), st = ntState(), CDL = CD.filter(function (c) { return !ntOff(c, st); }), deck = ntDeck(f), all = ntCounts(CDL, st), dc = ntCounts(deck, st);
   var h = '<div class="pf-over">Key notes · self-test</div><div class="pf-kpis">' +
     kpi('Due today', String(all.due), all.due === 1 ? 'card' : 'cards', all.due ? 'cards she has seen that are due for review' : 'nothing due: start new cards', all.due > 0) +
     kpi('New', String(all['new']), 'cards', 'not yet tried') +
@@ -1630,7 +1651,7 @@ R.notes = function () {
   var prog = '<div class="pf-grid wide" style="margin-top:var(--cds-gap-md)"><div class="pf-card"><h2>Progress by unit</h2><p class="pf-note">Each card comes back after 1, 3, 7, 14 and then 30 days while she keeps getting it right, and straight away when she doesn\'t.</p>' +
     '<div class="pf-scroll" style="max-height:none"><table class="pf-table"><thead><tr><th>Unit</th><th class="r">Cards</th><th class="r">New</th><th class="r">Learning</th><th class="r">Known</th><th style="width:26%">Progress</th><th class="r">Due</th><th class="nt-noprint"></th></tr></thead><tbody>' +
     CU.map(function (u) {
-      var c = ntCounts(CD.filter(function (x) { return x.u === u.u; }), st), pc = c.total ? Math.round(100 * (c.known + c.mastered) / c.total) : 0, pl = c.total ? Math.round(100 * c.learning / c.total) : 0;
+      var c = ntCounts(CDL.filter(function (x) { return x.u === u.u; }), st), pc = c.total ? Math.round(100 * (c.known + c.mastered) / c.total) : 0, pl = c.total ? Math.round(100 * c.learning / c.total) : 0;
       return '<tr><td class="strong">' + esc(u.n) + '</td><td class="r">' + c.total + '</td><td class="r">' + c['new'] + '</td><td class="r">' + c.learning + '</td><td class="r">' + (c.known + c.mastered) + '</td>' +
         '<td><div class="sc-track" title="Green: known · amber: learning" style="display:flex"><span style="width:' + pc + '%;background:var(--pf-ok)"></span><span style="width:' + pl + '%;background:var(--pf-warn);opacity:.75"></span></div></td><td class="r">' + (c.due ? '<b style="color:var(--pf-gold-hi)">' + c.due + '</b>' : '0') + '</td>' +
         '<td class="r nt-noprint">' + (c['new'] < c.total ? '<button class="sc-qlink" data-act="ntreset" data-v="' + u.u + '">Reset</button>' : '') + '</td></tr>';
@@ -1652,7 +1673,7 @@ R.notes = function () {
     '<li>Keys on a computer: <b>Enter</b> checks the answer (Shift+Enter for a new line), then <b>Enter</b> again for the next card.' + (tutorOn('a') ? '' : ' <b>Space</b> shows the answer, <b>1</b> = Not yet, <b>2</b> = Knew it.') + '</li></ul></div></div>';
   // progress by topic: how each topic is going, with a quick way to practise it
   var tRows = [], tSeen = {};
-  CD.forEach(function (c) { if (f.u !== 'all' && c.u !== f.u) return; var key = c.u + '|' + c.t; if (!tSeen[key]) { tSeen[key] = { u: c.u, t: c.t, cards: [] }; tRows.push(tSeen[key]); } tSeen[key].cards.push(c); });
+  CDL.forEach(function (c) { if (f.u !== 'all' && c.u !== f.u) return; var key = c.u + '|' + c.t; if (!tSeen[key]) { tSeen[key] = { u: c.u, t: c.t, cards: [] }; tRows.push(tSeen[key]); } tSeen[key].cards.push(c); });
   prog += '<div class="pf-card" style="margin-top:var(--cds-gap-md)"><div class="pf-ch"><div><h2>Progress by topic' + (f.u !== 'all' ? ': ' + esc(ntUnit(f.u).n) : '') + '</h2>' +
     '<p class="pf-note">Right = share of answers marked right (partly right counts as not yet). Known = right at least twice, spaced out.</p></div></div>' +
     '<div class="pf-scroll" style="max-height:none"><table class="pf-table"><thead><tr><th>Topic</th>' + (f.u === 'all' ? '<th>Unit</th>' : '') + '<th class="r">Cards</th><th class="r">Known</th><th class="r">Learning</th><th class="r">New</th><th class="r">Right</th><th class="r">Due</th><th class="nt-noprint"></th></tr></thead><tbody>' +
@@ -1665,6 +1686,9 @@ R.notes = function () {
         '<td class="r">' + (c.due ? '<b style="color:var(--pf-gold-hi)">' + c.due + '</b>' : '0') + '</td>' +
         '<td class="r nt-noprint"><button class="sc-qlink" data-act="ntpt" data-u="' + esc(row.u) + '" data-v="' + esc(row.t) + '">Practise</button></td></tr>';
     }).join('') + '</tbody></table></div></div>';
+  var offs = CD.filter(function (c) { return ntOff(c, st); });
+  if (offs.length) prog += '<div class="pf-card" style="margin-top:var(--cds-gap-md)"><h2>Reported cards</h2><p class="pf-note">Out of the deck until they have been checked and corrected. Put one back if it was reported by mistake.</p>' +
+    '<ul class="nt-list">' + offs.map(function (c) { return '<li><div class="q">' + esc(c.q) + '</div><div class="a">' + esc(c.a) + '</div><div class="ft"><span>' + esc(ntUnit(c.u).n + ' · ' + c.t) + ' · reported ' + esc(fmtS(st[c.id].x)) + '</span><button class="sc-qlink" data-act="ntunrep" data-v="' + esc(c.id) + '">Put back</button></div></li>'; }).join('') + '</ul></div>';
   // controls
   var topics = []; CD.forEach(function (c) { if ((f.u === 'all' || c.u === f.u) && topics.indexOf(c.t) < 0) topics.push(c.t); });
   h += '<div class="pf-card nt-noprint" style="margin-top:var(--cds-gap-md)"><div class="nt-ctl">' +
@@ -1676,7 +1700,7 @@ R.notes = function () {
     }).join('') + '</select>' : '') +
     '<span class="pf-seg" role="group" aria-label="Mode" style="margin-left:auto">' + [['test', 'Self-test'], ['browse', 'Browse & print']].map(function (o) { return '<button data-act="ntmode" data-v="' + o[0] + '" aria-pressed="' + (f.mode === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>' +
     '</div>' + (f.u !== 'all' ? '<div class="nt-chips" role="group" aria-label="Topic"><span class="lb">Topic</span>' + [['all', 'All topics']].concat(topics.map(function (t) { return [t, t]; })).map(function (o) {
-      var cs = CD.filter(function (c) { return c.u === f.u && (o[0] === 'all' || c.t === o[0]) && (f.k === 'all' || c.k === f.k); }), due = cs.filter(function (c) { return ntDue(st[c.id]); }).length;
+      var cs = CDL.filter(function (c) { return c.u === f.u && (o[0] === 'all' || c.t === o[0]) && (f.k === 'all' || c.k === f.k); }), due = cs.filter(function (c) { return ntDue(st[c.id]); }).length;
       return '<button class="nt-chip" data-act="ntt2" data-v="' + esc(o[0]) + '" aria-pressed="' + (f.t === o[0]) + '">' + esc(o[1]) + '<span class="n">' + cs.length + '</span>' + (due ? '<span class="d">· ' + due + ' due</span>' : '') + '</button>';
     }).join('') + '</div>' : '<p class="pf-note" style="margin:8px 0 0">Pick a subject to see its topics as buttons, or choose one from the list.</p>') +
     '<p class="pf-note" style="margin:8px 0 0" id="ntDeckLine">This selection: <b>' + dc.total + '</b> cards · ' + dc.due + ' due today · ' + dc['new'] + ' new · ' + (dc.known + dc.mastered) + ' known</p></div>';
@@ -1706,6 +1730,14 @@ R.notes = function () {
       '<div class="nt-acts">' + (ready ? '<button class="nt-btn" data-act="ntstart" data-v="10">Start 10 cards</button><button class="nt-btn alt" data-act="ntstart" data-v="20">Start 20</button>' +
         (ready > 20 ? '<button class="nt-btn alt" data-act="ntstart" data-v="0">All ' + ready + '</button>' : '') :
         (deck.length ? '<button class="nt-btn" data-act="ntstart" data-v="10">Practise 10 anyway</button>' : '')) + '</div></div>';
+  }
+  var repForm = NS && NS.repOpen ? '<form class="nt-rep" data-form="ntrep"><label class="lb" for="ntRepNote">What looks wrong? (optional, but it helps)</label>' +
+    '<textarea class="pf-input" id="ntRepNote" name="n" maxlength="600" rows="2"></textarea><div class="nt-acts"><button class="nt-btn alt" type="submit">Send report</button>' +
+    '<button type="button" class="sc-qlink" data-act="ntrepx">Cancel</button></div></form>' : '';
+  var repLink = '<button class="sc-qlink" data-act="ntrep">Report a mistake</button>';
+  if (NS && NS.msg && NS.i < NS.q.length) { h += '<p class="nt-hint" role="status" style="margin:0 0 8px">' + esc(NS.msg) + '</p>'; }
+  if (!NS) {
+    // the start screen is above
   } else if (NS.i < NS.q.length && !ntSelfMarking()) {
     // typed answer, checked by the tutor
     var c = ntById(NS.q[NS.i]), s0 = st[c.id], K = NS.chk || {}, res = K.res, sim = res ? K.sim : !!(s0 && s0.v), askQ = res ? res.question || K.askQ || c.q : sim ? s0.v.q : c.q;
@@ -1720,7 +1752,7 @@ R.notes = function () {
         '<div class="nt-acts">' + (K.busy ? '<button class="nt-btn" type="button" disabled>Checking…</button>'
           : '<button class="nt-btn" type="submit">' + (K.err && K.again ? 'Try again' : 'Verify') + '<kbd>Enter</kbd></button><button class="nt-btn alt" type="button" data-act="ntidk">I don\'t know</button>' +
             (K.err ? '<button class="nt-btn alt" type="button" data-act="ntself">Mark it myself</button>' : '')) + '</div></form></div>' +
-        '<p class="nt-hint">Write it as you would in the exam: the key words count. <button class="sc-qlink" data-act="ntend">End session</button></p>';
+        repForm + '<p class="nt-hint">Write it as you would in the exam: the key words count. <button class="sc-qlink" data-act="ntend">End session</button> · ' + repLink + '</p>';
     } else {
       var VD = { right: ['Right', 'ok'], partly: ['Partly right', 'warn'], wrong: ['Not yet', 'bad'], flag: ['Not marked', 'gold'] }[res.verdict] || ['Checked', 'gold'];
       h += '<div class="nt-res" role="status"><div class="nt-verdict"><span class="pf-badge ' + VD[1] + '">' + VD[0] + '</span><span>' + esc(res.feedback || '') + '</span></div>' +
@@ -1728,7 +1760,7 @@ R.notes = function () {
         '<div><span class="lb">Answer</span>' + esc(res.answer || '') + (c.src && !sim ? '<div class="nt-src" style="margin-top:6px">From: ' + esc(c.src) + '</div>' : '') + '</div>' +
         (res.verdict === 'right' ? '' : res.verdict === 'flag' ? '' : '<div class="nt-src">' + (res.variant ? 'It comes back in a few cards as a similar question, and again ' + (res.verdict === 'partly' ? 'tomorrow' : 'later today') + '.' : 'It comes back in a few cards, and again ' + (res.verdict === 'partly' ? 'tomorrow' : 'later today') + '.') + '</div>') +
         '</div><div class="nt-acts"><button class="nt-btn" id="ntNextBtn" data-act="ntnext">' + (NS.i + 1 < NS.q.length ? 'Next card' : 'Finish') + '<kbd>Enter</kbd></button></div></div>' +
-        '<p class="nt-hint"><button class="sc-qlink" data-act="ntend">End session</button></p>';
+        repForm + '<p class="nt-hint"><button class="sc-qlink" data-act="ntend">End session</button> · ' + repLink + '</p>';
     }
   } else if (NS.i < NS.q.length) {
     // marked by hand: parent quizzing, or no tutor to check
@@ -1740,7 +1772,7 @@ R.notes = function () {
       (showA ? '<div class="nt-a" id="ntA"><span class="lb">' + (f.quiz && !NS.flip ? 'Answer (for the person asking)' : 'Answer') + '</span>' + esc(c.a) + (c.src ? '<div class="nt-src" style="margin-top:6px">From: ' + esc(c.src) + '</div>' : '') + '</div>' : '') +
       '<div class="nt-acts">' + (showA ? '<button class="nt-btn no" data-act="ntno">Not yet<kbd>1</kbd></button><button class="nt-btn yes" data-act="ntyes">Knew it<kbd>2</kbd></button>'
         : '<button class="nt-btn" data-act="ntflip">Show answer<kbd>Space</kbd></button>') + '</div></div>' +
-      '<p class="nt-hint">' + (showA ? 'Be honest: "Not yet" brings it back in a few cards and again tomorrow.' : 'Say the answer out loud first, then show it.') + ' <button class="sc-qlink" data-act="ntend">End session</button></p>';
+      repForm + '<p class="nt-hint">' + (showA ? 'Be honest: "Not yet" brings it back in a few cards and again tomorrow.' : 'Say the answer out loud first, then show it.') + ' <button class="sc-qlink" data-act="ntend">End session</button> · ' + repLink + '</p>';
   } else {
     h += '<div class="nt-card"><div class="nt-meta"><span>Session finished</span><span>' + NS.q.length + ' cards</span></div>' +
       '<div class="nt-q">' + NS.yes + ' right · ' + (NS.part ? NS.part + ' partly right · ' : '') + NS.no + ' not yet</div>' +
@@ -2311,6 +2343,7 @@ function qCard(q) {
     ((q.also || []).length ? '<span>Also: ' + q.also.map(function (t) { return esc(qTopic(t).n); }).join(', ') + '</span>' : '') +
     (tutorOn(qWho(q)) ? '<button class="sc-tutor" data-act="chat" data-k="' + esc(id) + '">' + TUTOR_ICON + 'Ask the tutor</button>' : '') +
     (mine ? '<button class="pf-x" data-act="qdel" data-id="' + esc(id) + '">Delete</button>' : '') +
+    (!mine && STU[qWho(q)] ? (REPD['q:' + id] ? '<span class="sc-repd">Reported: a parent will see it</span>' : '<button class="sc-qlink" data-act="qrep" data-k="' + esc(id) + '">Report a mistake in this marking</button>') : '') +
     (st !== 'correct' ? '<span class="pf-seg sc-redo" role="group" aria-label="Redo this question"><button disabled style="cursor:default;color:var(--pf-steel)">' + (st === 'todo' ? 'Done it?' : 'Redone?') + '</button>' + ['Not yet', 'Shaky', 'Got it'].map(function (l, k) {
       return '<button class="r' + k + '" data-act="redo" data-k="' + esc(id) + '" data-v="' + k + '" aria-pressed="' + (rd === k) + '">' + l + '</button>'; }).join('') + '</span>' + qStageTag(q, rd) : '') +
     '</div></div></details>';
@@ -2824,7 +2857,27 @@ var SYNC_KINDS = ['route', 'papers', 'sat', 'cards', 'topics', 'bprac', 'road', 
 var OWNER = { route: 'a', papers: 'a', sat: 'a', cards: 'a', topics: 'a', bprac: 'b', road: 'b' };   // whole value belongs to one child
 var ARR = { papers: 1, sat: 1, bprac: 1, log: 1, myq: 1, reading: 1, reports: 1 };                                          // lists; log and myq carry .who
 var SERVER = {}, DIRTY = {}, FIRST = {}, SYNCST = { state: 'ok', at: null, err: '', checked: null, checkErr: false }, FLUSH_T = null;
-var FAM = null, UNLINK = null, FAMMSG = '', FAMBAD = false;
+var FAM = null, UNLINK = null, FAMMSG = '', FAMBAD = false, REPS = null;
+// Reported mistakes (from the children, a parent, or the flash card checker), for a parent to see and close.
+var REP_KIND = { card: 'Flash card', card_variant: 'Similar question (flash card)', practice: 'Practice question', chat: 'Tutor\'s answer', question: 'Marking' };
+var REP_SRC = { child: 'reported by', parent: 'reported by a parent for', checker: 'flagged by the answer checker for' };
+function famReportsHtml() {
+  if (!REPS) {
+    REPS = { loading: true, list: [] };
+    api('GET', '/api/reports').then(function (r) { REPS = { list: r.reports || [] }; if (sget('tab', '') === 'family') R.family(); },
+      function (e) { REPS = { list: [], err: e.message }; if (sget('tab', '') === 'family') R.family(); });
+  }
+  var L = REPS.list;
+  return '<div class="pf-over">Reported mistakes</div><div class="pf-card"><p class="pf-note">Anything a child or the answer checker thinks is wrong. A reported flash card or practice question is out of use until it is checked; Claude fixes the content and marks it Fixed.</p>' +
+    (REPS.loading ? '<p class="pf-empty">Loading…</p>' : REPS.err ? '<p class="pf-empty">Could not load the reports (' + esc(REPS.err) + ').</p>' : !L.length ? '<p class="pf-empty" style="padding-top:0">Nothing reported. Every report shows here.</p>' :
+      '<ul class="nt-list rp-list">' + L.map(function (r) {
+        return '<li><div class="q">' + esc(REP_KIND[r.kind] || r.kind) + ' · ' + esc(r.title || '') + '</div>' +
+          (r.q ? '<div class="a"><b>Q:</b> ' + esc(r.q) + '</div>' : '') + (r.a ? '<div class="a"><b>A:</b> ' + esc(r.a) + '</div>' : '') +
+          (r.note ? '<div class="a" style="color:var(--pf-gold-hi)">“' + esc(r.note) + '”</div>' : '') +
+          '<div class="ft"><span>' + esc(REP_SRC[r.source] || 'reported for') + ' ' + esc(r.child) + ' · ' + esc(String(r.at || '').slice(0, 10)) + '</span><span>' +
+          '<button class="sc-qlink" data-act="rpclose" data-v="' + esc(r.id) + '" data-s="fixed">Fixed</button> <button class="sc-qlink" data-act="rpclose" data-v="' + esc(r.id) + '" data-s="dismissed">Not a mistake</button></span></div></li>';
+      }).join('') + '</ul>') + '</div>';
+}
 var TAB_WHO = { alevel: 'a', topics: 'a', notes: 'a', sat: 'a', satm: 'a', psatm: 'b', formulas: 'a', maths: 'b', potd: 'b', ks3: 'b' };
 
 function kids() { if (VIEW) return [VIEW]; return ['a', 'b'].filter(function (w) { return !ACCT || STU[w]; }); }
@@ -3066,7 +3119,7 @@ R.family = function () {
       '<input class="pf-input" name="email" type="email" required maxlength="200" autocomplete="off" placeholder="name@example.com"></label><button class="pf-btn" type="submit">Link</button></form>' +
       tutorFamilyHtml(s.id, s.name) + '</div>';
   });
-  h += '</div><div class="pf-grid"><div class="pf-card"><h2>Each new sign-in takes two steps</h2><ol class="sc-list">' +
+  h += '</div>' + famReportsHtml() + '<div class="pf-grid"><div class="pf-card"><h2>Each new sign-in takes two steps</h2><ol class="sc-list">' +
     '<li>Link the email above, so the site knows whose account it is.</li>' +
     '<li>Add the same email in Cloudflare: <a href="https://one.dash.cloudflare.com/" target="_blank" rel="noopener">Zero Trust</a> → Access → Applications → studycompanion → Policies → Family. Until then the sign-in screen will not send it a code.</li></ol>' +
     '<p class="pf-note">To see the site as a child sees it, use <b>Viewing</b> at the top of the page.</p></div>';
@@ -3119,10 +3172,12 @@ function tutorText(t) {
   });
   endPara(); endList(); return out;
 }
+var REPD = {};   // things reported in this visit: 'q:<question id>', 'c:<chat message id>'
 function chatMsgHtml(m, childName, showWithheld) {
   var who = m.role === 'tutor' ? 'Tutor' : m.role === 'notice' ? 'Note' : m.mine ? (IS_PARENT ? 'You (parent)' : 'You') : m.byParent ? 'Parent' : esc(childName);
   return '<div class="ch-m ' + m.role + (m.pending ? ' pending' : '') + '"><span class="who">' + who + '</span>' +
     (m.role === 'student' ? '<p>' + esc(m.content).replace(/\n/g, '<br>') + '</p>' : tutorText(m.content)) +
+    (!showWithheld && m.role === 'tutor' && m.id && !m.flag && CHAT ? (REPD['c:' + m.id] ? '<span class="sc-repd">Reported: a parent will see it</span>' : '<button class="sc-qlink ch-rep" data-act="chrep" data-v="' + esc(m.id) + '">Report a mistake</button>') : '') +
     (showWithheld && m.withheld ? '<div class="ch-withheld"><b>Held back by the check</b> (the child saw the note above instead):<br>' + esc(m.withheld) + '</div>' : '') + '</div>';
 }
 function openChat(id, fresh) {
@@ -3380,7 +3435,7 @@ function renderPractice() {
   var c = PRAC, q = c.src, P = qPaper(q), pq = c.pq, done = !!c.attempt, d = c.draft;
   var h = '<div class="ch-hd"><h2><span>Practice question</span><button type="button" class="ch-x" data-act="pracclose" aria-label="Close the practice question">✕</button></h2>' +
     '<div class="ch-sub">Similar to <b>' + esc(q.q) + '</b> · ' + esc(P.label) + ' · ' + esc(qTopic(q.t).n) + '</div>' +
-    '<div class="ch-sub">Written by the AI tutor and checked by a second solve before you see it. One try, then the worked answer.</div></div><div class="ch-body sc-pq">';
+    '<div class="ch-sub">Written by the AI tutor, then solved again and reviewed against the specification before you see it. One try, then the worked answer.</div></div><div class="ch-body sc-pq">';
   if (c.busy && !pq) h += '<div class="ch-typing">Writing a question for you and checking its answer. This takes about half a minute…</div>';
   if (pq) {
     h += '<div class="sc-pqq"><div class="sc-pqmk">' + pq.marks + (pq.marks === 1 ? ' mark' : ' marks') + '</div>' + stemHtml(pq.stem) + figureHtml(pq.figure) + '</div>';
@@ -3407,8 +3462,18 @@ function renderPractice() {
       if (c.busy) h += '<div class="ch-typing">Writing another question and checking its answer…</div>';
     }
   }
+  if (pq) h += c.reported ? '<p class="sc-repd" role="status">Thanks. This question is reported: it is out of your tracking and won\'t be given again until it has been checked.</p>'
+    : c.rep ? '<form class="nt-rep" data-form="pracrep"><label class="lb" for="pracRepNote">What looks wrong? (optional, but it helps)</label><textarea class="pf-input" id="pracRepNote" name="n" maxlength="600" rows="2"></textarea>' +
+      '<div class="sc-form" style="margin:0"><button class="pf-btn ghost" type="submit">Send report</button><button type="button" class="sc-qlink" data-act="pracrepx">Cancel</button></div></form>'
+    : '<p class="pf-note" style="margin:12px 0 0"><button class="sc-qlink" style="margin:0" data-act="pracrep">Report a mistake in this question</button></p>';
   h += '</div>' + (c.err ? '<div class="ch-err" role="alert">' + esc(c.err) + (pq ? '' : ' <button type="button" class="sc-qlink" data-act="pracmore">Try again</button>') + '</div>' : '');
   el.innerHTML = h; el.hidden = false;
+}
+function pracReport(note) {
+  var c = PRAC; if (!c || !c.pq || c.reported) return;
+  sendReport(c.sid, 'practice', c.pq.id, note).then(function () {
+    c.reported = true; c.rep = false; delete PRACL[c.sid]; if (PRAC === c) renderPractice(); pracRerender();
+  }, function (e) { c.err = 'The report could not be sent (' + e.message + '). Try again.'; if (PRAC === c) renderPractice(); });
 }
 function pracSubmit(g) {
   var c = PRAC; if (!c || !c.pq || c.busy || c.attempt) return;
@@ -6016,6 +6081,16 @@ app.addEventListener('click', function (ev) {
   if (a === 'ntyes') return ntGrade(true);
   if (a === 'ntnext') { if (NS && NS.i < NS.q.length) ntNext(); return; }
   if (a === 'ntidk') return ntCheck('I don\'t know');
+  if (a === 'qrep') { var rk = b.getAttribute('data-k'), rq = findQ(rk); if (!rq || !STU[qWho(rq)]) return;
+    b.disabled = true; sendReport(STU[qWho(rq)].id, 'question', qDbRef(rq)).then(function () { REPD['q:' + rk] = true; refresh(); }, function (e) { b.disabled = false; b.textContent = 'Could not send (' + e.message + '). Try again'; }); return; }
+  if (a === 'chrep') { if (!CHAT || !CHAT.sid) return; var cm = v; b.disabled = true;
+    sendReport(CHAT.sid, 'chat', cm).then(function () { REPD['c:' + cm] = true; renderChat(); }, function (e) { b.disabled = false; b.textContent = 'Could not send (' + e.message + '). Try again'; }); return; }
+  if (a === 'pracrep') { if (PRAC) { PRAC.rep = true; renderPractice(); var pn = document.getElementById('pracRepNote'); if (pn) pn.focus(); } return; }
+  if (a === 'pracrepx') { if (PRAC) { PRAC.rep = false; renderPractice(); } return; }
+  if (a === 'rpclose') { b.disabled = true; api('POST', '/api/reports/' + encodeURIComponent(v), { status: b.getAttribute('data-s') }).then(function () { REPS = null; R.family(); }, function (e) { b.disabled = false; FAMMSG = 'That did not work (' + esc(e.message) + ').'; FAMBAD = true; R.family(); }); return; }
+  if (a === 'ntrep') { if (NS) { NS.repOpen = true; R.notes(); var rn = document.getElementById('ntRepNote'); if (rn) rn.focus(); } return; }
+  if (a === 'ntrepx') { if (NS) NS.repOpen = false; return R.notes(); }
+  if (a === 'ntunrep') { var us = ntState(); if (us[v]) { delete us[v].x; sset('cards', us); } return R.notes(); }
   if (a === 'ntself') { if (NS) { NS.noCheck = true; NS.flip = true; } return R.notes(); }
   if (a === 'ntt2') { setNF({ t: v }); NS = null; return R.notes(); }
   if (a === 'ntpt') { setNF({ u: b.getAttribute('data-u'), t: v, k: 'all', mode: 'test' }); ntStart(10); R.notes(); var cdx = document.getElementById('ntCard'); if (cdx) cdx.scrollIntoView({ block: 'center' }); return; }
@@ -6076,6 +6151,8 @@ app.addEventListener('submit', function (ev) {
   if (kind === 'phq') return phSave(g);
   if (kind === 'prac') return pracSubmit(g);
   if (kind === 'ntans') return ntCheck(String(fd.get('a') || ''));
+  if (kind === 'ntrep') return ntReport(g('n'));
+  if (kind === 'pracrep') return pracReport(g('n'));
   if (newSubmit(kind, f, fd, g)) return;
   if (kind === 'profile') return saveProfile(f, fd, g);
   if (kind === 'goals') {

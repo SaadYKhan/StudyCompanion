@@ -64,7 +64,7 @@ def install_api(pg, role='parent', student='s_zk'):
                        's_zk': {'profile': {'b': json.loads(json.dumps(PROFILES['b']))}}}, 'puts': [], 'forbidden': [], 'logins': {'s_mk': [], 's_zk': []}, 'n': 0,
           'chat': {'s_mk': {'enabled': False, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500},
                    's_zk': {'enabled': True, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500}},
-          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': [], 'practice': [], 'prac_new': [], 'prac_ans': [], 'card_checks': []}
+          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': [], 'practice': [], 'prac_new': [], 'prac_ans': [], 'card_checks': [], 'reports': [], 'closed': []}
     visible = list(KIDS) if role == 'parent' else [student]
 
     def me():
@@ -121,6 +121,17 @@ def install_api(pg, role='parent', student='s_zk'):
                 q['attempt'] = {'marks': mk, 'max': mx, 'by': 'parent' if role == 'parent' else 'student', 'at': '2026-11-26 10:01:00', 'response': b,
                                 'points': [{'text': 'Point %d' % (i + 1), 'earned': i < mk, 'why': ''} for i in range(mx)], 'comment': 'Marked.', 'flag': None}
                 out = {'attempt': q['attempt'], 'answer': {'display': {'number': '0.267 m s⁻²', 'choice': 'C', 'text': ''}[pub['kind']], 'points': ['Point 1'], 'solution': '1. Use the steepest part.\n2. a = 0.27 m s⁻²'}}
+        elif path == 'api/reports' and req.method == 'POST':
+            b = json.loads(req.post_data or '{}')
+            if b.get('studentId') not in visible: out, code = {'error': 'not_found'}, 404
+            else:
+                st['reports'].append(dict(b, id=len(st['reports']) + 1)); out = {'ok': True, 'id': len(st['reports'])}
+        elif path == 'api/reports' and req.method == 'GET':
+            if role != 'parent': out, code = {'error': 'parents_only'}, 403
+            else: out = {'reports': [{'id': r['id'], 'studentId': r['studentId'], 'child': 'MK' if r['studentId'] == 's_mk' else 'ZK', 'source': 'child', 'kind': r['kind'], 'ref': r['ref'],
+                         'note': r.get('note', ''), 'at': '2026-12-12 09:00:00', 'title': 'About ' + r['ref'], 'q': 'Q text', 'a': 'A text'} for r in st['reports'] if r['id'] not in st['closed']]}
+        elif re.match(r'api/reports/\d+$', path) and req.method == 'POST':
+            st['closed'].append(int(path.rsplit('/', 1)[1])); out = {'ok': True}
         elif path == 'api/cards/check' and req.method == 'POST':
             b = json.loads(req.post_data or '{}'); st['card_checks'].append(b)
             a = (b.get('answer') or '').lower()
@@ -590,6 +601,32 @@ try:
                     fails.append('key notes: self-marking fallback did not show the answer and the buttons')
                 store['cards_off'] = False
                 pg.click('[data-act="ntend"]'); pg.wait_for_timeout(100)
+                # Report a mistake: the card leaves the deck, shows under Reported cards, and can be put back
+                pg.click('.nt-chip[data-v="Momentum"]'); pg.wait_for_timeout(120)
+                pg.click('[data-act="ntstart"][data-v="10"]'); pg.wait_for_timeout(150)
+                rq = pg.inner_text('#ntQ')
+                pg.click('[data-act="ntrep"]'); pg.wait_for_timeout(80)
+                pg.fill('#ntRepNote', 'The answer looks wrong'); pg.click('.nt-rep button[type="submit"]'); pg.wait_for_timeout(200)
+                last = store['reports'][-1] if store['reports'] else {}
+                if last.get('kind') != 'card' or last.get('note') != 'The answer looks wrong' or last.get('studentId') != 's_mk':
+                    fails.append('key notes: report not sent: ' + json.dumps(last))
+                if 'out of your deck' not in pg.inner_text('.nt-stage') or pg.inner_text('#ntQ') == rq:
+                    fails.append('key notes: after a report the next card should show with a thank-you')
+                pg.click('[data-act="ntend"]'); pg.wait_for_timeout(100)
+                if pg.locator('[data-act="ntdone"]').count(): pg.click('[data-act="ntdone"]'); pg.wait_for_timeout(100)
+                if 'This selection: 3 cards' not in pg.inner_text('#ntDeckLine') or 'Reported cards' not in pg.inner_text('#t-notes'):
+                    fails.append('key notes: a reported card should leave the deck and be listed: ' + pg.inner_text('#ntDeckLine'))
+                pg.click('[data-act="ntunrep"]'); pg.wait_for_timeout(120)
+                if 'This selection: 4 cards' not in pg.inner_text('#ntDeckLine') or 'Reported cards' in pg.inner_text('#t-notes'):
+                    fails.append('key notes: Put back should return the card: ' + pg.inner_text('#ntDeckLine'))
+                # the parent sees reports on the Family page and can close them
+                go(pg, 'family'); pg.wait_for_timeout(400)
+                if 'Reported mistakes' not in pg.inner_text('#t-family') or 'The answer looks wrong' not in pg.inner_text('#t-family'):
+                    fails.append('family page: reported mistakes not listed')
+                pg.click('[data-act="rpclose"][data-s="fixed"]'); pg.wait_for_timeout(300)
+                if not store['closed'] or 'The answer looks wrong' in pg.inner_text('#t-family'):
+                    fails.append('family page: closing a report did not work')
+                go(pg, 'notes'); pg.wait_for_timeout(200)
                 if pg.locator('#ntCard').count() and not pg.locator('[data-act="ntstart"]').count():
                     fails.append('key notes: ending a session with nothing answered should go back to the start')
                 # everything above was saved to the right child's account
