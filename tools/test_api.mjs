@@ -544,6 +544,29 @@ try {
     !(await call("/api/reports", parent)).body.reports.some((r) => r.id === cardRep.id));
   }
 
+  // ---- what the tutor was used for and cost (Family page): parents only, money split by what it went on ----
+  {
+  const q = (sql) => JSON.parse(d1(["--json", "--command", sql]).toString())[0].results;
+  const fails = q("SELECT student_id, source_ref, reasons, cost_micros FROM practice_failures");
+  check("a practice question that could not be made is recorded, with why each try failed and what it cost",
+    fails.length >= 2 && fails.every((f) => f.cost_micros > 0 && JSON.parse(f.reasons).length >= 1) && fails.some((f) => /disagree/.test(f.reasons)) && fails.some((f) => /review/.test(f.reasons)), JSON.stringify(fails).slice(0, 300));
+  check("only parents see what the tutor cost", (await call("/api/usage?studentId=s2", kid)).status === 403 && (await call("/api/usage?studentId=s9", parent)).status === 404);
+  const u = await call("/api/usage?studentId=s2", parent), ub = u.body;
+  const tot = q("SELECT COALESCE(SUM(cost_micros),0) AS c FROM chat_usage WHERE student_id = 's2'")[0].c;
+  const nMade = q("SELECT COUNT(*) AS n FROM practice_questions WHERE student_id = 's2'")[0].n;
+  const nAns = q("SELECT COUNT(*) AS n FROM practice_attempts WHERE student_id = 's2' AND by_role = 'student'")[0].n;
+  const nMsg = q("SELECT COUNT(*) AS n FROM chat_messages m JOIN chat_threads t ON t.id = m.thread_id WHERE t.student_id = 's2' AND m.role = 'student' AND t.context_kind != 'puzzle'")[0].n;
+  const nFail = q("SELECT COUNT(*) AS n FROM practice_failures WHERE student_id = 's2'")[0].n;
+  const splitSum = (ub.split || []).reduce((a, r) => a + r.micros, 0);
+  check("usage: the money matches what the limits count, and the split adds up to it", u.status === 200 && ub.money.allMicros === tot && tot > 0 &&
+    Math.abs(splitSum - tot) <= 5000 && ub.money.monthMicros <= tot && ub.months.length >= 1, JSON.stringify(ub).slice(0, 400));
+  check("usage: tutor chats, practice made and answered, failed tries and flash card checks are counted", ub.counts.chats.messages === nMsg && ub.counts.practice.made === nMade &&
+    ub.counts.practice.answered === nAns && ub.counts.failed.n === nFail && nFail >= 1 && typeof ub.counts.cards.checks === "number", JSON.stringify(ub.counts));
+  const lastQ = q("SELECT created_at FROM practice_questions WHERE student_id = 's2' ORDER BY created_at DESC, id DESC LIMIT 1")[0];
+  check("usage: the last practice question is given", ub.lastPractice && ub.lastPractice.madeAt === lastQ.created_at, JSON.stringify(ub.lastPractice));
+  check("usage: each part of the split says what it is", ub.split.some((r) => r.k === "practice" && r.micros > 0) && ub.split.some((r) => r.k === "failed" && r.micros > 0) && ub.split.every((r) => r.label));
+  }
+
   // ---- essay feedback: the tutor reads the saved draft and comments without writing ----
   await put("/api/progress/s1/apps", parent, { a: { essays: [{ id: "e1", title: "Personal essay", text: "When I first looked through a telescope at Saturn, I was nine.", lim: 650 }] } });
   const er = await post("/api/chat", parent, { studentId: "s1", essay: "e1", message: "Is the opening strong?" });

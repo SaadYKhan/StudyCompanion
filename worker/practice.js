@@ -351,7 +351,11 @@ async function create(env, who, request, now) {
       made_ = t;
     } catch (e) { lastErr = e.message; why.push("error:" + String(e.message).slice(0, 60)); console.error("practice generation failed", e.message); break; }
   }
-  if (!made_) console.log("practice question not made", JSON.stringify({ ref: src.ref, style: st.kind, why }));
+  if (!made_) {
+    console.log("practice question not made", JSON.stringify({ ref: src.ref, style: st.kind, why }));
+    try { await env.DB.prepare("INSERT INTO practice_failures (student_id, source_ref, style, reasons, cost_micros) VALUES (?, ?, ?, ?, ?)").bind(s.id, src.ref, st.kind, JSON.stringify(why).slice(0, 2000), micros).run(); }
+    catch (e) { console.error("could not record the failed practice question", e.message); }
+  }
   if (micros) await addUsage(env, s.id, micros, now);
   if (!made_) return json({ error: "could_not_make", detail: lastErr.slice(0, 40) }, 502);
 

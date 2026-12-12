@@ -121,6 +121,24 @@ def install_api(pg, role='parent', student='s_zk'):
                 q['attempt'] = {'marks': mk, 'max': mx, 'by': 'parent' if role == 'parent' else 'student', 'at': '2026-11-26 10:01:00', 'response': b,
                                 'points': [{'text': 'Point %d' % (i + 1), 'earned': i < mk, 'why': ''} for i in range(mx)], 'comment': 'Marked.', 'flag': None}
                 out = {'attempt': q['attempt'], 'answer': {'display': {'number': '0.267 m s⁻²', 'choice': 'C', 'text': ''}[pub['kind']], 'points': ['Point 1'], 'solution': '1. Use the steepest part.\n2. a = 0.27 m s⁻²'}}
+        elif path == 'api/usage':
+            sid = (re.search(r'studentId=([\w-]+)', req.url) or [None, ''])[1]
+            if role != 'parent': out, code = {'error': 'parents_only'}, 403
+            elif sid not in visible: out, code = {'error': 'not_found'}, 404
+            else:
+                pr = [x for x in st['practice'] if x['sid'] == sid]; ans = [x for x in pr if x.get('attempt') and x['attempt']['by'] == 'student']
+                u = st.get('usage', {}).get(sid, {})
+                last = pr[0] if pr else None
+                out = {'since': '2026-11-26', 'money': {'allMicros': u.get('all', 0), 'monthMicros': u.get('month', 0), 'todayMicros': u.get('today', 0)},
+                       'months': u.get('months', []), 'split': u.get('split', []),
+                       'counts': {'chats': {'messages': u.get('msgs', 0), 'month': u.get('msgs', 0), 'threads': u.get('threads', 0), 'last': u.get('last_chat')},
+                                  'puzzle': {'messages': 0, 'last': None},
+                                  'practice': {'made': len(pr), 'month': len(pr), 'answered': len(ans), 'full': len([x for x in ans if x['attempt']['marks'] >= x['attempt']['max']]),
+                                               'lastMade': last['pub'].get('at') if last else None, 'lastAnswered': None},
+                                  'failed': {'n': u.get('failed', 0), 'month': u.get('failed', 0), 'last': u.get('last_fail'), 'since': '2026-12-12 17:00:00' if u.get('failed') else None},
+                                  'cards': {'checks': len([c for c in st['card_checks'] if c.get('studentId') == sid]), 'month': 0, 'last': None}},
+                       'lastPractice': {'madeAt': last['pub'].get('at'), 'subject': 'Physics', 'topic': last['pub'].get('topic'), 'answeredAt': (last.get('attempt') or {}).get('at'),
+                                        'marks': (last.get('attempt') or {}).get('marks'), 'max': (last.get('attempt') or {}).get('max'), 'byParent': (last.get('attempt') or {}).get('by') == 'parent'} if last else None}
         elif path == 'api/reports' and req.method == 'POST':
             b = json.loads(req.post_data or '{}')
             if b.get('studentId') not in visible: out, code = {'error': 'not_found'}, 404
@@ -1831,6 +1849,49 @@ try:
                     fails.append(tag + 'after Not yet the mark should be back to fix: ' + ct3[:200].replace('\n', ' | '))
             if shots:
                 pg.screenshot(path=os.path.join(shots, 'marks-%d.png' % vw), full_page=True)
+            fails.extend(tag + e for e in errs)
+            ctx.close()
+        # ---- Family page: what the tutor was used for and cost, and how lost marks were won back ----
+        for vw in (1280, 390):
+            ctx = br.new_context(viewport={'width': vw, 'height': 900}); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+            pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+            st = install_api(pg, 'parent'); st['chat']['s_mk']['enabled'] = True
+            tag = f'family usage {vw}px: '
+            st['usage'] = {'s_mk': {'all': 2417465, 'month': 2417465, 'today': 1735021, 'msgs': 98, 'threads': 21, 'last_chat': '2026-12-12 16:11:42', 'failed': 2, 'last_fail': '2026-12-12 17:30:00',
+                                    'months': [{'month': '2026-12', 'micros': 2000000}, {'month': '2026-11', 'micros': 417465}],
+                                    'split': [{'k': 'tutor', 'label': 'Tutor chats', 'micros': 1020119}, {'k': 'practice', 'label': 'Practice questions made', 'micros': 894592},
+                                              {'k': 'failed', 'label': 'Practice questions that could not be made', 'micros': 0}, {'k': 'earlier', 'label': 'Earlier tries that could not be made (before they were recorded)', 'micros': 502754}]},
+                           's_zk': {'all': 86049, 'month': 86049, 'today': 0, 'msgs': 12, 'threads': 4}}
+            phq = [q for q in LEGACY['q'] if LEGACY['papers'][q['p']]['who'] == 'a' and q.get('x') is not None and q.get('m') is not None and q['x'] > q['m']]
+            a, b2 = phq[0]['p'] + ':' + phq[0]['q'], phq[1]['p'] + ':' + phq[1]['q']
+            st['progress']['s_mk']['redo'] = {a: 2, b2: 2}
+            st['progress']['s_mk']['spaced'] = {a: {'n': 1, 'd': '2026-12-19', 'l': '2026-12-12', 'h': [['2026-12-12', 2, 1, 'p']]}, b2: {'n': 1, 'd': '2026-12-19', 'l': '2026-12-12', 'h': [['2026-12-12', 2, 1]]}}
+            st['practice'].append({'id': 'pq_f1', 'sid': 's_mk', 'source': 's_mk:' + phq[0]['p'] + '#' + phq[0]['q'], 'pub': {'topic': 'kin', 'at': '2026-12-12 14:17:23', 'kind': 'text', 'marks': 2, 'stem': 'x'},
+                                   'attempt': {'marks': 2, 'max': 2, 'by': 'student', 'at': '2026-12-12 14:25:50'}})
+            pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-12', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+            go(pg, 'family'); pg.wait_for_timeout(500)
+            ft = pg.inner_text('#t-family')
+            for want in ('Tutor use and cost', 'Spent so far', '$2.50', '$2.42', '$0.09', 'of $5.00', '98 messages in 21 chats', '1 made, 1 answered, 1 full marks', '2 tries', 'Last practice question', 'answered', 'Marks won back'):
+                if want not in ft: fails.append(tag + 'the Family page should show %r' % want)
+            lost = {q['p'] + ':' + q['q']: q['x'] - q['m'] for q in phq}
+            subj = LEGACY['papers'][phq[0]['p']]['subj']
+            row = pg.locator('#t-family .fu-mt tbody tr', has_text=subj).first.inner_text()
+            if str(lost[a]) not in row.split('\t')[1] or str(lost[b2]) not in row.split('\t')[2]:
+                fails.append(tag + 'marks won back should split practice and Got it: %r (want %d by practice, %d marked Got it)' % (row, lost[a], lost[b2]))
+            pg.locator('#t-family summary', has_text='Where MK').click(); pg.wait_for_timeout(100)
+            sp = pg.locator('#t-family details[data-keep="fusp:a"]').inner_text()
+            if 'Tutor chats' not in sp or '$1.02' not in sp or 'Earlier tries' not in sp or 'By month' not in sp:
+                fails.append(tag + 'where the money went should list each part and the months: ' + sp[:300])
+            if pg.evaluate('document.documentElement.scrollWidth') > vw + 1:
+                fails.append(tag + 'the page should fit the screen: %d %s' % (pg.evaluate('document.documentElement.scrollWidth'), pg.evaluate('''(() => { var o = []; document.querySelectorAll('#t-family *').forEach(function (e) { var r = e.getBoundingClientRect(); if (r.right > window.innerWidth + 1 && e.offsetParent && o.length < 6) o.push(e.tagName + '.' + e.className + ' ' + Math.round(r.right)); }); return o; })()''')))
+            if shots: pg.locator('#t-family .fu-kpis').screenshot(path=os.path.join(shots, 'family-kpis-%d.png' % vw)); pg.locator('#t-family .fu-card').screenshot(path=os.path.join(shots, 'family-usage-%d.png' % vw)); pg.locator('#t-family .fu-marks').screenshot(path=os.path.join(shots, 'family-marks-%d.png' % vw))
+            pg.click('#t-family [data-act="furefresh"]'); pg.wait_for_timeout(400)
+            if 'Spent so far' not in pg.inner_text('#t-family'):
+                fails.append(tag + 'Refresh should load the figures again')
+            pg.locator('#t-family [data-act="fumarks"]').first.click(); pg.wait_for_timeout(300)
+            if not pg.locator('#t-marks').is_visible():
+                fails.append(tag + '"Open Where marks are lost" should open that page')
             fails.extend(tag + e for e in errs)
             ctx.close()
         # a parent trying a practice question: it does not count as the child's result

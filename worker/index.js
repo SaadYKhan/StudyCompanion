@@ -17,6 +17,7 @@
 //   POST /api/practice/new | /answer, GET /api/practice[?studentId=…|/:id]   similar-question practice (see practice.js)
 //   POST|GET /api/reports, POST /api/reports/:id                                 Report a mistake (see reports.js)
 //   POST /api/cards/check                                                        flash card answers checked by the tutor (see cards.js)
+//   GET  /api/usage?studentId=                                                   what the tutor was used for and cost, for parents (see usage.js)
 //   POST /api/photos?studentId=…      a photo of one question (the cropped part only);  GET | DELETE /api/photos/:id  (see photos.js)
 //   GET  /api/push/key, POST /api/push/subscribe | unsubscribe | test   reminders on a device (see push.js)
 
@@ -26,6 +27,7 @@ import * as push from "./push.js";
 import * as photos from "./photos.js";
 import * as practice from "./practice.js";
 import * as cards from "./cards.js";
+import * as usage from "./usage.js";
 import * as reports from "./reports.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
@@ -73,6 +75,7 @@ export default {
       if (path === "/api/practice" || path.startsWith("/api/practice/")) { const r = await practice.route(env, who, request, path, url); if (r) return r; }
       if (path === "/api/reports" || path.startsWith("/api/reports/")) { const r = await reports.route(env, who, request, path); if (r) return r; }
       if (path.startsWith("/api/cards/")) { const r = await cards.route(env, who, request, path); if (r) return r; }
+      if (path === "/api/usage") { const r = await usage.route(env, who, request, url); if (r) return r; }
       if (path === "/api/photos" || path.startsWith("/api/photos/")) { const r = await photos.route(env, who, request, path, url); if (r) return r; }
 
       if (path === "/api/chat" && method === "POST") return chat.send(env, who, request);

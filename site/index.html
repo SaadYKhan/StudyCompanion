@@ -340,6 +340,26 @@ a:hover { color: var(--pf-ivory); }
 .sm-sklist .t small { color: var(--pf-steel); font-size: 13px; }
 .sm-sklist .b { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .sm-skdone { margin: 6px 0 0; }
+/* Family page: tutor use and cost, marks won back */
+.fu-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.fu-top h2 { margin: 0; }
+.fu-fresh { margin: 0; white-space: nowrap; }
+.fu-table th[scope="row"] { position: static; background: none; border-bottom: 1px solid var(--pf-line); font-size: 14px; font-weight: 400; color: var(--pf-steel-2); white-space: nowrap; width: 11rem; vertical-align: top; }
+.fu-table td { vertical-align: top; }
+.fu-table td small, .fu-mt td small { display: block; color: var(--pf-steel); font-size: 13px; margin-top: 2px; }
+.fu-ago { color: var(--pf-steel); }
+.fu-more { margin-top: 10px; }
+.fu-more .pf-table { max-width: 34rem; }
+.fu-pc { color: var(--pf-steel); width: 3.5rem; }
+.fu-marks h3 { margin: 6px 0 8px; }
+.fu-marks .pf-grid { margin-top: 6px; }
+.fu-mt b { font-weight: 500; color: var(--pf-ivory); }
+.fu-mt .fu-total td { border-top: 1px solid var(--pf-line-2); }
+.fu-card .pf-tw, .fu-marks .pf-tw { overflow-x: auto; }
+.fu-mt th { white-space: normal; vertical-align: bottom; }
+@media (max-width: 600px) { .fu-mt th, .fu-mt td, .fu-table th, .fu-table td { padding-left: 6px; padding-right: 6px; } .fu-table th[scope="row"] { width: auto; white-space: normal; } }
+.fu-sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.fu-sw.p { background: #bf9746; } .fu-sw.s { background: repeating-linear-gradient(135deg, #bf9746 0 2px, #5c4a24 2px 5px); } .fu-sw.f { background: var(--pf-line-2); }
 /* Where marks are lost: paper score (blue) and marks won back by practice (gold), checked with the palette validator on the card */
 .mk-subj h2 { margin-bottom: 2px; }
 .mk-line { color: var(--pf-steel-2); margin: 2px 0 14px; font-size: 14.5px; }
@@ -3145,6 +3165,79 @@ var FAM = null, UNLINK = null, FAMMSG = '', FAMBAD = false, REPS = null;
 // Reported mistakes (from the children, a parent, or the flash card checker), for a parent to see and close.
 var REP_KIND = { card: 'Flash card', card_variant: 'Similar question (flash card)', practice: 'Practice question', chat: 'Tutor\'s answer', question: 'Marking' };
 var REP_SRC = { child: 'reported by', parent: 'reported by a parent for', checker: 'flagged by the answer checker for' };
+/* ---------- Family page: what the tutor was used for and cost, and how lost marks were won back ----------
+   GET /api/usage per child (parents only). Money is what the monthly limit counts; the split comes from the cost kept
+   on each chat message, practice question, marked answer, flash card check and failed practice try. Times arrive in
+   UTC and are shown in the reader's own time. */
+var USAGE = {}, USAGE_AT = 0;
+function fuLoad() {
+  Object.keys(STU).forEach(function (w) {
+    var sid = STU[w].id; pracLoad(w);
+    if (!USAGE[sid]) { USAGE[sid] = 'loading'; api('GET', '/api/usage?studentId=' + encodeURIComponent(sid)).then(function (r) { USAGE[sid] = r; USAGE_AT = Date.now(); famRerender(); }, function () { USAGE[sid] = 'error'; famRerender(); }); }
+  });
+}
+function fuMoney(m) { m = +m || 0; return m > 0 && m < 5000 ? 'under $0.01' : '$' + (m / 1e6).toFixed(2); }
+function fuDate(t) { if (!t) return null; var ms = Date.parse(String(t).replace(' ', 'T') + (/Z$/.test(t) ? '' : 'Z')); return isFinite(ms) ? new Date(ms) : null; }
+function fuWhen(t) {
+  var d = fuDate(t); if (!d) return 'never';
+  var now = new Date(), mins = Math.round((now - d) / 60000), same = d.toDateString() === now.toDateString();
+  var day = same ? 'today' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), tm = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  var ago = mins < 1 ? 'just now' : mins < 60 ? mins + ' min ago' : mins < 48 * 60 ? Math.round(mins / 60) + ' h ago' : Math.round(mins / 1440) + ' days ago';
+  return day + ' ' + tm + ' <span class="fu-ago">(' + ago + ')</span>';
+}
+function fuMonth(m) { var d = new Date(m + '-01T12:00:00Z'); return isNaN(d) ? m : d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+function famUsageHtml() {
+  var ws = Object.keys(STU), us = ws.map(function (w) { return USAGE[STU[w].id]; });
+  var h = '<div class="pf-over">Tutor use and cost</div>';
+  if (us.some(function (u) { return !u || u === 'loading'; })) return h + '<div class="pf-card"><p class="pf-empty">Loading…</p></div>';
+  if (us.some(function (u) { return u === 'error'; })) return h + '<div class="pf-card"><p class="pf-empty">Could not load the tutor\'s use and cost. <button class="sc-qlink" data-act="furefresh">Try again</button></p></div>';
+  var sum = function (f) { return us.reduce(function (a, u) { return a + (f(u) || 0); }, 0); }, first = us.map(function (u) { return u.since; }).filter(Boolean).sort()[0];
+  h += '<div class="pf-kpis fu-kpis">' +
+    kpi('Spent so far', fuMoney(sum(function (u) { return u.money.allMicros; })), '', first ? 'both children, since ' + esc(fmt(first)) : 'nothing yet') +
+    kpi('This month', fuMoney(sum(function (u) { return u.money.monthMicros; })), '', 'of ' + money(ws.reduce(function (a, w) { var c = CHATSET[STU[w].id]; return a + (c && c.settings ? c.settings.monthly_cap_cents : 0); }, 0)) + ' allowed') +
+    kpi('Today', fuMoney(sum(function (u) { return u.money.todayMicros; })), '', 'today in Dubai') + '</div>' +
+    '<div class="pf-card fu-card"><div class="fu-top"><h2>What the tutor was used for</h2><p class="pf-note fu-fresh">Updated ' + esc(new Date(USAGE_AT).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()) + ' · <button class="sc-qlink" data-act="furefresh">Refresh</button></p></div>';
+  var row = function (label, f) { return '<tr><th scope="row">' + label + '</th>' + ws.map(function (w, i) { return '<td>' + f(us[i], w) + '</td>'; }).join('') + '</tr>'; };
+  var cap = function (w) { var c = CHATSET[STU[w].id]; return c && c.settings ? ' of ' + money(c.settings.monthly_cap_cents) : ''; };
+  var n = function (v, one, many) { return v + ' ' + (v === 1 ? one : many); };
+  h += '<div class="pf-tw"><table class="pf-table fu-table"><thead><tr><th></th>' + ws.map(function (w) { return '<th>' + esc(D.students[w].label) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    row('Spent so far', function (u) { return '<b>' + fuMoney(u.money.allMicros) + '</b>'; }) +
+    row('This month', function (u, w) { return fuMoney(u.money.monthMicros) + cap(w); }) +
+    row('Today', function (u) { return fuMoney(u.money.todayMicros); }) +
+    row('Tutor chats', function (u) { var c = u.counts.chats; return n(c.messages, 'message', 'messages') + ' in ' + n(c.threads, 'chat', 'chats') + '<small>' + c.month + ' this month</small>'; }) +
+    row('Practice questions', function (u) { var p = u.counts.practice; return p.made ? n(p.made, 'made', 'made') + ', ' + p.answered + ' answered, ' + p.full + ' full marks<small>' + p.month + ' made this month</small>' : 'none yet'; }) +
+    row('Could not be made', function (u) { var f = u.counts.failed; return f.n ? '<span class="warn">' + n(f.n, 'try', 'tries') + '</span><small>still charged · last ' + fuWhen(f.last) + '</small>' : (f.since ? 'none' : 'none recorded') + '<small>recorded from 12 Dec</small>'; }) +
+    row('Flash card checks', function (u) { var c = u.counts.cards; return c.checks ? c.checks + '<small>' + c.month + ' this month</small>' : 'none yet'; }) +
+    row('Puzzle help', function (u) { var c = u.counts.puzzle; return c.messages ? n(c.messages, 'message', 'messages') : 'none yet'; }) +
+    row('Last tutor chat', function (u) { return fuWhen(u.counts.chats.last); }) +
+    row('Last practice question', function (u) {
+      var L = u.lastPractice; if (!L) return 'never';
+      return 'made ' + fuWhen(L.madeAt) + (L.topic ? '<small>' + esc((L.subject ? L.subject + ' · ' : '') + qTopic(L.topic).n) + '</small>' : '') +
+        '<small>' + (L.answeredAt ? 'answered ' + fuWhen(L.answeredAt) + ': ' + L.marks + ' / ' + L.max + (L.byParent ? ' (a parent\'s try)' : '') : 'not answered yet') + '</small>'; }) +
+    '</tbody></table></div>';
+  // where the money went, and by month
+  h += '<div class="fu-more">' + ws.map(function (w, i) {
+    var u = us[i], tot = u.money.allMicros || 0, rows = u.split.filter(function (r) { return r.micros > 0; }).sort(function (a, b) { return b.micros - a.micros; });
+    return '<details class="mk-more" data-keep="fusp:' + w + '"' + (KEEP['fusp:' + w] ? ' open' : '') + '><summary>Where ' + esc(D.students[w].label) + '\'s ' + fuMoney(tot) + ' went</summary>' +
+      (rows.length ? '<table class="pf-table"><tbody>' + rows.map(function (r) { return '<tr><td>' + esc(r.label) + '</td><td class="r">' + fuMoney(r.micros) + '</td><td class="r fu-pc">' + Math.round(100 * r.micros / Math.max(1, tot)) + '%</td></tr>'; }).join('') + '</tbody></table>' : '<p class="pf-empty">Nothing spent yet.</p>') +
+      (u.months.length > 1 ? '<p class="pf-note">By month: ' + u.months.map(function (m) { return esc(fuMonth(m.month)) + ' ' + fuMoney(m.micros); }).join(' · ') + '</p>' : '') + '</details>';
+  }).join('') + '</div></div>';
+  // how lost marks were won back
+  h += '<div class="pf-card fu-marks"><h2>Marks won back</h2><p class="pf-note">Only full marks on a practice question counts as won back by practice; a question marked Got it by the child is counted apart.</p><div class="pf-grid">';
+  ws.forEach(function (w) {
+    var L = pracLoad(w), M = mkModel(w);
+    h += '<div><h3>' + esc(D.students[w].label) + '</h3>';
+    if (L && L.loading) { h += '<p class="pf-empty">Loading…</p></div>'; return; }
+    if (!M.length) { h += '<p class="pf-empty">No lost marks logged yet.</p></div>'; return; }
+    var t = M.reduce(function (a, S) { a.p += S.prac; a.np += S.nPrac; a.s += S.self; a.ns += S.nSelf; a.f += S.open; a.nf += S.nOpen; return a; }, { p: 0, np: 0, s: 0, ns: 0, f: 0, nf: 0 });
+    var cell = function (m, q) { return '<b>' + m + '</b><small>' + q + ' question' + (q === 1 ? '' : 's') + '</small>'; };
+    h += '<div class="pf-tw"><table class="pf-table fu-mt"><thead><tr><th>Subject</th><th class="r"><i class="fu-sw p"></i>By practice questions</th><th class="r"><i class="fu-sw s"></i>Marked Got it</th><th class="r"><i class="fu-sw f"></i>Still to fix</th></tr></thead><tbody>' +
+      M.map(function (S) { return '<tr><td>' + esc(S.name) + '</td><td class="r">' + cell(S.prac, S.nPrac) + '</td><td class="r">' + cell(S.self, S.nSelf) + '</td><td class="r">' + cell(S.open, S.nOpen) + '</td></tr>'; }).join('') +
+      (M.length > 1 ? '<tr class="fu-total"><td>All subjects</td><td class="r">' + cell(t.p, t.np) + '</td><td class="r">' + cell(t.s, t.ns) + '</td><td class="r">' + cell(t.f, t.nf) + '</td></tr>' : '') +
+      '</tbody></table></div><button class="sc-qlink" data-act="fumarks" data-w="' + w + '">Open Where marks are lost</button></div>';
+  });
+  return h + '</div></div>';
+}
 function famReportsHtml() {
   if (!REPS) {
     REPS = { loading: true, list: [] };
@@ -3390,7 +3483,7 @@ R.family = function () {
       function (e) { el.innerHTML = '<div class="pf-empty">Could not load the family page (' + esc(e.message) + ').</div>'; });
     return;
   }
-  loadTutorFamily();
+  loadTutorFamily(); fuLoad();
   var h = (FAMMSG ? '<p class="pf-note sc-fammsg' + (FAMBAD ? ' bad' : '') + '">' + FAMMSG + '</p>' : '') + '<div class="pf-over">Who can sign in</div><div class="pf-grid">';
   FAM.students.forEach(function (s) {
     h += '<div class="pf-card"><div class="pf-ch"><div><h2>' + esc(s.name) + (s.year ? ' · ' + esc(s.year) : '') + '</h2><p class="pf-note">Signs in with their own email and sees only their own work.</p></div></div>';
@@ -3403,7 +3496,7 @@ R.family = function () {
       '<input class="pf-input" name="email" type="email" required maxlength="200" autocomplete="off" placeholder="name@example.com"></label><button class="pf-btn" type="submit">Link</button></form>' +
       tutorFamilyHtml(s.id, s.name) + '</div>';
   });
-  h += '</div>' + famReportsHtml() + '<div class="pf-grid"><div class="pf-card"><h2>Each new sign-in takes two steps</h2><ol class="sc-list">' +
+  h += '</div>' + famUsageHtml() + famReportsHtml() + '<div class="pf-grid"><div class="pf-card"><h2>Each new sign-in takes two steps</h2><ol class="sc-list">' +
     '<li>Link the email above, so the site knows whose account it is.</li>' +
     '<li>Add the same email in Cloudflare: <a href="https://one.dash.cloudflare.com/" target="_blank" rel="noopener">Zero Trust</a> → Access → Applications → studycompanion → Policies → Family. Until then the sign-in screen will not send it a code.</li></ol>' +
     '<p class="pf-note">To see the site as a child sees it, use <b>Viewing</b> at the top of the page.</p></div>';
@@ -3591,7 +3684,7 @@ function pracLoad(w) {
   }
   return L;
 }
-function pracRerender() { var mk = document.getElementById('t-marks'); if (mk && !mk.hidden && R.marks) R.marks(); var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
+function pracRerender() { var mk = document.getElementById('t-marks'); if (mk && !mk.hidden && R.marks) R.marks(); famRerender(); var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
 // The child's own results on practice questions from one mistake (a parent trying one out does not count).
 function pracFor(q) {
   var L = pracList(qWho(q)); if (!L) return null;
@@ -6334,6 +6427,8 @@ app.addEventListener('click', function (ev) {
   if (a === 'pracask') return openPracticeChat();
   if (a === 'chatnew') return CHAT && openChat(CHAT.id, true);
   if (a === 'chatchip') return sendChat(v);
+  if (a === 'furefresh') { USAGE = {}; Object.keys(STU).forEach(function (w) { var sid = STU[w].id; delete PRACL[sid]; delete CHATSET[sid]; }); R.family(); return; }
+  if (a === 'fumarks') { setTab('marks', true); var fw = b.getAttribute('data-w'); setTimeout(function () { var fj = document.querySelector('#t-marks [id^="mk-' + fw + '-"]'); if (fj && fj.scrollIntoView) fj.scrollIntoView({ block: 'start' }); }, 50); return; }
   if (a === 'chatread') {
     var tid = b.getAttribute('data-id');
     if (CHATOPEN[tid]) { delete CHATOPEN[tid]; return R.family(); }
