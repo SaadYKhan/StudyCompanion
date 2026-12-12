@@ -330,6 +330,7 @@ async function create(env, who, request, now) {
   const photo = src.img ? await photoForTutor(env, s.id, src.img) : null;
   const st = styleFor(src, s), m = models(env);
   let micros = 0, made_ = null, lastErr = "";
+  const why = [];   // the reason each try failed, logged with the question it was for when none passes
   for (let i = 0; i < TRIES && !made_; i++) {
     try {
       const content = [{ type: "text", text: "Write the practice question now and record it with the practice_question tool." + (i ? " Your last one did not pass the checks; write a different one, and check every value, unit and marking point before you record it." : "") }];
@@ -339,17 +340,18 @@ async function create(env, who, request, now) {
       micros += cost(m.tutor, res.usage);
       const t = ((res.content || []).find((c) => c.type === "tool_use") || {}).input;
       const bad = checkShape(t);
-      if (bad) { lastErr = "shape:" + bad; continue; }
+      if (bad) { lastErr = "shape:" + bad; why.push(lastErr + (t && t.kind ? "/" + t.kind : "")); continue; }
       t.figure = cleanFigure(t.figure);
       const sv = await solve(env, t, m.tutor);
       micros += sv.micros;
-      if (!agrees(t, sv.got)) { lastErr = "disagree"; continue; }
+      if (!agrees(t, sv.got)) { lastErr = "disagree"; why.push("disagree/" + t.kind + ":" + (t.kind === "choice" ? t.answer.letter + " vs " + sv.got.letter : t.kind === "number" ? t.answer.value + " vs " + sv.got.value : "") + (sv.got.sure === false ? " unsure" : "")); continue; }
       const rv = await review(env, src, st, t, m.tutor);
       micros += rv.micros;
-      if (!rv.ok) { lastErr = "review"; console.log("practice question rejected in review", JSON.stringify(rv.problems)); continue; }
+      if (!rv.ok) { lastErr = "review"; why.push("review"); console.log("practice question rejected in review", JSON.stringify(rv.problems)); continue; }
       made_ = t;
-    } catch (e) { lastErr = e.message; console.error("practice generation failed", e.message); break; }
+    } catch (e) { lastErr = e.message; why.push("error:" + String(e.message).slice(0, 60)); console.error("practice generation failed", e.message); break; }
   }
+  if (!made_) console.log("practice question not made", JSON.stringify({ ref: src.ref, style: st.kind, why }));
   if (micros) await addUsage(env, s.id, micros, now);
   if (!made_) return json({ error: "could_not_make", detail: lastErr.slice(0, 40) }, 502);
 
