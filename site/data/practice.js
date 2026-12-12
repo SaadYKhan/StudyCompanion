@@ -174,9 +174,14 @@ window.PRACTICE = {
       ["CP7", "Oxidation of propan-1-ol to produce propanal and propanoic acid"],
       ["CP8", "Analysis of some inorganic and organic unknowns"] ] }
   ],
-  practicalSkills: ["Plan: name the independent, dependent and control variables", "Choose instruments and say why (resolution)", "Uncertainty: half the resolution, or half the range of repeats",
-    "Percentage uncertainty, and combining them", "Plot a graph: scales, best-fit line, gradient from a large triangle", "Linearise an equation to get a straight line (y = mx + c)",
-    "Evaluate: systematic vs random errors, and one specific improvement"],
+  // Checked against the Pearson IAL specifications, 12 Dec 2026: Physics Unit 3 statements and Appendix 10 "Uncertainties and
+  // practical work"; Chemistry Appendix 6 (B.1.1 to B.1.3). Saved progress is kept by position, so add new skills at the end.
+  practicalSkills: ["Plan: name the independent, dependent and control variables", "Choose instruments and say why (resolution)",
+    "Uncertainty in a single reading: half the resolution of the instrument; from repeated readings: half the range",
+    "Percentage uncertainty = uncertainty ÷ measurement × 100%, to 1 or 2 s.f. Chemistry: a value from two readings (a titre, a temperature change) adds both readings' uncertainties. Physics combines uncertainties in Unit 6, not Unit 3",
+    "Plot a graph: scales, best-fit line, gradient from a large triangle", "Linearise an equation to get a straight line (y = mx + c)",
+    "Evaluate: systematic vs random errors (a line that should go through the origin but does not suggests a systematic error; wide scatter suggests random errors), and one specific improvement",
+    "Physics: is the result accurate? If its percentage uncertainty is known, see whether the accepted value lies within it; if not, a percentage difference under 5% suggests it is"],
   practicalSrc: "https://qualifications.pearson.com/en/qualifications/edexcel-international-advanced-levels.html",
 
   satDomains: [

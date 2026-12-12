@@ -4732,7 +4732,7 @@ R.formulas = function () {
   });
   h += '<div class="pf-card"><h2>Practical skills for Unit 3</h2><ul class="ks-list">' + PR.practicalSkills.map(function (t, i) { var k = 'PS:' + i, v = st[k] || 0;
     return '<li><span class="t">' + esc(t) + '</span><span class="pf-seg" role="group">' + [[0, 'Not yet'], [1, 'Shaky'], [2, 'Secure']].map(function (o) { return '<button data-act="topic" data-k="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></li>'; }).join('') +
-    '</ul><p class="pf-note" style="margin-bottom:0">Practical list from Pearson\'s IAL practical guides. <a href="' + esc(PR.practicalSrc) + '" target="_blank" rel="noopener">Pearson IAL</a></p></div></div>';
+    '</ul><p class="pf-note" style="margin-bottom:0">Practicals from Pearson\'s IAL practical guides; uncertainty rules from the IAL specifications (Physics Appendix 10, Chemistry Appendix 6). <a href="' + esc(PR.practicalSrc) + '" target="_blank" rel="noopener">Pearson IAL</a></p></div></div>';
   el.innerHTML = h;
 };
 
