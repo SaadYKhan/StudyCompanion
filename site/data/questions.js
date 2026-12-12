@@ -2,7 +2,7 @@
    The marked papers and questions themselves now live in each family's database and arrive from /api/data;
    the site fills QLOG.papers and QLOG.q at sign-in. */
 window.QLOG = {
-  updated: "2026-11-19",
+  updated: "2026-12-11",
 
   papers: {},
 
@@ -45,7 +45,12 @@ window.QLOG = {
     alg:   { n: "Algebra: expanding and solving", who: "b", subj: "Maths", chk: null },
     frac:  { n: "Fractions", who: "b", subj: "Maths", chk: null },
     pct:   { n: "Percentages and multipliers", who: "b", subj: "Maths", chk: null },
-    exam:  { n: "Exam challenge (IGCSE questions)", who: "b", subj: "Maths", chk: null }
+    exam:  { n: "Exam challenge (IGCSE questions)", who: "b", subj: "Maths", chk: null },
+    geo:   { n: "Geometry: area and shapes", who: "b", subj: "Maths", chk: null },
+    pat:   { n: "Number sense, patterns and remainders", who: "b", subj: "Maths", chk: null },
+    word:  { n: "Word problems and rates", who: "b", subj: "Maths", chk: null },
+    avg:   { n: "Mean, median and averages", who: "b", subj: "Maths", chk: null },
+    cnt:   { n: "Counting, grids and logic", who: "b", subj: "Maths", chk: null }
   },
 
   why: {

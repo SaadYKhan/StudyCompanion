@@ -352,6 +352,13 @@ try {
   const genCall = claudeCalls.filter((c) => c.kind === "gen").pop(), solveCall = claudeCalls.filter((c) => c.kind === "solve").pop();
   check("the writer is told about the question she got wrong; the checker gets the question but not the answer",
     JSON.stringify(genCall.body.system).includes(zq.q) && !JSON.stringify(solveCall.body).includes("0.267") && JSON.stringify(solveCall.body).includes("(16, 5.2)"));
+  check("a younger child's worksheet question is written for their school level, not Pearson's", !JSON.stringify(genCall.body.system).includes("Pearson") && JSON.stringify(genCall.body.system).includes("school tests"));
+  const { styleFor } = await import("../worker/practice.js");
+  const y7 = { year_group: "Year 7", curriculum: "KS3 Maths" }, ial = { year_group: "Year 12", curriculum: "Edexcel IAL (Maths, Physics, Chemistry), SAT" };
+  check("question style follows the paper: Pearson units, competitions, school worksheets",
+    styleFor({ unit: "WPH11" }, ial).kind === "pearson" && styleFor({ unit: null }, ial).kind === "pearson" &&
+    styleFor({ unit: "AMC 8", label: "ZK · AMC 8 2025" }, y7).kind === "comp" && styleFor({ unit: "AMC 8" }, y7).comp === "AMC 8" &&
+    styleFor({ unit: "Year 7", label: "Year 7 challenge worksheet" }, y7).kind === "school" && styleFor({ unit: null }, y7).kind === "school");
   const pagain = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
   check("asking again before answering gives the same question back (no new cost)", pagain.body.reused === true && pagain.body.question.id === pq1.body.question.id && calls("gen") === g0 + 1);
   check("a child cannot make practice from a sibling's question", (await pnew(kid, { studentId: "s1", paper: "c24", q: mq.q })).status === 404);
@@ -397,6 +404,8 @@ try {
   fake.mark.push({ points: [{ n: 1, earned: true }, { n: 2, earned: true }], comment: "Both points." });
   const a8 = await pans(kid, { id: pq8.body.question.id, text: "Clockwise moments equal anticlockwise moments about a point when it is balanced." });
   check("a written answer is marked by the tutor against the points", a8.body.attempt.marks === 2 && a8.body.attempt.comment === "Both points.");
+  check("a younger child's answer is marked by a teacher for their year, not a Pearson examiner",
+    /maths teacher/.test(JSON.stringify(claudeCalls.filter((c) => c.kind === "mark").pop().body.system)) && !/Pearson/.test(JSON.stringify(claudeCalls.filter((c) => c.kind === "mark").pop().body.system)));
   fake.gen.push({ kind: "text", stem: "Explain why a skydiver reaches terminal velocity.", marks: 3, figure: { type: "none" }, answer: {}, points: ["a", "b", "c"], solution: "..." });
   const pq9 = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
   const m1 = calls("mark");
