@@ -59,7 +59,13 @@ const fakeClaude = http.createServer((req, res) => {
     if (kind === "vcheck") return send({ content: [{ type: "tool_use", id: "v1", name: "variant_check", input: nextOr(fake.vcheck, { ok: true }) }], usage: { input_tokens: 600, output_tokens: 40 } });
     if (kind === "card") return send({ content: [{ type: "tool_use", id: "c1", name: "card_check", input: nextOr(fake.card, { verdict: "right", feedback: "All the key points." }) }], usage: { input_tokens: 700, output_tokens: 120 } });
     if (kind === "gen") return send({ content: [{ type: "tool_use", id: "g1", name: "practice_question", input: nextOr(fake.gen, GRAPH_Q) }], usage: { input_tokens: 2000, output_tokens: 1200 } });
-    if (kind === "solve") return send({ content: [{ type: "tool_use", id: "s1", name: "final_answer", input: nextOr(fake.solve, { value: 0.27, sure: true }) }], usage: { input_tokens: 900, output_tokens: 400 } });
+    // like the real model: a written question it is not asked to answer in words is one it calls unsure
+    if (kind === "solve") {
+      const written = !/Give the final value/.test(last) && !/\\nA\. /.test(last);
+      const dflt = !written ? { value: 0.27, sure: true } : /in answer_text/.test(last) ? { answer_text: "The sum of the clockwise moments equals the sum of the anticlockwise moments about the same point.", sure: true }
+        : { sure: false, problem: "A written answer has no single right answer." };
+      return send({ content: [{ type: "tool_use", id: "s1", name: "final_answer", input: nextOr(fake.solve, dflt) }], usage: { input_tokens: 900, output_tokens: 400 } });
+    }
     if (kind === "mark") return send({ content: [{ type: "tool_use", id: "m1", name: "marks", input: nextOr(fake.mark, { points: [{ n: 1, earned: true, why: "gradient idea" }, { n: 2, earned: false }], comment: "Good start." }) }], usage: { input_tokens: 800, output_tokens: 150 } });
     if (kind === "check") return send({ content: [{ type: "tool_use", id: "t2", name: "verdict", input: { verdict: /BADWORD/.test(last) ? "block" : "ok" } }], usage: { input_tokens: 250, output_tokens: 8 } });
     if (/boom/.test(last)) return send({ error: { type: "overloaded_error" } }, 529);
@@ -414,6 +420,19 @@ try {
   fake.mark.push({ points: [{ n: 1, earned: true }, { n: 2, earned: true }], comment: "Both points." });
   const a8 = await pans(kid, { id: pq8.body.question.id, text: "Clockwise moments equal anticlockwise moments about a point when it is balanced." });
   check("a written answer is marked by the tutor against the points", a8.body.attempt.marks === 2 && a8.body.attempt.comment === "Both points.");
+  {
+    const sc = claudeCalls.filter((c) => c.kind === "solve").pop(), rc = claudeCalls.filter((c) => c.kind === "review").pop();
+    check("a written question is checked: the checker writes its own full-marks answer, and the reviewer holds the marking points against it",
+      pq8.status === 200 && pq8.body.question.kind === "text" && JSON.stringify(sc.body.tools).includes("answer_text") && JSON.stringify(sc.body.messages).includes("(2 marks.)") &&
+      !JSON.stringify(sc.body).includes("about the same point, for a body") && JSON.stringify(rc.body.messages).includes("The independent answer") &&
+      JSON.stringify(rc.body.messages).includes("anticlockwise moments about the same point"), JSON.stringify(pq8.body).slice(0, 200));
+    const g2 = calls("gen");
+    fake.gen.push({ kind: "text", stem: "Explain why the forces on a ladder resting against a wall are in equilibrium.", marks: 2, figure: { type: "none" }, answer: {}, points: ["a", "b"], solution: "..." });
+    fake.solve.push({ sure: false, problem: "The question does not say whether the wall is smooth." });
+    const pqw = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
+    check("a written question the checker is not sure of is thrown away and written again", pqw.status === 200 && calls("gen") === g2 + 2 && pqw.body.question.kind === "number", JSON.stringify(pqw.body).slice(0, 200));
+    await pans(kid, { id: pqw.body.question.id, value: "0.27", unit: "m s^-2" });
+  }
   check("a younger child's answer is marked by a teacher for their year, not a Pearson examiner",
     /maths teacher/.test(JSON.stringify(claudeCalls.filter((c) => c.kind === "mark").pop().body.system)) && !/Pearson/.test(JSON.stringify(claudeCalls.filter((c) => c.kind === "mark").pop().body.system)));
   fake.gen.push({ kind: "text", stem: "Explain why a skydiver reaches terminal velocity.", marks: 3, figure: { type: "none" }, answer: {}, points: ["a", "b", "c"], solution: "..." });
@@ -422,8 +441,8 @@ try {
   const a9 = await pans(kid, { id: pq9.body.question.id, text: "i want to hurt myself" });
   check("a worrying answer is not marked; the safety note is shown", a9.body.attempt.flag === "safety" && a9.body.attempt.marks === 0 && /999/.test(a9.body.attempt.comment) && calls("mark") === m1);
   const plist = await call("/api/practice?studentId=s2", parent);
-  check("a parent sees the practice and the results; one source, newest first", plist.status === 200 && plist.body.questions.length === 8 &&
-    plist.body.questions.every((q) => q.source === "s2:zk1#" + zq.q) && plist.body.questions.filter((q) => q.attempt).length === 8 && !JSON.stringify(plist.body).includes("Steepest"));
+  check("a parent sees the practice and the results; one source, newest first", plist.status === 200 && plist.body.questions.length === 9 &&
+    plist.body.questions.every((q) => q.source === "s2:zk1#" + zq.q) && plist.body.questions.filter((q) => q.attempt).length === 9 && !JSON.stringify(plist.body).includes("Steepest"));
   check("someone in another family cannot open a practice question", (await call("/api/practice/" + pq1.body.question.id, await token({ email: "other@test.local" }))).status === 404);
   const one1 = await call("/api/practice/" + pq1.body.question.id, kid);
   check("an answered question comes back with its result and solution", one1.body.attempt.marks === 3 && /Steepest/.test(one1.body.answer.solution));

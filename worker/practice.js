@@ -184,6 +184,8 @@ ${src.text}
 Rules
 - One question with one final answer. Choose the type that best tests the idea she got wrong:
   number: a calculation with one numerical answer (2 to 5 marks); choice: four options A to D, one right (1 mark); text: a short state, define, describe or explain answer (1 to 4 marks).
+- If the original has several parts (e.g. "Q26(d)–(f)"), do not combine them: write the question on the one idea they got most wrong.
+- text: one task with one command word, as a real paper would ask it; give every fact she needs (e.g. how many bonds each atom forms) and nothing she does not use. Each marking point is one separate idea in a mark scheme's words, with only the values a mark scheme would expect, never more precise ones.
 - Same level as the original. Do not copy it or reuse its numbers or story. Aim it at the mistake she made, so that making the same mistake again gives a wrong answer.
 - A graph (motion graphs, force–extension, stress–strain and similar): give figure type "graph" with exact points. Choose axis ranges and the step so that every value she must read lies exactly on a gridline (there are 5 small squares per step). Put the information she must read in the graph, not in the words. Use straight segments unless the physics needs a curve (smooth: true).
 - A diagram (forces on an object, a slope, a beam and pivot, a pendulum, a circuit): give figure type "diagram" with a simple SVG: viewBox="0 0 400 260", black lines (stroke="#000", fill="none" or "#fff"), text with font-size="14" in black, arrowheads from one <marker id="arrow">, a label on every force, angle and length the question mentions, and "Not to scale" where needed. Only svg, g, defs, marker, line, polyline, polygon, path, rect, circle, ellipse, text and tspan; no style attributes, images, links or scripts.
@@ -241,14 +243,22 @@ function checkShape(t) {
   if (t.kind === "choice" && !(Array.isArray(t.options) && t.options.length === 4 && ["A", "B", "C", "D"].includes(a.letter))) return "options";
   return "";
 }
+// A written answer (state, describe, explain) is checked too: the solver writes its own full-marks answer, which
+// the reviewer then holds the marking points against. (Before 13 Dec 2026 the solver had nowhere to put a written
+// answer and, told to flag questions with "no single right answer", called most of them unsure: no written
+// practice question was ever made.)
 const SOLVE_TOOL = { name: "final_answer", description: "Record your final answer.", input_schema: { type: "object", properties: {
   value: { type: "number", description: "number questions: your final answer in the unit asked for." }, letter: { type: "string", enum: ["A", "B", "C", "D"] },
-  sure: { type: "boolean", description: "false if the question is ambiguous, missing information or has no single right answer." } }, required: ["sure"] } };
-const SOLVE_SYSTEM = "You check exam questions by solving them. Solve the question carefully (use g = 9.81 m s⁻² where needed, and only the data the question gives) and record your final answer. If the question is ambiguous, contradicts its figure, is missing information, has no single right answer or contains a scientific error, set sure to false.";
+  answer_text: { type: "string", description: "written questions (state, describe, explain): the answer you would write for full marks, one point per mark." },
+  sure: { type: "boolean", description: "false only if the question is ambiguous, missing information, contradicts its figure or contains an error." },
+  problem: { type: "string", description: "when sure is false: what is wrong with the question, in one sentence." } }, required: ["sure"] } };
+const SOLVE_SYSTEM = "You check exam questions by solving them. Solve the question carefully (use g = 9.81 m s⁻² where needed, and only the data the question gives) and record your final answer. For a written answer (state, describe, explain), the right answer is the set of points that earn the marks, not one exact wording: write that answer in answer_text. If the question is ambiguous, contradicts its figure, is missing information, has no single right answer (for a written answer: more than one set of points could fairly earn the marks) or contains a scientific error, set sure to false and say why in problem.";
 async function solve(env, t, model) {
   const unit = t.kind === "number" ? (t.unit_given || (t.answer.units || [])[0] || "") : "";
+  const marks = Math.max(1, Math.min(6, Number(t.marks) || (t.points || []).length || 1));
   const text = `${t.stem}\n${figureText(t.figure)}` + (t.kind === "choice" ? "\n" + t.options.map((o, i) => `${"ABCD"[i]}. ${o}`).join("\n") : "") +
-    (t.kind === "number" ? `\n\nGive the final value${unit ? ` in ${unit}` : ""}.` : "") + "\nRecord it with the final_answer tool.";
+    (t.kind === "number" ? `\n\nGive the final value${unit ? ` in ${unit}` : ""}.` : "") +
+    (t.kind === "text" ? `\n\n(${marks} mark${marks > 1 ? "s" : ""}.) Write the answer you would give for full marks in answer_text.` : "") + "\nRecord it with the final_answer tool.";
   const res = await claude(env, { model, ...SOLVE_OPTS, system: SOLVE_SYSTEM, messages: [{ role: "user", content: text }], tools: [SOLVE_TOOL], tool_choice: { type: "auto" } });
   const use = (res.content || []).find((c) => c.type === "tool_use");
   return { got: use ? use.input || {} : {}, micros: cost(model, res.usage) };
@@ -264,7 +274,8 @@ function reviewSystem(src, st) {
 Reject the question if any of these is true, even slightly:
 - Any error in the science or maths: in the stem, figure, options, answer, marking points or worked solution; a value that does not follow from the data or the figure; a wrong unit or significant figures that the data do not justify.
 - It cannot be answered from what is given, could be read two ways, or has more than one defensible answer (for multiple choice: exactly one option must be right).
-${st.kind === "pearson" ? `- It goes outside the unit's specification, or uses a definition, symbol, convention or method that Pearson's specification and mark schemes do not use.
+- A written answer: an examiner who did not see the marking points has answered it independently (below). Reject if that answer and the marking points disagree on the science, or if a correct, complete answer like it would not get full marks from these marking points.
+${st.kind === "pearson" ? `- It goes outside the unit's specification, or uses a definition, symbol, convention or method that Pearson's specification and mark schemes do not use. Judge the specification only by the outline below: the original question is from this course, so what it tests, and close analogues of it, are in the specification.
 - It does not read like a question from a real Pearson Edexcel IAL paper for this unit, or its marking points are not how a Pearson mark scheme would award the marks.
 ${specText(src.unit)}
 Conventions
@@ -273,11 +284,12 @@ ${COMMAND_WORDS}` : st.kind === "sat" ? `- It does not read like a real digital 
 ${SAT_STYLE}` : `- It is beyond what a ${st.year} student is taught, or is not the same kind of question as the original.`}
 Accept only if you would be happy to see it in a real paper. When in doubt, reject. Record your review with the review tool.`;
 }
-async function review(env, src, st, t, model) {
+async function review(env, src, st, t, model, indep) {
   const text = `The original question it is based on:\n${src.text}\n\nThe practice question (${t.kind}, ${t.marks || (t.points || []).length} marks):\n${t.stem}\n${figureText(t.figure)}` +
     (t.kind === "choice" ? "\n" + t.options.map((o, i) => `${"ABCD"[i]}. ${o}`).join("\n") + `\nAnswer: ${t.answer.letter}` : "") +
     (t.kind === "number" ? `\nAnswer: ${t.answer.value} ${(t.answer.units || [])[0] || ""} (accepted from ${t.answer.low} to ${t.answer.high})` : "") +
-    `\nMarking points:\n${(t.points || []).map((p, i) => `${i + 1}. ${p}`).join("\n")}\nWorked solution:\n${t.solution || ""}`;
+    `\nMarking points:\n${(t.points || []).map((p, i) => `${i + 1}. ${p}`).join("\n")}\nWorked solution:\n${t.solution || ""}` +
+    (t.kind === "text" && indep ? `\n\nThe independent answer (written without seeing the marking points):\n${clip(indep, 1500)}` : "");
   const res = await claude(env, { model, ...REVIEW_OPTS, system: reviewSystem(src, st), messages: [{ role: "user", content: text }], tools: [REVIEW_TOOL], tool_choice: { type: "auto" } });
   const out = ((res.content || []).find((c) => c.type === "tool_use") || {}).input || {};
   return { ok: out.verdict === "accept" && !(Array.isArray(out.problems) && out.problems.filter(Boolean).length), problems: (out.problems || []).slice(0, 5).map((p) => clip(p, 200)), micros: cost(model, res.usage) };
@@ -285,6 +297,7 @@ async function review(env, src, st, t, model) {
 function agrees(t, got) {
   if (!got || got.sure === false) return false;
   if (t.kind === "choice") return got.letter === t.answer.letter;
+  if (t.kind === "text") return String(got.answer_text || "").trim().length >= 10;
   if (t.kind !== "number") return true;
   const v = Number(got.value), a = t.answer;
   return isFinite(v) && ((v >= Math.min(a.low, a.high) && v <= Math.max(a.low, a.high)) || Math.abs(v - a.value) <= 0.02 * Math.abs(a.value));
@@ -344,10 +357,10 @@ async function create(env, who, request, now) {
       t.figure = cleanFigure(t.figure);
       const sv = await solve(env, t, m.tutor);
       micros += sv.micros;
-      if (!agrees(t, sv.got)) { lastErr = "disagree"; why.push("disagree/" + t.kind + ":" + (t.kind === "choice" ? t.answer.letter + " vs " + sv.got.letter : t.kind === "number" ? t.answer.value + " vs " + sv.got.value : "") + (sv.got.sure === false ? " unsure" : "")); continue; }
-      const rv = await review(env, src, st, t, m.tutor);
+      if (!agrees(t, sv.got)) { lastErr = "disagree"; why.push("disagree/" + t.kind + ":" + (t.kind === "choice" ? t.answer.letter + " vs " + sv.got.letter : t.kind === "number" ? t.answer.value + " vs " + sv.got.value : "") + (sv.got.sure === false ? " unsure" + (sv.got.problem ? ": " + clip(sv.got.problem, 160) : "") : "")); continue; }
+      const rv = await review(env, src, st, t, m.tutor, sv.got.answer_text);
       micros += rv.micros;
-      if (!rv.ok) { lastErr = "review"; why.push("review"); console.log("practice question rejected in review", JSON.stringify(rv.problems)); continue; }
+      if (!rv.ok) { lastErr = "review"; why.push("review: " + clip(rv.problems[0] || "", 160)); console.log("practice question rejected in review", JSON.stringify(rv.problems)); continue; }
       made_ = t;
     } catch (e) { lastErr = e.message; why.push("error:" + String(e.message).slice(0, 60)); console.error("practice generation failed", e.message); break; }
   }
