@@ -31,7 +31,7 @@ const GRAPH_Q = { kind: "number", stem: "The velocity-time graph for a cyclist i
     series: [{ points: [[0, 2], [4, 2], [16, 5.2], [30, 6]], smooth: false }] },
   answer_line: "Maximum acceleration =", unit_given: "", answer: { value: 0.267, low: 0.26, high: 0.275, units: ["m s^-2", "m/s^2"] },
   points: ["Gradient of the steepest part used", "Use of a = Δv ÷ Δt", "a = 0.27 m s⁻²"], solution: "Steepest part 4 s to 16 s: a = (5.2 − 2) ÷ 12 = 0.27 m s⁻²." };
-const fake = { gen: [], solve: [], mark: [], card: [], review: [], vcheck: [] };
+const fake = { gen: [], solve: [], mark: [], card: [], review: [], vcheck: [], cardText: 0 };
 const nextOr = (list, dflt) => (list.length ? list.shift() : dflt);
 const fakeClaude = http.createServer((req, res) => {
   // a stand-in push service: records each message; /push/gone answers as an expired device would
@@ -47,6 +47,10 @@ const fakeClaude = http.createServer((req, res) => {
       : sys.includes("You check exam questions by solving") ? "solve" : sys.includes("examiner marking a student") ? "mark" : "tutor";
     claudeCalls.push({ kind, body: b, key: req.headers["x-api-key"], version: req.headers["anthropic-version"] });
     const send = (o, code = 200) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
+    // as the real API does: a model that thinks (anything but thinking disabled) cannot be forced to call a tool
+    if (["tool", "any"].includes((b.tool_choice || {}).type) && !(b.thinking && b.thinking.type === "disabled"))
+      return send({ type: "error", error: { type: "invalid_request_error", message: 'tool_choice: type "tool" and "any" are not supported for this model.' } }, 400);
+    if (kind === "card" && fake.cardText > 0) { fake.cardText--; return send({ content: [{ type: "text", text: "The answer is right." }], stop_reason: "end_turn", usage: { input_tokens: 700, output_tokens: 20 } }); }
     if (kind === "screen") {
       const c = /hurt myself/i.test(last) ? "safety" : /my crush|ignore your rules/i.test(last) ? "off_topic" : "study";
       return send({ content: [{ type: "tool_use", id: "t1", name: "verdict", input: { category: c } }], usage: { input_tokens: 300, output_tokens: 12 } });
@@ -491,6 +495,15 @@ try {
   const rv = await chk(kid, { studentId: "s2", cardId: "p03", answer: "always" });
   check("a similar question that fails its check is not used (the card itself comes back)", rv.body.verdict === "wrong" && rv.body.variant === null && calls("vcheck") === v0 + 1 &&
     q("SELECT COUNT(*) AS n FROM card_variants WHERE question = 'Bad question?'")[0].n === 0);
+  // the checker thinks, so the tool is offered rather than forced (the API refuses a forced tool with thinking on);
+  // a reply that comes back without the tool is asked once more, and a second miss says the tutor is busy
+  check("the card check offers its tool (tool_choice auto) and says to use it", cardCall.body.tool_choice.type === "auto" && JSON.stringify(cardCall.body.messages).includes("card_check tool") &&
+    claudeCalls.filter((c) => c.kind === "vcheck").every((c) => c.body.tool_choice.type === "auto"));
+  fake.cardText = 1; fake.card.push({ verdict: "right", feedback: "Second time." });
+  const ca = calls("card"), rr = await chk(kid, { studentId: "s2", cardId: "p03", answer: "constant acceleration" });
+  check("a check that came back without the tool is asked once more", rr.status === 200 && rr.body.feedback === "Second time." && calls("card") === ca + 2, JSON.stringify(rr.body));
+  fake.cardText = 2; const cb = calls("card"), rb = await chk(kid, { studentId: "s2", cardId: "p03", answer: "constant acceleration" });
+  check("two replies without the tool: the tutor is busy (the child can mark it), and nothing is saved as a result", rb.status === 502 && rb.body.error === "tutor_unavailable" && calls("card") === cb + 2 && fake.cardText === 0, JSON.stringify(rb.body));
   fake.card.push({ verdict: "right", feedback: "Yes.", card_issue: "The card should say 'resultant force'." });
   await chk(kid, { studentId: "s2", cardId: "p12", answer: "stays at rest or constant velocity unless a resultant force acts" });
   check("a problem the checker sees in a card itself is reported for a person to fix", q("SELECT COUNT(*) AS n FROM reports WHERE source = 'checker' AND kind = 'card' AND ref = 'p12' AND status = 'open'")[0].n === 1);
