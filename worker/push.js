@@ -118,12 +118,12 @@ const addDays = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") + n * 864000
 // Questions a child answered on the site in a week, the same count as the weekly report's "Work done".
 export function answered(vals, code, from, to) {
   let n = 0;
-  for (let d = from; d <= to; d = addDays(d, 1)) { const x = (vals.days || {})[code + ":" + d] || {}; n += (x.r || 0) + (x.c || 0) + (x.p || 0) + (x.q || 0) + (x.z || 0); }
+  for (let d = from; d <= to; d = addDays(d, 1)) { const x = (vals.days || {})[code + ":" + d] || {}; n += (x.r || 0) + (x.c || 0) + (x.p || 0) + (x.q || 0) + (x.z || 0) + (x.m || 0); }
   return n + ((vals.satm || {})[code + ":h"] || []).filter((h) => h[0] >= from && h[0] <= to).length;
 }
 export function activeOn(vals, code, day) {
   const d = (vals.days || {})[code + ":" + day] || {};
-  if (d.c || d.r || d.p || d.x || d.q || d.z) return true;
+  if (d.c || d.r || d.p || d.x || d.q || d.z || d.m) return true;
   if (((vals.satm || {})[code + ":h"] || []).some((h) => h[0] === day)) return true;
   return (vals.log || []).some((r) => r.who === code && r.date === day && r.min > 0) || (vals.reading || []).some((r) => r.who === code && r.date === day && r.min > 0);
 }

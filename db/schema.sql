@@ -292,3 +292,15 @@ CREATE TABLE IF NOT EXISTS practice_failures (
 );
 CREATE INDEX IF NOT EXISTS idx_pf_student ON practice_failures(student_id, created_at);
 INSERT INTO schema_version (version) SELECT 11 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 11);
+
+-- v12: multiple choice practice (see migrations/0012_mcq.sql)
+CREATE TABLE IF NOT EXISTS mcq_attempts (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_id  TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  item_id     TEXT NOT NULL,                  -- paper slug : question, e.g. wph11-2506:Q3
+  choice      TEXT NOT NULL,                  -- A to E
+  ok          INTEGER NOT NULL,               -- 1 right, 0 not
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_mcq_student ON mcq_attempts(student_id, id);
+INSERT INTO schema_version (version) SELECT 12 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 12);

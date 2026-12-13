@@ -13,6 +13,7 @@
 // Everything is stored so a parent can read it; chats are deleted after 90 days.
 
 import { forTutor as photoForTutor } from "./photos.js";
+import { itemFor as mcqItem, imagesForTutor as mcqImages } from "./mcq.js";
 import { forTutor as practiceForTutor, figureText } from "./practice.js";
 
 const json = (data, status = 200) =>
@@ -222,7 +223,7 @@ ${BOUNDS}
 The marked question
 Paper: ${ctx.paper.label || ""}${ctx.paper.paper_ref ? ` (${ctx.paper.paper_ref})` : ""} · ${ctx.paper.subject || ""}
 Question ${q.question}${q.section && q.section !== "—" ? `, section ${q.section}` : ""}${ctx.topic ? ` · Topic: ${ctx.topic}` : ""}
-Question text: ${q.prompt || "(not recorded)"}
+Question text: ${ctx.exact ? `(the exact words from the paper; the question itself comes as an image with their first message)\n${ctx.exact}` : q.prompt || "(not recorded)"}
 Marks: ${marks}
 Their answer: ${q.answer || "(not recorded)"}
 Correct answer / mark scheme: ${q.correct || "(not recorded)"}
@@ -425,13 +426,20 @@ export async function send(env, who, request, now = Date.now()) {
     const t0 = turns[0], c0 = typeof t0.content === "string" ? [{ type: "text", text: t0.content }] : t0.content;
     turns[0] = { role: "user", content: [{ type: "image", source: { type: "base64", media_type: photo.mime, data: photo.data } }, ...c0] };
   }
+  // A multiple choice question from the question bank: the tutor sees it exactly as printed (images) with its exact words.
+  const bank = qRow && !photo && paper ? mcqItem(paper.paper_ref, qRow.question) : null;
+  const bankImgs = bank && bank.files.length ? await mcqImages(env, bank.files) : [];
+  if (bankImgs.length) {
+    const t0 = turns[0], c0 = typeof t0.content === "string" ? [{ type: "text", text: t0.content }] : t0.content;
+    turns[0] = { role: "user", content: [...bankImgs.map((im) => ({ type: "image", source: { type: "base64", media_type: im.mime, data: im.data } })), ...c0] };
+  }
 
   let reply, tutorUse, tutorMicros;
   try {
     const model = puzzle ? m.puzzle : m.tutor;
     const res = await claude(env, {
       model, ...(puzzle ? PUZZLE_OPTS : TUTOR_OPTS),
-      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : mine ? mineSystem({ mine, student, topic, photo: !!photo }) : prac ? practiceSystem({ prac, student, topic }) : tutorSystem({ q: qRow, paper, student, topic, photo: !!photo }), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : mine ? mineSystem({ mine, student, topic, photo: !!photo }) : prac ? practiceSystem({ prac, student, topic }) : tutorSystem({ q: qRow, paper, student, topic, photo: !!photo, exact: bank && bankImgs.length ? bank.text : null }), cache_control: { type: "ephemeral" } }],
       messages: turns,
     });
     reply = (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();

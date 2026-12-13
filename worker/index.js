@@ -20,6 +20,7 @@
 //   GET  /api/usage?studentId=                                                   what the tutor was used for and cost, for parents (see usage.js)
 //   POST /api/photos?studentId=…      a photo of one question (the cropped part only);  GET | DELETE /api/photos/:id  (see photos.js)
 //   GET  /api/push/key, POST /api/push/subscribe | unsubscribe | test   reminders on a device (see push.js)
+//   GET  /api/mcq?studentId=, POST /api/mcq/answer, GET /mcq/<image>   multiple choice practice (see mcq.js)
 
 import legacy from "./legacy.json";
 import * as chat from "./chat.js";
@@ -29,6 +30,7 @@ import * as practice from "./practice.js";
 import * as cards from "./cards.js";
 import * as usage from "./usage.js";
 import * as reports from "./reports.js";
+import * as mcq from "./mcq.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
@@ -47,6 +49,13 @@ export default {
 
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Multiple choice question images: only for a family whose child sat that paper.
+    if (url.pathname.startsWith("/mcq/")) {
+      try {
+        const ident = await verifyAccess(accessToken(request), env), who = ident && await whoIs(env, ident);
+        return who ? await mcq.image(env, who, request, url) : new Response("Not found", { status: 404 });
+      } catch (err) { console.error("mcq image error", err && err.stack ? err.stack : err); return new Response("Server error", { status: 500 }); }
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
     try {
@@ -76,6 +85,7 @@ export default {
       if (path === "/api/reports" || path.startsWith("/api/reports/")) { const r = await reports.route(env, who, request, path); if (r) return r; }
       if (path.startsWith("/api/cards/")) { const r = await cards.route(env, who, request, path); if (r) return r; }
       if (path === "/api/usage") { const r = await usage.route(env, who, request, url); if (r) return r; }
+      if (path === "/api/mcq" || path === "/api/mcq/answer") { const r = await mcq.route(env, who, request, path, url); if (r) return r; }
       if (path === "/api/photos" || path.startsWith("/api/photos/")) { const r = await photos.route(env, who, request, path, url); if (r) return r; }
 
       if (path === "/api/chat" && method === "POST") return chat.send(env, who, request);

@@ -657,6 +657,48 @@ try {
   }
   await post("/api/push/unsubscribe", kid, { endpoint: dev_("kid").endpoint });
   check("push: after turning reminders off, nothing is sent", (await post("/api/push/test", kid, {})).body.sent === 0);
+  // ---- multiple choice practice (mcq.js) ----
+  {
+    const q = (sql) => JSON.parse(execFileSync(W, ["d1", "execute", "studycompanion-db", "--local", "--json", "--command", sql]).toString())[0].results;
+    await post("/api/family/link", parent, { studentId: "s1", email: "mk@test.local" });
+    const mk = await token({ email: "mk@test.local" }), other = await token({ email: "other@test.local" });
+    const L = await call("/api/mcq?studentId=s1", parent);
+    const all = (L.body.papers || []).flatMap((p) => p.items.map((it) => ({ p, it })));
+    const refs = (L.body.papers || []).map((p) => p.ref).sort().join(",");
+    check("mcq: MK's papers that are in the bank, matched by Pearson reference", L.status === 200 && refs === "P66393A,P70968A,P73455A,P78391RA,P78455A" && all.length === 70, refs + " " + all.length);
+    check("mcq: questions never carry their answers", all.length && all.every(({ it }) => !("key" in it) && !("text" in it)) && !JSON.stringify(L.body).includes('"key"'));
+    const c1a = all.find(({ it }) => it.id === "wch11-2401:Q1(a)");
+    check("mcq: a part question comes with its shared start, as images, and how it went in the exam", c1a && c1a.it.img.length === 2 && c1a.it.img[0] === "/mcq/wch11-2401-q1-stem.png" && c1a.it.exam.ok === 0 && c1a.it.exam.choice === "C" && c1a.p.code === "c24" && /element P/.test(c1a.it.alt), JSON.stringify(c1a && c1a.it.exam));
+    check("mcq: a child cannot see a brother's or sister's questions", (await call("/api/mcq?studentId=s1", kid)).status === 404 && (await call("/api/mcq?studentId=s1", other)).status === 404);
+    const n0 = q("SELECT COUNT(*) AS n FROM mcq_attempts")[0].n;
+    const pa = await post("/api/mcq/answer", parent, { studentId: "s1", id: "wch11-2401:Q1(a)", choice: "C" });
+    check("mcq: a parent's answer is marked but not saved", pa.status === 200 && pa.body.ok === false && pa.body.key === "B" && pa.body.saved === false && q("SELECT COUNT(*) AS n FROM mcq_attempts")[0].n === n0, JSON.stringify(pa.body));
+    const k1 = await post("/api/mcq/answer", mk, { studentId: "s1", id: "wch11-2401:Q1(a)", choice: "B" });
+    const k2 = await post("/api/mcq/answer", mk, { studentId: "s1", id: "wph11-2106:Q1", choice: "A" });
+    const rows = q("SELECT item_id, choice, ok FROM mcq_attempts WHERE student_id = 's1' ORDER BY id");
+    check("mcq: the child's answers are marked and saved", k1.body.ok === true && k1.body.saved === true && k2.body.ok === false && k2.body.key === "D" &&
+      JSON.stringify(rows) === JSON.stringify([{ item_id: "wch11-2401:Q1(a)", choice: "B", ok: 1 }, { item_id: "wph11-2106:Q1", choice: "A", ok: 0 }]), JSON.stringify(rows));
+    const L2 = await call("/api/mcq?studentId=s1", mk);
+    check("mcq: the answers come back with the questions", L2.body.attempts.length === 2 && L2.body.attempts[0][0] === "wch11-2401:Q1(a)" && L2.body.attempts[1][2] === 0);
+    check("mcq: a letter that is not an option, or an unknown question, is refused", (await post("/api/mcq/answer", mk, { studentId: "s1", id: "wph11-2106:Q1", choice: "E" })).status === 400 &&
+      (await post("/api/mcq/answer", mk, { studentId: "s1", id: "wph11-2106:Q99", choice: "A" })).status === 404);
+    check("mcq: a question from a paper the child did not sit is refused", (await post("/api/mcq/answer", mk, { studentId: "s1", id: "wch11-school:Q1", choice: "C" })).status === 404 &&
+      (await post("/api/mcq/answer", kid, { studentId: "s2", id: "wph11-2106:Q1", choice: "D" })).status === 404);
+    const img = (tok) => fetch(base + "/mcq/wch11-2401-q1-stem.png", { headers: tok ? { "cf-access-jwt-assertion": tok } : {} });
+    const i1 = await img(parent), i2 = await img(other), i3 = await img(null), i4 = await fetch(base + "/mcq/nope.png", { headers: { "cf-access-jwt-assertion": parent } });
+    const ib = new Uint8Array(await i1.arrayBuffer());
+    check("mcq: an image goes only to a family whose child sat that paper", i1.status === 200 && i1.headers.get("content-type") === "image/png" && ib[1] === 0x50 && /private/.test(i1.headers.get("cache-control") || "") &&
+      i2.status === 404 && i3.status === 404 && i4.status === 404, [i1.status, i2.status, i3.status, i4.status].join(","));
+    check("mcq: ZK's own sign-in gets no images from MK's papers", (await img(kid)).status === 404);
+    // the tutor sees the question exactly as printed
+    const t0 = claudeCalls.length;
+    // (Q1(a) carries a saved photo of her script from the photo tests above, which wins; Q1(b) has none)
+    const tr = await post("/api/chat", parent, { studentId: "s1", paper: "c24", q: "Q1(b)", message: "Why is it A?" });
+    const tc = claudeCalls.slice(t0).filter((c) => c.kind === "tutor").pop();
+    const m0 = tc && tc.body.messages[0].content;
+    check("mcq: the tutor gets the question's images and exact words", tr.status === 200 && Array.isArray(m0) && m0.filter((c) => c.type === "image").length === 2 &&
+      JSON.stringify(tc.body.system).includes("the exact words from the paper") && JSON.stringify(tc.body.system).includes("Which element could be X in a gaseous covalent compound"), tr.status + " " + JSON.stringify(m0 && m0.map((c) => c.type)));
+  }
 } finally {
   dev.kill();
   fakeClaude.close();

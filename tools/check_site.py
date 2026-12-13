@@ -42,6 +42,8 @@ PROFILES = {
           'dest': ['us'], 'citizen': 'us', 'unis': [{'id': 'princeton', 'round': 'ea', 'tier': 'reach'}, {'id': 'rutgers', 'round': 'ea', 'tier': 'target'}], 'notes': '', 'updated': '2026-11-26'},
     'b': {'track': 'brit', 'year': 7, 'sy': 2026, 'school': 'Sunmarke School', 'place': 'Dubai, UAE', 'subjects': '', 'interests': ['maths'], 'other': '',
           'dest': ['us'], 'citizen': '', 'unis': [], 'notes': '', 'updated': '2026-11-26'}}
+_bank = open(os.path.join(os.path.dirname(site), 'worker', 'mcqbank.js')).read()
+BANK = json.loads(_bank[_bank.index('export const PAPERS = ') + len('export const PAPERS = '):].rstrip().rstrip(';'))
 KIDS = {'s_mk': {'id': 's_mk', 'name': 'MK', 'year': 'Year 12', 'code': 'a'}, 's_zk': {'id': 's_zk', 'name': 'ZK', 'year': 'Year 7', 'code': 'b'}}
 
 
@@ -64,7 +66,7 @@ def install_api(pg, role='parent', student='s_zk'):
                        's_zk': {'profile': {'b': json.loads(json.dumps(PROFILES['b']))}}}, 'puts': [], 'forbidden': [], 'logins': {'s_mk': [], 's_zk': []}, 'n': 0,
           'chat': {'s_mk': {'enabled': False, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500},
                    's_zk': {'enabled': True, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500}},
-          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': [], 'practice': [], 'prac_new': [], 'prac_ans': [], 'card_checks': [], 'reports': [], 'closed': []}
+          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': [], 'practice': [], 'prac_new': [], 'prac_ans': [], 'card_checks': [], 'reports': [], 'closed': [], 'mcq': {'s_mk': [], 's_zk': []}, 'mcq_posts': []}
     visible = list(KIDS) if role == 'parent' else [student]
 
     def me():
@@ -150,6 +152,35 @@ def install_api(pg, role='parent', student='s_zk'):
                          'note': r.get('note', ''), 'at': '2026-12-12 09:00:00', 'title': 'About ' + r['ref'], 'q': 'Q text', 'a': 'A text'} for r in st['reports'] if r['id'] not in st['closed']]}
         elif re.match(r'api/reports/\d+$', path) and req.method == 'POST':
             st['closed'].append(int(path.rsplit('/', 1)[1])); out = {'ok': True}
+        elif path == 'api/mcq' and req.method == 'GET':
+            sid = re.search(r'studentId=([\w-]+)', req.url).group(1)
+            if sid not in visible: out, code = {'error': 'not_found'}, 404
+            else:
+                byref = {b['ref']: b for b in BANK}; papers = []
+                extra = st.get('mcq_extra_papers', {}).get(sid, [])     # e.g. the school test, not in the old log
+                for code_, pp in list(LEGACY['papers'].items()) + extra:
+                    if pp['who'] != KIDS[sid]['code'] or pp['code'] not in byref: continue
+                    b = byref[pp['code']]; qs = {q['q']: q for q in LEGACY['q'] if q['p'] == code_}
+                    items = []
+                    for it in b['items']:
+                        q = qs.get(it['q']); ok = None if not q or q.get('m') is None else (1 if q['m'] >= (q.get('x') or 1) else 0)
+                        mm = re.match(r'^\s*([A-E])(?=$|[\s(·:,.])', str((q or {}).get('a') or ''))
+                        o = {'id': it['id'], 'q': it['q'], 'exam': {'ok': ok, 'choice': it['key'] if ok == 1 else (mm.group(1) if mm else None)}}
+                        if it.get('img'): o.update(img=['/mcq/' + f for f in it['img']], full=it['full'], w=it['w'], h=it['h'], alt=it['text'])
+                        for k in ('intro', 'stem', 'opts', 'table'):
+                            if it.get(k): o[k] = it[k]
+                        if it.get('fig'): o['fig'] = ['/mcq/' + f for f in it['fig']]
+                        items.append(o)
+                    papers.append({'ref': b['ref'], 'slug': b['slug'], 'code': code_, 'label': pp['label'], 'subj': b['subj'], 'unit': b['unit'], 'series': b['series'], 'n': b['n'], 'items': items})
+                out = {'papers': papers, 'attempts': st['mcq'][sid]}
+        elif path == 'api/mcq/answer' and req.method == 'POST':
+            b = json.loads(req.post_data or '{}'); st['mcq_posts'].append(b); sid = b.get('studentId')
+            hit = next(((p_, it) for p_ in BANK for it in p_['items'] if it['id'] == b.get('id')), None)
+            if sid not in visible or not hit: out, code = {'error': 'not_found'}, 404
+            else:
+                ok = b.get('choice') == hit[1]['key']
+                if role == 'student': st['mcq'][sid].append([hit[1]['id'], b['choice'], 1 if ok else 0, st.get('mcq_now', '2026-11-26 10:00:00')])
+                out = {'ok': ok, 'key': hit[1]['key'], 'saved': role == 'student'}
         elif path == 'api/cards/check' and req.method == 'POST':
             b = json.loads(req.post_data or '{}'); st['card_checks'].append(b)
             a = (b.get('answer') or '').lower()
@@ -816,6 +847,99 @@ try:
         fails.extend('targets: ' + e for e in errs)
         ctx.close()
 
+        # ---- multiple choice: Section A from the marked papers, exactly as printed, marked straight away ----
+        for vw in (1280, 390):
+            ctx = br.new_context(viewport={'width': vw, 'height': 900}); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+            pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+            mst = install_api(pg, 'student', 's_mk'); tag = 'mcq %d: ' % vw
+            mst['mcq_extra_papers'] = {'s_mk': [('cst26', {'who': 'a', 'subj': 'Chemistry', 'unit': 'WCH11', 'label': 'Chemistry Unit 1 · School classroom test, Dec 2026', 'code': 'P75781A'})]}
+            pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-13', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+            pg.click('#tabs [data-sec="practice"]'); pg.wait_for_timeout(400)
+            tile = pg.locator('#t-phub .kd-tile[data-tab="mcq"]')
+            if not tile.is_visible() or 'ready to practise' not in tile.inner_text():
+                fails.append(tag + 'the Multiple choice tile should be on Practice with what is ready: ' + tile.inner_text())
+            tile.click(); pg.wait_for_timeout(400)
+            cards = [c.inner_text() for c in pg.locator('#t-mcq .mq-subj').all()]
+            chem = next((c for c in cards if c.startswith('Chemistry Unit 1')), '')
+            exam0 = pg.locator('#t-mcq .mq-subj').filter(has_text='Chemistry Unit 1').locator('.mq-fig2 b').first.inner_text()
+            if len(cards) != 2 or '60 questions from 3 papers' not in chem or exam0.replace(' ', '') != '17/60':
+                fails.append(tag + 'subjects with the exam score: ' + str([c[:80] for c in cards]))
+            # practise: the questions lost in the exam come first, as printed; the answer comes back marked
+            pg.locator('#t-mcq .mq-subj').filter(has_text='Chemistry Unit 1').locator('[data-act="mqgo"]').click(); pg.wait_for_timeout(300)
+            head = pg.inner_text('#t-mcq .mq-head')
+            if 'January 2024 · Question 1(a)' not in head or 'Lost in the exam' not in head or pg.locator('#t-mcq .mq-paper img').count() != 2:
+                fails.append(tag + 'the first question should be Jan 2024 Q1(a), with its shared start: ' + head)
+            if vw == 390 and pg.evaluate('document.documentElement.scrollWidth') > vw + 1:
+                fails.append(tag + 'the page should fit the screen (the paper scrolls on its own): %d' % pg.evaluate('document.documentElement.scrollWidth'))
+            pg.click('#t-mcq [data-act="mqans"][data-v="B"]'); pg.wait_for_timeout(250)
+            res = pg.inner_text('#t-mcq .mq-res')
+            if not res.startswith('Right.') or 'Lost in the exam' not in pg.inner_text('#t-mcq .mq-head') or pg.get_attribute('#t-mcq [data-act="mqans"][data-v="B"]', 'class').find('right') < 0:
+                fails.append(tag + 'a right answer: ' + res)
+            pg.click('#t-mcq [data-act="mqnext"]'); pg.wait_for_timeout(250)
+            pg.click('#t-mcq [data-act="mqans"][data-v="C"]'); pg.wait_for_timeout(250)
+            res = pg.inner_text('#t-mcq .mq-res')
+            if 'the answer is A' not in res or 'In the exam you chose B' not in res or 'comes back tomorrow' not in res or 'wrong' not in pg.get_attribute('#t-mcq [data-act="mqans"][data-v="C"]', 'class'):
+                fails.append(tag + 'a wrong answer shows the right one and the exam choice: ' + res)
+            wait_saved(pg)
+            if [a[:3] for a in mst['mcq']['s_mk']] != [['wch11-2401:Q1(a)', 'B', 1], ['wch11-2401:Q1(b)', 'C', 0]]:
+                fails.append(tag + 'answers not recorded: ' + str(mst['mcq']['s_mk']))
+            pr = mst['progress']['s_mk']
+            sp = pr.get('spaced', {})
+            if (pr.get('redo') or {}).get('c24:Q1(a)') != 2 or (pr.get('redo') or {}).get('c24:Q1(b)') != 0 or (sp.get('c24:Q1(a)') or {}).get('h', [[0]])[-1][3:] != ['m'] or \
+               (pr.get('days') or {}).get('a:2026-12-13', {}).get('m') != 2:
+                fails.append(tag + 'a lost question answered here should count on Fix my mistakes (right = Got it, tagged m): ' + json.dumps({k: pr.get(k) for k in ('redo',)}) + json.dumps(sp.get('c24:Q1(a)')))
+            # a second try the same day, after seeing the answer, does not count
+            pg.click('#t-mcq [data-act="mqback"]'); pg.wait_for_timeout(250)
+            card = pg.locator('#t-mcq .mq-subj').filter(has_text='Chemistry Unit 1')
+            now0 = card.locator('.mq-fig2.now b').inner_text()
+            card.locator('summary').click(); card.locator('[data-act="mqone"][data-k="wch11-2401:Q1(b)"]').click(); pg.wait_for_timeout(250)
+            pg.click('#t-mcq [data-act="mqans"][data-v="A"]'); pg.wait_for_timeout(250); wait_saved(pg)
+            if (mst['progress']['s_mk'].get('redo') or {}).get('c24:Q1(b)') != 0:
+                fails.append(tag + 'a second answer the same day should not change Fix my mistakes')
+            pg.click('#t-mcq [data-act="mqback"]'); pg.wait_for_timeout(250)
+            now1 = pg.locator('#t-mcq .mq-subj').filter(has_text='Chemistry Unit 1').locator('.mq-fig2.now b').inner_text()
+            if not now0.startswith('18') or now1 != now0:
+                fails.append(tag + 'right now should be 18 after Q1(a), and not move for a same-day second try: %s -> %s' % (now0, now1))
+            # the school test: word for word, the options as buttons, a table question
+            card = pg.locator('#t-mcq .mq-subj').filter(has_text='Chemistry Unit 1')
+            if not card.locator('details.mk-more').evaluate('d => d.open'): card.locator('summary').click()
+            card.locator('[data-act="mqone"][data-k="wch11-school:Q1"]').click(); pg.wait_for_timeout(250)
+            txt = pg.inner_text('#t-mcq .mq-paper')
+            if 'How many atoms are there in 10 g of methane' not in txt or pg.locator('#t-mcq .mq-opts .po-opt').count() != 4 or '1.88 × 1024' not in txt.replace('\n', ''):
+                fails.append(tag + 'a transcribed question shows its words and options: ' + txt[:200])
+            pg.click('#t-mcq .mq-opts [data-act="mqans"][data-v="C"]'); pg.wait_for_timeout(250)
+            if not pg.inner_text('#t-mcq .mq-res').startswith('Right.'):
+                fails.append(tag + 'the school test Q1 answer C should be right')
+            pg.click('#t-mcq [data-act="mqback"]'); pg.wait_for_timeout(250)
+            card = pg.locator('#t-mcq .mq-subj').filter(has_text='Chemistry Unit 1')
+            if not card.locator('details.mk-more').evaluate('d => d.open'): card.locator('summary').click()
+            card.locator('[data-act="mqone"][data-k="wch11-school:Q14"]').click(); pg.wait_for_timeout(250)
+            if pg.locator('#t-mcq .mq-tab tbody tr').count() != 4 or 'calcium chloride' not in pg.inner_text('#t-mcq .mq-tab'):
+                fails.append(tag + 'a table question shows its table')
+            if vw == 1280:
+                # the question log says where the Got it came from
+                go(pg, 'qlog'); pg.wait_for_timeout(200)
+                if pg.locator('#t-qlog [data-act="qclear"]').count(): pg.click('#t-qlog [data-act="qclear"]'); pg.wait_for_timeout(150)
+                cq = open_q(pg, 'c24:Q1(a)')
+                if 'answered right in Multiple choice' not in cq.inner_text():
+                    fails.append(tag + 'the question log should say the Got it came from Multiple choice: ' + cq.inner_text()[-160:])
+            fails.extend(tag + e for e in errs)
+            ctx.close()
+        # a parent can try them, but nothing is saved
+        ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page()
+        pst = install_api(pg, 'parent')
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-13', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        go(pg, 'mcq'); pg.wait_for_timeout(400)
+        t = pg.inner_text('#t-mcq')
+        if 'MK · Multiple choice' not in t or 'ZK · Multiple choice' not in t or "No multiple choice questions from ZK's marked papers yet" not in t:
+            fails.append('mcq parent: both children should be listed, ZK with none yet: ' + t[:200])
+        pg.locator('#t-mcq [data-act="mqgo"]').first.click(); pg.wait_for_timeout(250)
+        pg.click('#t-mcq [data-act="mqans"][data-v="A"]'); pg.wait_for_timeout(250)
+        if "A parent's answers are not saved" not in pg.inner_text('#t-mcq .mq-res') or pst['mcq']['s_mk'] or (pst['progress']['s_mk'].get('redo') or {}):
+            fails.append('mcq parent: a parent answer should be marked but not saved')
+        ctx.close()
+
         # ---- profile and roadmap: built from each child's profile; its dates flow into Key dates ----
         ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
@@ -1454,7 +1578,7 @@ try:
                 tiles = [t.get_attribute('data-tab') for t in pg.locator('#t-phub .kd-tile').all()]
                 mine, other = ('psatm', 'satm') if who == 'ZK' else ('satm', 'psatm')
                 main = [t.get_attribute('data-tab') for t in pg.locator('#t-phub .kd-tile').all() if t.is_visible()]
-                if main != (['puzzles', 'potd', 'psatm', 'kfix'] if who == 'ZK' else ['kfix', 'notes', 'satm']) or pg.locator('#t-phub details.kd-more').evaluate('d => d.open') or 'mock' in tiles:
+                if main != (['puzzles', 'potd', 'psatm', 'kfix'] if who == 'ZK' else ['kfix', 'mcq', 'notes', 'satm']) or pg.locator('#t-phub details.kd-more').evaluate('d => d.open') or 'mock' in tiles:
                     fails.append(tag + 'Practice should lead with the few things this child uses, the rest folded under More: ' + str(main))
                 if mine not in tiles or other in tiles or 'kfix' not in tiles or not pg.locator('#t-phub').is_visible() or not pg.locator('#subtabs').is_hidden():
                     fails.append(tag + 'Practice should open as tiles: ' + str(tiles))
@@ -1963,7 +2087,7 @@ try:
         kid = install_api(pg, 'student', 's_zk')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         t = tabs_shown(pg)
-        if t != ['today', 'qlog', 'fixed', 'potd', 'puzzles', 'psatm', 'maths', 'ks3', 'marks', 'badges', 'dates', 'roadmap', 'profile', 'sources']:
+        if t != ['today', 'qlog', 'fixed', 'mcq', 'potd', 'puzzles', 'psatm', 'maths', 'ks3', 'marks', 'badges', 'dates', 'roadmap', 'profile', 'sources']:
             fails.append('student ZK: wrong tabs ' + str(t))
         if pg.locator('[data-act="view"]').count():
             fails.append('student ZK: should not have the view switcher')

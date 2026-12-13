@@ -10,7 +10,7 @@
     "directory": "./site",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/mcq/*"]   // /mcq/: question images, only for a family whose child sat the paper
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "studycompanion-db", "database_id": "8e6e4d00-d7cd-476f-800c-a839dea89566" }

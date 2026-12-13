@@ -426,6 +426,48 @@ a:hover { color: var(--pf-ivory); }
 @media (max-width: 600px) { .mk-glance .mk-gbar { display: none; } .mk-glance .pf-table td, .mk-glance .pf-table th { padding-left: 6px; padding-right: 6px; } }
 .mk-glance .mk-bar { margin-top: 5px; }
 .mk-how { max-width: 62rem; margin-top: var(--cds-gap-md); }
+/* Multiple choice: the paper, the letters, the result */
+.mq-subj .pf-ch { align-items: flex-start; }
+.mq-prog { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin: 6px 0 10px; }
+.mq-fig2 span { display: block; font-size: 13px; color: var(--pf-steel); }
+.mq-fig2 b { font-family: var(--font-serif); font-weight: 400; font-size: 30px; color: var(--pf-ivory); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mq-fig2.now b { color: var(--pf-gold-hi); }
+.mq-fig2 small { font-size: 15px; color: var(--pf-steel); font-family: inherit; }
+.mq-arrow { color: var(--pf-steel); font-size: 20px; padding-bottom: 6px; }
+.mq-bar { display: flex; height: 10px; gap: 2px; border-radius: 5px; overflow: hidden; background: var(--pf-line-2); }
+.mq-bar i { display: block; height: 100%; } .mq-bar i.sec { background: var(--pf-ok); } .mq-bar i.now { background: var(--pf-gold); }
+.mq-k { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.mq-k.sec { background: var(--pf-ok); } .mq-k.now { background: var(--pf-gold); } .mq-k.no { background: var(--pf-line-2); }
+.mq-papers { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.mq-prow { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.mq-pl { min-width: 11rem; } .mq-pl b { display: block; font-weight: 500; color: var(--pf-ivory); } .mq-pl span { font-size: 13px; color: var(--pf-steel); }
+.mq-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mq-chip { min-width: 2.6em; padding: 5px 7px; font: inherit; font-size: 13.5px; border-radius: var(--pf-radius-sm); border: 1px solid var(--pf-line-2); background: var(--pf-ink); color: var(--pf-ivory); cursor: pointer; }
+.mq-chip.sec { border-color: var(--pf-ok); } .mq-chip.now { border-color: var(--pf-gold); } .mq-chip:hover, .mq-chip:focus-visible { background: var(--pf-gold-tint); }
+.mq-back { margin: 0 0 10px; }
+.mq-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.mq-head b { display: block; font-weight: 500; color: var(--pf-ivory); } .mq-head span { font-size: 13px; color: var(--pf-steel); }
+.mq-paper { background: #fff; color: #111; border-radius: var(--pf-radius); padding: 14px; max-width: 800px; }
+.mq-paper img { display: block; width: calc(var(--wf, 1) * 100%); height: auto; }
+.mq-paper a.mq-zoom { display: block; cursor: zoom-in; }
+.mq-text { font-size: 16px; line-height: 1.55; } .mq-text p { margin: 0 0 10px; }
+.mq-n { margin-right: 8px; }
+.mq-text .mq-fig { width: auto; max-width: 100%; max-height: 180px; margin: 6px 0 12px 22px; }
+.mq-c { text-align: center; margin: 6px 0; }
+.mq-text .po-opts { margin-top: 6px; }
+.mq-text .po-opt { background: #fff; color: #111; border-color: #c9ccd3; }
+.mq-text .po-opt b { color: #111; }
+.mq-text .po-opt:hover:not([disabled]) { border-color: #8a6d2d; }
+.mq-text .po-opt.pick { background: #f6efdc; } .mq-text .po-opt.right { background: #e3f5ec; border-color: #1f8a5b; } .mq-text .po-opt.wrong { border-color: #c0392b; opacity: 1; background: #fbe9e7; }
+.mq-tab { border-collapse: collapse; margin: 4px 0 2px; font-size: 15px; } .mq-tab th, .mq-tab td { border: 1px solid #9aa0aa; padding: 5px 10px; text-align: left; } .mq-tab th { font-weight: 600; }
+.mq-pick { margin: 10px 0 6px; }
+.mq-letters { max-width: 800px; margin-top: 4px; } .mq-letters .po-opt { justify-content: center; padding: 12px 0; font-size: 18px; } .mq-letters .po-opt b { width: auto; }
+.mq-res { margin: 14px 0 8px; padding: 10px 14px; border-radius: var(--pf-radius); border: 1px solid var(--pf-line-2); max-width: 800px; color: var(--pf-ivory); }
+.mq-res.ok { border-color: var(--pf-ok); background: rgba(70,195,145,.10); } .mq-res.bad { border-color: var(--pf-bad); background: rgba(220,90,80,.08); }
+.mq-res b { font-weight: 600; }
+.mq-next { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+@media (max-width: 600px) { .mq-paper { padding: 8px; overflow-x: auto; } .mq-paper a.mq-zoom img { width: calc(var(--wf, 1) * 640px); max-width: none; } .mq-fig2 b { font-size: 24px; } .mq-text { font-size: 15px; } }
+.mq-back { display: inline-block; width: auto; }
 /* Path to the target (Where marks are lost): papers so far, then the steps to the exam */
 .gp-note { margin: 0 0 6px; }
 .gp-act { fill: none; stroke: #6b95d8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
@@ -1216,6 +1258,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-report" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-apps" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-phub" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-mcq" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-kset" role="tabpanel" hidden></section>
 
   <aside class="sc-chat" id="chat" role="dialog" aria-label="AI tutor" hidden></aside>
@@ -1478,18 +1521,18 @@ function rHead() {
 }
 
 /* ---------- tabs ---------- */
-var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
+var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['mcq', 'Multiple choice'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
   ['marks', 'Where marks are lost'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
   ['report', 'Weekly report'], ['family', 'Family'], ['phub', 'Practice'], ['kset', 'Reminders'], ['topics', 'Topics']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
-var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'topics', 'formulas']],
+var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'mcq', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'topics', 'formulas']],
   ['progress', 'Progress', ['marks', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
 /* The children's layout (a child signed in, or a parent viewing "exactly what X sees"): four places instead of five
    sections and twenty pages. Practice opens as a set of tiles; pages that belong together are shown one after
    another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
-var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'maths', 'ks3', 'alevel', 'formulas']],
+var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'mcq', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
 var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['marks', 'badges'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
 var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
@@ -2736,7 +2779,8 @@ function qMatch(q, f, text) {
 // Where a lost question is on its way back: understood (and when its next check is) or locked in, and how it was won back.
 function qStageTag(q, rd) {
   if (rd !== 2) return '';
-  var s = spacedAll()[qid(q)], how = recoveryOf(q, redoState(), spacedAll(), pracDates(qWho(q))) === 'p' ? ' · by a practice question' : ' · marked Got it';
+  var s = spacedAll()[qid(q)], lastH = s && s.h && s.h[s.h.length - 1];
+  var how = recoveryOf(q, redoState(), spacedAll(), pracDates(qWho(q))) === 'p' ? ' · by a practice question' : lastH && lastH[3] === 'm' && lastH[1] === 2 ? ' · answered right in Multiple choice' : ' · marked Got it';
   if (s && s.n >= 3) return '<span class="fx-tag l" title="Still right at the 1-week and 1-month checks">Locked in' + how + '</span>';
   if (!s || !s.d) return '<span class="fx-tag u">Understood' + how + '</span>';
   return '<span class="fx-tag u" title="Redo it at the check to lock it in.">Understood' + how + ' · ' + (s.n >= 2 ? '1-month' : '1-week') + ' check ' + (s.d <= TODAY ? 'due now' : esc(fmtS(s.d))) + '</span>';
@@ -4164,6 +4208,7 @@ function interestOf(k) { return byK(PW.interests, k); }
 function roundOf(k) { return byK(PW.rounds, k); }
 function pwSrc(k) { return k ? (PW.sources[k] || D.sources[k] || null) : null; }
 function listAnd(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function listOr(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1]; }
 function hashT(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 function profOf(w) { var p = (sget('profile', {}) || {})[w]; return p && trackOf(p.track) ? p : null; }
 // The profile stores the year group in the school year it was saved, so it moves up each August by itself.
@@ -4542,7 +4587,7 @@ function readFor(w) { return (sget('reading', []) || []).filter(function (r) { r
 function dBetween(a, b) { return Math.round((utc(b) - utc(a)) / 86400000); }
 function activeSet(w) {
   var S = {}, all = dayAll(), pre = w + ':';
-  Object.keys(all).forEach(function (k) { if (k.indexOf(pre) === 0) { var x = all[k]; if (x.c || x.r || x.p || x.x || x.q || x.z) S[k.slice(pre.length)] = 1; } });
+  Object.keys(all).forEach(function (k) { if (k.indexOf(pre) === 0) { var x = all[k]; if (x.c || x.r || x.p || x.x || x.q || x.z || x.m) S[k.slice(pre.length)] = 1; } });
   smGet(w, 'h', []).forEach(function (h) { S[h[0]] = 1; });   // a day of SAT or PSAT maths questions counts too
   logFor(w).forEach(function (r) { if (r.min > 0) S[r.date] = 1; });
   readFor(w).forEach(function (r) { if (r.min > 0) S[r.date] = 1; });
@@ -4903,6 +4948,7 @@ R.today = function () {
 /* ---------- Practice (children's layout): a tile per activity, what it is for, and where it stands today ---------- */
 var PHUB = [
   ['kfix', 'Fix my mistakes', 'Redo the questions you lost marks on until they stick.'],
+  ['mcq', 'Multiple choice', 'Section A from your marked papers, exactly as printed, marked straight away.'],
   ['topics', 'AS and A level topics', 'Every Physics, Chemistry and Maths topic: rate each one Not yet, Shaky or Secure.'],
   ['notes', 'Flashcards', 'Key facts to learn, with reviews spaced out so they stay.'],
   ['satm', 'SAT maths', 'Unlimited SAT-style questions, and timed modules like the real test.'],
@@ -4916,6 +4962,7 @@ var PHUB = [
 function phubStatus(w, k) {
   var n, x;
   if (k === 'kfix') { n = redoQueue(w).length; return n ? [n + ' question' + (n === 1 ? '' : 's') + ' to redo', 'due'] : ['Nothing to redo right now', 'ok']; }
+  if (k === 'mcq') { x = mcqSummary(w); return !x ? null : !x.n ? ['None from your papers yet', ''] : x.ready ? [x.ready + ' ready to practise · ' + x.now + ' of ' + x.n + ' right now', 'due'] : ['All caught up · ' + x.now + ' of ' + x.n + ' right now', 'ok']; }
   if (k === 'notes') { x = cardsTask(); return x.due ? [x.due + ' card' + (x.due === 1 ? '' : 's') + ' due today', 'due'] : x.fresh ? [x.fresh + ' new cards to learn', ''] : ['All caught up', 'ok']; }
   if (k === 'topics') { x = topicTotals(asUnits()); return [x.secure + ' of ' + x.n + ' AS topics secure' + (x.notyet ? ', ' + x.notyet + ' not started' : ''), ''];  }
   if (k === 'potd') return dayGet(w).p ? ['Solved today', 'ok'] : ['Today\'s problem is waiting', 'due'];
@@ -4929,7 +4976,7 @@ function phubStatus(w, k) {
   return null;
 }
 // The tiles each child uses most come first (from what they have actually used); the rest wait under "More".
-var PHUB_MAIN = { a: ['kfix', 'notes', 'satm'], b: ['puzzles', 'potd', 'psatm', 'kfix'] };
+var PHUB_MAIN = { a: ['kfix', 'mcq', 'notes', 'satm'], b: ['puzzles', 'potd', 'psatm', 'kfix'] };
 R.phub = function () {
   var w = kids()[0], tiles = PHUB.filter(function (p) { return R[p[0]] && tabAllowed(p[0]); });
   var main = PHUB_MAIN[w] ? PHUB_MAIN[w].map(function (k) { return tiles.filter(function (p) { return p[0] === k; })[0]; }).filter(Boolean) : tiles.slice(0, 4);
@@ -4943,6 +4990,191 @@ R.phub = function () {
     (more.length ? '<details class="kd-more" data-keep="phubmore"' + (KEEP.phubmore ? ' open' : '') + '><summary>More practice and reference <span>' + listAnd(more.map(function (p) { return p[1]; })) + '</span></summary><div class="kd-tiles sm">' +
       more.map(function (p) { return tile(p, true); }).join('') + '</div></details>' : '');
 };
+
+/* ---------- Multiple choice: Section A from the marked papers, exactly as printed, marked straight away ----------
+   The questions come from the server (worker/mcq.js) for the papers the child sat: Pearson papers as images cropped
+   from the official question paper, others word for word. The answer comes back only once a choice is sent.
+   Progress is worked out from the child's answers: only the first answer to a question each day counts (a second try
+   the same day, after seeing the answer, says nothing). A question answered right comes back for a check after 3 days,
+   then 10, then 30; one answered wrong comes back the next day. Right on two days in a row (counted answers) is
+   "secure". For a question lost in the exam, the counted answer is also the child's rating on Fix my mistakes
+   (right = Got it, wrong = Not yet), tagged 'm' so the question log says where it came from. */
+var MCQL = {}, MCQS = null;
+var MCQ_GAP = [3, 10, 30];   // days until a question answered right comes back, by how many times in a row
+function mcqLoad(w) {
+  var s = STU[w]; if (!s) return null;
+  var L = MCQL[s.id];
+  if (!L) {
+    L = MCQL[s.id] = { loading: true, papers: [], attempts: [] };
+    api('GET', '/api/mcq?studentId=' + encodeURIComponent(s.id)).then(function (r) { L.papers = r.papers || []; L.attempts = r.attempts || []; L.loading = false; mcqRerender(); },
+      function () { L.loading = false; L.err = true; mcqRerender(); });
+  }
+  return L;
+}
+function mcqRerender() { ['mcq', 'phub'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); }
+function mcqItems(L) { var out = []; L.papers.forEach(function (p) { p.items.forEach(function (it) { out.push({ p: p, it: it }); }); }); return out; }
+// Each question's counted answers (the first each day) and where it stands.
+function mcqState(L) {
+  var by = {};
+  L.attempts.forEach(function (a) {
+    var d = utcToDubaiDay(a[3]) || TODAY, o = by[a[0]] || (by[a[0]] = { h: [], days: {}, n: 0 });
+    o.n++; o.lastAny = d;
+    if (!o.days[d]) { o.days[d] = 1; o.h.push([d, a[2] ? 1 : 0, a[1]]); }
+  });
+  var out = {};
+  mcqItems(L).forEach(function (x) {
+    var it = x.it, o = by[it.id] || { h: [], n: 0 }, h = o.h, last = h[h.length - 1], streak = 0;
+    for (var i = h.length - 1; i >= 0 && h[i][1]; i--) streak++;
+    var st = { tries: o.n, h: h, last: last, streak: streak, exam: it.exam.ok, today: !!(o.days && o.days[TODAY]) };
+    st.now = last ? !!last[1] : it.exam.ok === 1;
+    st.secure = streak >= 2;
+    if (!last) st.kind = it.exam.ok === 1 ? 'new' : 'fix';
+    else if (!last[1]) st.kind = last[0] < TODAY ? 'fix' : 'wait';
+    else st.kind = daysTo(addDays(last[0], MCQ_GAP[Math.min(streak, 3) - 1])) <= 0 ? 'check' : 'wait';
+    if (last && last[1]) st.next = addDays(last[0], MCQ_GAP[Math.min(streak, 3) - 1]);
+    out[it.id] = st;
+  });
+  return out;
+}
+function mcqSubjects(L, w) {
+  var S = [], st = mcqState(L);
+  L.papers.forEach(function (p) {
+    var s = S.filter(function (x) { return x.subj === p.subj; })[0];
+    if (!s) S.push(s = { subj: p.subj, name: mkName(w, p.subj), papers: [], n: 0, exam: 0, now: 0, secure: 0, fix: 0, check: 0, fresh: 0, next: null });
+    s.papers.push(p);
+    p.items.forEach(function (it) {
+      var x = st[it.id]; s.n++; if (it.exam.ok === 1) s.exam++; if (x.now) s.now++; if (x.secure) s.secure++;
+      if (x.kind === 'fix') s.fix++; else if (x.kind === 'check') s.check++; else if (x.kind === 'new') s.fresh++;
+      if (x.next && x.kind === 'wait' && (!s.next || x.next < s.next)) s.next = x.next;
+    });
+  });
+  return { S: S, st: st };
+}
+function mcqSummary(w) {
+  var L = mcqLoad(w); if (!L || L.loading || L.err) return null;
+  var M = mcqSubjects(L, w), o = { n: 0, now: 0, ready: 0 };
+  M.S.forEach(function (s) { o.n += s.n; o.now += s.now; o.ready += s.fix + s.check + s.fresh; });
+  return o;
+}
+// What to practise next in a subject: questions to fix (lost in the exam, or wrong on an earlier day), then checks
+// that are due, then ones not tried here yet. "Any" takes everything not answered today.
+function mcqQueue(L, subj, any) {
+  var st = mcqState(L), order = { fix: 0, check: 1, 'new': 2, wait: 3 }, list = [];
+  L.papers.forEach(function (p, pi) {
+    if (p.subj !== subj) return;
+    p.items.forEach(function (it, ii) { var x = st[it.id]; if (any ? !x.today : x.kind !== 'wait') list.push({ id: it.id, o: order[x.kind], pi: pi, ii: ii }); });
+  });
+  list.sort(function (a, b) { return a.o - b.o || a.pi - b.pi || a.ii - b.ii; });
+  return list.map(function (x) { return x.id; });
+}
+function mcqFind(L, id) { var hit = null; L.papers.forEach(function (p) { p.items.forEach(function (it) { if (it.id === id) hit = { p: p, it: it }; }); }); return hit; }
+function mcqStart(w, ids, title) { MCQS = { w: w, ids: ids.slice(0, 10), i: 0, title: title, right: 0, done: 0, res: null, pick: null }; R.mcq(); window.scrollTo(0, 0); }
+function mcqQnum(q) { return q.replace(/^Q/, ''); }
+function mcqPaperName(p, w) { return mkName(w, p.subj) + ' · ' + p.series; }
+function mcqQuestionHtml(w, p, it, x) {
+  var S = MCQS, res = S.res, n = p.n || 4, L = 'ABCDE'.slice(0, n), h = '';
+  if (S.tagFor !== it.id) {   // how it stood before this answer (kept while the result shows)
+    S.tagFor = it.id;
+    S.tag = x.tries ? (x.last && x.last[1] ? '<span class="pf-badge ok">Right last time</span>' : '<span class="pf-badge warn">Not right last time</span>')
+      : it.exam.ok === 0 ? '<span class="pf-badge warn">Lost in the exam</span>' : it.exam.ok === 1 ? '<span class="pf-badge">Right in the exam</span>' : '';
+  }
+  var tag = S.tag;
+  h += '<div class="mq-head"><div><b>' + esc(mcqPaperName(p, w)) + ' · Question ' + esc(mcqQnum(it.q)) + '</b><span>' + (S.ids.length > 1 ? 'Question ' + (S.i + 1) + ' of ' + S.ids.length : '') + '</span></div>' + tag + '</div>';
+  var cls = function (k) { return !res ? (S.pick === k ? ' pick' : '') : k === res.key ? ' right' : k === S.pick ? ' wrong' : ''; };
+  if (it.img) {
+    h += '<div class="mq-paper"><a class="mq-zoom" href="' + esc(it.img[it.img.length - 1]) + '" target="_blank" rel="noopener" title="Open the question larger">' + it.img.map(function (u, i) {
+      // Each image keeps the page's scale: w/full of the paper's width (a phone shows the paper wider than the screen, to scroll).
+      return '<img src="' + esc(u) + '" width="' + it.w[i] + '" height="' + it.h[i] + '" style="--wf:' + (it.w[i] / (it.full || it.w[i])).toFixed(4) + '" alt="' + (i === it.img.length - 1 ? esc(it.alt || '') : '') + '">'; }).join('') + '</a></div>' +
+      '<p class="pf-note mq-pick">Choose ' + listOr(L.split('')) + (window.innerWidth < 600 ? '. Swipe the question sideways to read it all, or tap it to open it larger.' : '.') + '</p>' +
+      '<div class="po-opts mq-letters" style="grid-template-columns:repeat(' + n + ',1fr)">' + L.split('').map(function (k) {
+        return '<button class="po-opt' + cls(k) + '" data-act="mqans" data-v="' + k + '"' + (res || S.busy ? ' disabled' : '') + ' aria-label="Answer ' + k + '"><b>' + k + '</b></button>'; }).join('') + '</div>';
+  } else {
+    h += '<div class="mq-paper mq-text">' + (it.intro ? '<p><b class="mq-n">' + esc(mcqQnum(it.q).replace(/\(.*/, '')) + '</b>' + it.intro + '</p>' : '') +
+      (it.fig || []).map(function (u) { return '<img class="mq-fig" src="' + esc(u) + '" alt="">'; }).join('') +
+      '<p>' + (it.intro ? (/\(([a-z])\)/.exec(it.q) ? '<b class="mq-n">(' + /\(([a-z])\)/.exec(it.q)[1] + ')</b>' : '') : '<b class="mq-n">' + esc(mcqQnum(it.q)) + '</b>') + it.stem + '</p>';
+    if (it.table) h += '<table class="mq-tab"><thead><tr><th></th>' + it.table.head.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      it.table.rows.map(function (r, i) { return '<tr><td><b>' + L[i] + '</b></td>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="po-opts mq-letters" style="grid-template-columns:repeat(' + n + ',1fr)">' + L.split('').map(function (k) {
+        return '<button class="po-opt' + cls(k) + '" data-act="mqans" data-v="' + k + '"' + (res || S.busy ? ' disabled' : '') + ' aria-label="Answer ' + k + '"><b>' + k + '</b></button>'; }).join('') + '</div>';
+    else h += '<div class="po-opts mq-opts">' + it.opts.map(function (o, i) {
+      return '<button class="po-opt' + cls(L[i]) + '" data-act="mqans" data-v="' + L[i] + '"' + (res || S.busy ? ' disabled' : '') + '><b>' + L[i] + '</b><span>' + o + '</span></button>'; }).join('') + '</div></div>';
+  }
+  if (S.err) h += '<p class="pf-note bad">' + esc(S.err) + '</p>';
+  if (res) {
+    var q = findQ(p.code + ':' + it.q);
+    h += '<div class="mq-res ' + (res.ok ? 'ok' : 'bad') + '"><b>' + (res.ok ? 'Right.' : 'Not this time: the answer is ' + res.key + '.') + '</b>' +
+      (it.exam.choice && it.exam.ok === 0 ? ' In the exam you chose ' + esc(it.exam.choice) + '.' : it.exam.ok === 1 && !res.ok ? ' You had this one right in the exam.' : '') +
+      (!res.saved ? ' <span class="pf-note">(A parent\'s answers are not saved.)</span>' : !res.ok ? ' It comes back tomorrow.' : x.streak >= 2 ? ' Secure: right on ' + x.streak + ' days in a row.' : ' It comes back in a few days to check it stuck.') + '</div>' +
+      '<div class="mq-next">' + (S.i + 1 < S.ids.length ? '<button class="pf-btn" data-act="mqnext">Next question</button>' : '<button class="pf-btn" data-act="mqnext">See how it went</button>') +
+      (q && tutorOn(w) ? '<button class="sc-tutor" data-act="mqtutor" data-k="' + esc(qid(q)) + '">' + TUTOR_ICON + (res.ok ? 'Ask the tutor about it' : 'Ask the tutor why') + '</button>' : '') + '</div>';
+  }
+  return h;
+}
+R.mcq = function () {
+  var el = document.getElementById('t-mcq'), ks = kids(), h = '';
+  if (MCQS) {
+    var w = MCQS.w, L = mcqLoad(w), S = MCQS;
+    if (!L || L.loading) { el.innerHTML = '<p class="pf-empty">Loading…</p>'; return; }
+    h += '<button class="sc-qlink mq-back" data-act="mqback">← All multiple choice</button>';
+    if (S.i >= S.ids.length) {
+      h += '<div class="pf-card mq-done"><h2>' + S.right + ' of ' + S.done + ' right</h2><p class="pf-note">' +
+        (S.done - S.right ? (S.done - S.right) + ' to come back to tomorrow. ' : '') + 'Questions answered right come back after a few days to check they stuck.</p>' +
+        '<div class="mq-next"><button class="pf-btn" data-act="mqback">Back to the subjects</button></div></div>';
+      el.innerHTML = h; return;
+    }
+    var hit = mcqFind(L, S.ids[S.i]);
+    if (!hit) { MCQS = null; return R.mcq(); }
+    h += '<div class="pf-card mq-card">' + mcqQuestionHtml(w, hit.p, hit.it, mcqState(L)[hit.it.id]) + '</div>';
+    el.innerHTML = h; return;
+  }
+  ks.forEach(function (w) {
+    var L = mcqLoad(w);
+    if (ks.length > 1) h += '<div class="pf-over">' + esc(kidName(w)) + ' · Multiple choice</div>';
+    if (!L || L.loading) { h += '<p class="pf-empty">Loading…</p>'; return; }
+    if (L.err) { h += '<p class="pf-empty">Could not load the questions. Check the connection and open this page again.</p>'; return; }
+    if (!L.papers.length) { h += '<div class="pf-empty">No multiple choice questions from ' + (kidUI() ? 'your' : esc(kidName(w)) + '\'s') + ' marked papers yet. They appear here once a paper with a multiple choice section is marked.</div>'; return; }
+    var M = mcqSubjects(L, w);
+    M.S.forEach(function (s) {
+      var ready = s.fix + s.check + s.fresh, pct = function (v) { return Math.round(100 * v / s.n); };
+      h += '<div class="pf-card mq-subj"><div class="pf-ch"><div><h2>' + esc(s.name) + '</h2><p class="mk-line">' + s.n + ' questions from ' + s.papers.length + ' paper' + (s.papers.length === 1 ? '' : 's') + '</p></div>' +
+        '<div class="mq-go">' + (ready ? '<button class="pf-btn" data-act="mqgo" data-w="' + w + '" data-v="' + esc(s.subj) + '">Practise ' + Math.min(10, ready) + '</button>' : '<button class="pf-btn ghost" data-act="mqany" data-w="' + w + '" data-v="' + esc(s.subj) + '">Practise anyway</button>') + '</div></div>' +
+        '<div class="mq-prog"><div class="mq-fig2"><span>In the exams</span><b>' + s.exam + '<small> / ' + s.n + '</small></b></div><div class="mq-arrow" aria-hidden="true">→</div><div class="mq-fig2 now"><span>Right now</span><b>' + s.now + '<small> / ' + s.n + '</small></b></div>' +
+        '<div class="mq-fig2"><span>Secure</span><b>' + s.secure + '<small> / ' + s.n + '</small></b></div></div>' +
+        '<div class="mq-bar" role="img" aria-label="' + s.secure + ' secure, ' + (s.now - s.secure) + ' right now, ' + (s.n - s.now) + ' not yet, out of ' + s.n + '"><i class="sec" style="width:' + pct(s.secure) + '%"></i><i class="now" style="width:' + pct(s.now - s.secure) + '%"></i></div>' +
+        '<div class="mk-key"><span><i class="mq-k sec"></i>Secure: right on two days in a row</span><span><i class="mq-k now"></i>Right on the last try (or in the exam)</span><span><i class="mq-k no"></i>Not yet</span></div>' +
+        '<p class="pf-note">' + (ready ? [s.fix ? s.fix + ' to fix' : '', s.check ? s.check + ' due for a check' : '', s.fresh ? s.fresh + ' not tried here yet' : ''].filter(Boolean).join(' · ') + '.' :
+          'All caught up' + (s.next ? ': the next check is due ' + esc(fmt(s.next)) : '') + '.') + '</p>' +
+        '<details class="mk-more" data-keep="mqp:' + w + ':' + s.subj + '"' + (KEEP['mqp:' + w + ':' + s.subj] ? ' open' : '') + '><summary>By paper</summary><div class="mq-papers">' +
+        s.papers.map(function (p) {
+          var ex = p.items.filter(function (it) { return it.exam.ok === 1; }).length, nw = p.items.filter(function (it) { return M.st[it.id].now; }).length;
+          return '<div class="mq-prow"><div class="mq-pl"><b>' + esc(p.series) + '</b><span>exam ' + ex + ' / ' + p.items.length + ' · now ' + nw + ' / ' + p.items.length + '</span></div><div class="mq-chips">' +
+            p.items.map(function (it) { var x = M.st[it.id]; return '<button class="mq-chip ' + (x.secure ? 'sec' : x.now ? 'now' : 'no') + '" data-act="mqone" data-w="' + w + '" data-k="' + esc(it.id) + '" title="' + esc('Question ' + mcqQnum(it.q) + (x.tries ? ': ' + (x.now ? 'right' : 'not right') + ' last time' : it.exam.ok === 1 ? ': right in the exam' : ': lost in the exam')) + '">' + esc(mcqQnum(it.q)) + '</button>'; }).join('') + '</div></div>';
+        }).join('') + '</div></details></div>';
+    });
+  });
+  h += '<p class="pf-note mk-how">How this works: every multiple choice question from ' + (kidUI() ? 'your' : 'the') + ' marked papers, exactly as it was printed. Only your first answer to a question each day counts. A question you get right comes back after 3 days, then 10, then 30, to check it has stuck; one you get wrong comes back the next day. For a question lost in the exam, your answer here also counts on Fix my mistakes.</p>';
+  el.innerHTML = h;
+};
+function mcqAnswer(k) {
+  var S = MCQS; if (!S || S.res || S.busy) return;
+  var w = S.w, L = mcqLoad(w), hit = mcqFind(L, S.ids[S.i]); if (!hit) return;
+  var before = mcqState(L)[hit.it.id], first = !before.today;
+  S.pick = k; S.busy = true; S.err = ''; R.mcq();
+  api('POST', '/api/mcq/answer', { studentId: STU[w].id, id: hit.it.id, choice: k }).then(function (r) {
+    S.busy = false; S.res = r; S.done++; if (r.ok) S.right++;
+    if (r.saved) {
+      L.attempts.push([hit.it.id, k, r.ok ? 1 : 0, new Date().toISOString()]);
+      dayBump(w, 'm');
+      // A question lost in the exam: the first answer each day is also the rating on Fix my mistakes.
+      var id = hit.p.code + ':' + hit.it.q;
+      if (first && hit.it.exam.ok === 0 && findQ(id)) {
+        var rr = {}, cur = redoState(); Object.keys(cur).forEach(function (x) { rr[x] = cur[x]; }); rr[id] = r.ok ? 2 : 0; sset('redo', rr);
+        spacedAfter(id, r.ok ? 2 : 0, 'm');
+      }
+    }
+    R.mcq();
+  }, function (e) { S.busy = false; S.pick = null; S.err = 'Could not check that answer (' + e.message + '). Try again.'; R.mcq(); });
+}
 
 /* ---------- badges page ---------- */
 R.badges = function () {
@@ -5163,15 +5395,15 @@ var RWEEK = 0;
 function sumDays(w, from, to, f) { var s = 0; for (var d = from; d <= to; d = addDays(d, 1)) s += dayGet(w, d)[f] || 0; return s; }
 // What a child did in a week, counted from their answers (the focus timer is rarely used, so time is not a fair measure).
 function workDone(w, from, to) {
-  var o = { r: sumDays(w, from, to, 'r'), c: sumDays(w, from, to, 'c'), p: sumDays(w, from, to, 'p'), q: sumDays(w, from, to, 'q'), z: sumDays(w, from, to, 'z'), x: sumDays(w, from, to, 'x'),
+  var o = { r: sumDays(w, from, to, 'r'), c: sumDays(w, from, to, 'c'), p: sumDays(w, from, to, 'p'), q: sumDays(w, from, to, 'q'), z: sumDays(w, from, to, 'z'), x: sumDays(w, from, to, 'x'), m: sumDays(w, from, to, 'm'),
     sm: smGet(w, 'h', []).filter(function (h) { return h[0] >= from && h[0] <= to; }).length, pq: null };
   var L = STU[w] ? pracLoad(w) : null;
   if (L && !L.loading) o.pq = L.rows.filter(function (r) { var a = r.attempt, d = a && a.by === 'student' ? utcToDubaiDay(a.at) : ''; return d >= from && d <= to; }).length;
-  o.n = o.r + o.c + o.p + o.q + o.z + o.sm;
+  o.n = o.r + o.c + o.p + o.q + o.z + o.sm + o.m;
   return o;
 }
 function workDoneHtml(w, o, mins) {
-  var it = [[o.r, 'mistake', 'mistakes reviewed', 'mistake reviewed'], [o.pq || 0, '', 'practice questions answered', 'practice question answered'], [o.c, '', 'flash cards checked', 'flash card checked'],
+  var it = [[o.r, 'mistake', 'mistakes reviewed', 'mistake reviewed'], [o.m, '', 'multiple choice answered', 'multiple choice answered'], [o.pq || 0, '', 'practice questions answered', 'practice question answered'], [o.c, '', 'flash cards checked', 'flash card checked'],
     [o.sm, '', (SMC[w] ? SMC[w].title : 'SAT maths') + ' questions', (SMC[w] ? SMC[w].title : 'SAT maths') + ' question'], [o.q, '', 'quick-set questions', 'quick-set question'],
     [o.p, '', 'daily problems solved', 'daily problem solved'], [o.z, '', 'puzzles solved', 'puzzle solved']].filter(function (x) { return x[0] > 0; });
   return '<b>' + o.n + '</b> question' + (o.n === 1 ? '' : 's') + ' answered' + (it.length ? '<small>' + it.map(function (x) { return x[0] + ' ' + (x[0] === 1 ? x[3] : x[2]); }).join(' · ') +
@@ -5959,7 +6191,7 @@ function spacedAfter(id, v, src) {
   // One entry a day: a later rating the same day replaces it, but a "Got it" earned by a practice question that day stays credited to practice.
   var keepP = false;
   if (h.length && h[h.length - 1][0] === TODAY) { var old = h.pop(); keepP = old[3] === 'p' && old[1] === 2 && v === 2; }
-  h.push(src === 'p' || keepP ? [TODAY, v, s.n, 'p'] : [TODAY, v, s.n]); s.h = h.slice(-12);
+  h.push(src === 'p' || keepP ? [TODAY, v, s.n, 'p'] : src === 'm' ? [TODAY, v, s.n, 'm'] : [TODAY, v, s.n]); s.h = h.slice(-12);
   sp[id] = s; sset('spaced', sp); return s;
 }
 function todayGo(w, k) {
@@ -6361,6 +6593,12 @@ function newClick(a, b, v) {
   if (a === 'fxgo') { setTab('today', true); window.scrollTo(0, 0); todayGo(w, 'redo'); return true; }
   if (a === 'tqshow') { TODAYQ[w + ':show'] = 1; R.today(); return true; }
   if (a === 'tqrate') { rateRedo(w, Number(v)); refresh(); if (CELEB.length) celebrate(); return true; }
+  if (a === 'mqgo' || a === 'mqany') { var mL = mcqLoad(w); if (mL && !mL.loading) { var mids = mcqQueue(mL, v, a === 'mqany'); if (mids.length) mcqStart(w, mids, v); } return true; }
+  if (a === 'mqone') { var k = b.getAttribute('data-k'), oL = mcqLoad(w), oh = oL && mcqFind(oL, k); if (oh) { var oids = oh.p.items.map(function (x) { return x.id; }); MCQS = { w: w, ids: oids, i: oids.indexOf(k), title: oh.p.subj, right: 0, done: 0, res: null, pick: null, one: true }; R.mcq(); window.scrollTo(0, 0); } return true; }
+  if (a === 'mqans') { mcqAnswer(v); return true; }
+  if (a === 'mqnext') { if (MCQS) { MCQS.i++; MCQS.res = null; MCQS.pick = null; MCQS.err = ''; if (MCQS.one && MCQS.i >= MCQS.ids.length) MCQS = null; R.mcq(); window.scrollTo(0, 0); } return true; }
+  if (a === 'mqback') { MCQS = null; R.mcq(); window.scrollTo(0, 0); return true; }
+  if (a === 'mqtutor') { openChat(b.getAttribute('data-k'), false); return true; }
   if (a === 'tqclose') { delete TODAYQ[w]; delete TODAYQ[w + ':show']; R.today(); return true; }
   if (a === 'tmlen') { TM_LEN[w] = Number(v); R.today(); return true; }
   if (a === 'tmstart') { var sj = document.getElementById('tmSubj'); tmSet({ w: w, subj: sj ? sj.value : focusSubject(w), total: (TM_LEN[w] || focusTarget(w)) * 60, start: Date.now(), pausedAt: null, pausedFor: 0 }); R.today(); return true; }
