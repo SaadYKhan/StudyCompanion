@@ -636,6 +636,12 @@ try {
   const t2 = await post("/api/push/test", kid, {});
   const subsLeft = JSON.parse(execFileSync(W, ["d1", "execute", "studycompanion-db", "--local", "--json", "--command", "SELECT COUNT(*) n FROM push_subs WHERE user_id='u2'"], { stdio: "pipe" }).toString())[0].results[0].n;
   check("push: a device the push service says is gone is removed", t2.body.sent === 1 && subsLeft === 1, JSON.stringify(t2.body) + " left " + subsLeft);
+  {
+    const { answered, activeOn } = await import("../worker/push.js");
+    const v = { days: { "a:2026-12-07": { r: 30, c: 19 }, "a:2026-12-08": { z: 4 }, "a:2026-12-15": { r: 9 }, "b:2026-12-07": { r: 5 } }, satm: { "a:h": [["2026-12-09", "q1", 1, 40, "p"], ["2026-12-01", "q2", 0, 50, "p"]] }, log: [] };
+    check("weekly summary counts answers, not timer hours (cards, redo, puzzles, SAT maths; only that child and week)", answered(v, "a", "2026-12-07", "2026-12-13") === 54);
+    check("a day of puzzles or SAT maths only counts as a study day", activeOn(v, "a", "2026-12-08") && activeOn(v, "a", "2026-12-09") && !activeOn(v, "a", "2026-12-10"));
+  }
   await post("/api/push/unsubscribe", kid, { endpoint: dev_("kid").endpoint });
   check("push: after turning reminders off, nothing is sent", (await post("/api/push/test", kid, {})).body.sent === 0);
 } finally {

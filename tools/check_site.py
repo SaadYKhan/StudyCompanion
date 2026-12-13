@@ -242,8 +242,9 @@ def tabs_shown(pg):
 
 
 # In the children's layout: where each page lives (a combined page, or a tile on the Practice page).
-KID_HOME = {'fixed': 'kfix', 'qlog': 'kfix', 'marks': 'kprog', 'goals': 'kprog', 'badges': 'kprog', 'log': 'kprog', 'sat': 'kprog', 'reading': 'kprog',
+KID_HOME = {'fixed': 'kfix', 'qlog': 'kfix', 'marks': 'kprog', 'badges': 'kprog',
             'dates': 'kplan', 'roadmap': 'kplan', 'apps': 'kplan', 'profile': 'kplan', 'kset': 'kplan'}
+KID_LINKED = ('overview', 'reading', 'sat', 'log')   # not in the children's menus; reached only by a link (Today, the roadmap)
 
 
 def go(pg, tab):
@@ -251,13 +252,15 @@ def go(pg, tab):
     layout: the place in the top bar, then the tile on the Practice page; a page on a combined page is scrolled to."""
     if is_kid(pg):
         home = KID_HOME.get(tab, tab)
-        if tab == 'overview':   # not in the children's menu; reached by its link
-            pg.evaluate("location.hash = 'overview'"); pg.wait_for_timeout(120); return
+        if tab in KID_LINKED:
+            pg.evaluate("(t) => { location.hash = t; }", tab); pg.wait_for_timeout(120); return
         if tab == 'sources':
             pg.click('#tabs [data-sec="plan"]'); pg.click('#foot [data-tab="sources"]')
         else:
             pg.click(f'#tabs [data-sec][data-tabs~="{home}"]')
             if pg.locator(f'.kd-tile[data-tab="{home}"]').count():
+                if not pg.locator(f'.kd-tile[data-tab="{home}"]').is_visible() and pg.locator('#t-phub details.kd-more').count():
+                    pg.click('#t-phub details.kd-more > summary')   # less-used practice is folded under "More practice and reference"
                 pg.click(f'.kd-tile[data-tab="{home}"]')
             if home != tab and pg.locator(f'#subtabs [data-act="kjump"][data-v="{tab}"]').count():
                 pg.click(f'#subtabs [data-act="kjump"][data-v="{tab}"]')
@@ -391,6 +394,14 @@ try:
             if today == '2026-11-16':
                 # forms and toggles
                 go(pg, 'sat'); pg.wait_for_timeout(400)
+                # universities and the application timeline are on the roadmap only; the SAT page links there
+                if 'Application timeline' in pg.inner_text('#t-sat') or not pg.locator('#t-sat .sat-more button').count():
+                    fails.append('SAT page: universities and applications should be a link to the roadmap, not repeated')
+                else:
+                    pg.click('#t-sat .sat-more button'); pg.wait_for_timeout(250)
+                    if not pg.locator('#t-roadmap').is_visible() or 'From now to a decision' not in pg.inner_text('#t-roadmap'):
+                        fails.append('SAT page: the roadmap link should open the roadmap with the application plan')
+                    go(pg, 'sat'); pg.wait_for_timeout(250)
                 pg.fill('form[data-form="sat"] [name="rw"]', '640'); pg.fill('form[data-form="sat"] [name="m"]', '700')
                 pg.click('form[data-form="sat"] button[type="submit"]'); pg.wait_for_timeout(400)
                 pg.fill('form[data-form="sat"] [name="date"]', '2026-12-20')
@@ -677,11 +688,9 @@ try:
                 # The children's layout has no Big picture page: check the header and Today instead.
                 if 'MK · Year 12' in pg.inner_text('#t-today') or 'MK next' in pg.inner_text('.pf-head') or 'MK' in pg.inner_text('#tabs'):
                     fails.append('ZK view: Today or header shows MK')
-                go(pg, 'log'); pg.wait_for_timeout(200)
-                pg.fill('form[data-form="log"] [name="note"]', 'Parent logged this as ZK')
-                pg.click('form[data-form="log"] button[type="submit"]'); wait_saved(pg)
-                if not any('Parent logged this as ZK' in (r.get('note') or '') and r.get('who') == 'b' for r in store['progress']['s_zk'].get('log', [])):
-                    fails.append('ZK view: a session logged by the parent was not saved to ZK')
+                # the children's layout has no study log (the focus timer and the log were almost never used)
+                if 'log' in tabs_shown(pg) or 'goals' in tabs_shown(pg):
+                    fails.append('ZK view: the study log or Goals is still in the children\'s layout ' + str(tabs_shown(pg)))
                 pg.reload(wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
                 if 'maths' not in tabs_shown(pg) or 'alevel' in tabs_shown(pg):
                     fails.append('the chosen view did not survive a reload')
@@ -742,7 +751,7 @@ try:
             fails.extend(f'{today}: {e}' for e in errs)
             ctx.close()
 
-        # ---- goals: where MK stands against an A in each subject, and the path to the exam ----
+        # ---- targets: one set of figures (Where marks are lost) on the overview and the marks page; the targets form lives there ----
         ctx = br.new_context(viewport={'width': 1280, 'height': 900})
         pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
@@ -750,41 +759,38 @@ try:
         gst = install_api(pg, 'parent')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-26', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         go(pg, 'overview'); ov = pg.inner_text('#t-overview')
-        if "MK's goal: A in Physics, A in Chemistry, A in Maths" not in ov or pg.locator('#t-overview .gm-row').count() != 3:
-            fails.append('goals: overview summary missing')
-        figs = [x.inner_text() for x in pg.locator('#t-overview .gm-fig').all()]
-        if figs != ['+21 marks to an A', '+13 marks to an A', '+10 marks to an A']:
-            fails.append('goals: gaps to an A wrong: ' + str(figs))
-        pg.select_option('[data-act="view"]', 'a'); go(pg, 'goals'); pg.wait_for_timeout(300)
-        g = pg.inner_text('#t-goals')
-        if pg.locator('#t-goals .gp-card').count() != 3 or 'Where you stand' not in g:
-            fails.append('goals: MK view should show three path charts')
-        phys = pg.locator('#t-goals .gp-card').filter(has_text='Path to A in Physics')
-        if phys.locator('.gp-pt').count() != 3 + 7 or 'aim for about 40 on the next one' not in phys.inner_text() or '21 marks to go in about 23 weeks' not in phys.inner_text():
-            fails.append('goals: Physics path wrong: %d points; %s' % (phys.locator('.gp-pt').count(), phys.inner_text()[:300]))
-        gain = phys.locator('.gp-gain').inner_text()
-        if not ('Fluids' in gain and 'forces' in gain and 'about 11 a paper' in gain):
-            fails.append('goals: Physics "where the marks are" should lead with fluids (about 11 a paper), then forces: ' + gain[:200])
-        phys.locator('.gp-pt').first.focus(); pg.wait_for_timeout(100)
-        if not pg.locator('.sc-tip:not([hidden])').count() or '37' in pg.inner_text('.sc-tip') or 'June 2021' not in pg.inner_text('.sc-tip'):
-            fails.append('goals: focusing a point should show its tooltip (first paper, June 2021)')
-        phys.locator('.gp-table summary').click()
-        if phys.locator('.gp-table tbody tr').count() != 10:
-            fails.append('goals: table view should list 3 papers and 7 steps')
-        phys.locator('[data-act="goaltopic"]').first.click(); pg.wait_for_timeout(300)
-        if pg.evaluate("location.hash") != '#qlog' or int(pg.inner_text('#qCount').split(' ')[0]) >= 207:
-            fails.append('goals: "See the questions" did not open the question log')
-        # ZK has no goal: set one, see the path
-        pg.select_option('[data-act="view"]', 'b'); go(pg, 'goals'); pg.wait_for_timeout(300)
-        if 'No goal set yet' not in pg.inner_text('#t-goals'):
-            fails.append('goals: ZK should start with no goal')
-        pg.select_option('#t-goals select[name="g_Maths"]', '80'); pg.click('#t-goals form[data-form="goals"] button[type="submit"]'); pg.wait_for_timeout(300)
-        if pg.locator('#t-goals .gp-card').count() != 1 or '+47 marks to the goal' not in pg.inner_text('#t-goals'):
-            fails.append('goals: setting ZK a goal did not draw his path: ' + pg.inner_text('#t-goals')[:200])
+        rows = [r.inner_text().split('\t') for r in pg.locator('#t-overview .pf-table').first.locator('tbody tr').all()]
+        if 'Marks and targets' not in ov or [(r[0], r[1], r[3], r[4]) for r in rows] != [('Chemistry Unit 1', '47 / 80', 'A 60', '13'), ('Physics Unit 1', '41 / 80', 'A 58', '17'), ('Maths S1', '50 / 75', 'A 60', '10')]:
+            fails.append('targets: overview table wrong: ' + str(rows))
+        if 'Where you stand' in ov or pg.locator('#t-overview .gm-row').count():
+            fails.append('targets: the old goals summary is still on the overview')
+        pg.select_option('[data-act="view"]', 'a'); go(pg, 'marks'); pg.wait_for_timeout(300)
+        lines = [x.inner_text() for x in pg.locator('#t-marks .mk-subj .mk-line').all()]
+        if not any('Papers average 41' in l and '17 to go' in l for l in lines):
+            fails.append('targets: the marks page and the overview disagree for Physics: ' + str(lines))
+        if pg.inner_text('#t-marks .mk-goals summary') != 'Targets: Chemistry Unit 1 A · Maths S1 A · Physics Unit 1 A. Change':
+            fails.append('targets: MK summary wrong: ' + pg.inner_text('#t-marks .mk-goals summary'))
+        # ZK has no target: set one on his marks page
+        pg.select_option('[data-act="view"]', 'b'); go(pg, 'marks'); pg.wait_for_timeout(300)
+        if 'Targets: Maths none' not in pg.inner_text('#t-marks .mk-goals summary'):
+            fails.append('targets: ZK should start with no target')
+        pg.click('#t-marks .mk-goals summary')
+        pg.select_option('#t-marks select[name="g_Maths"]', '80'); pg.click('#t-marks form[data-form="goals"] button[type="submit"]'); pg.wait_for_timeout(300)
+        if 'Targets: Maths 80%' not in pg.inner_text('#t-marks .mk-goals summary') or '80% needs about 84' not in pg.inner_text('#t-marks .mk-line'):
+            fails.append('targets: setting ZK a target did not show on his marks page: ' + pg.inner_text('#t-marks .mk-line'))
         wait_saved(pg)
         if gst['progress']['s_zk'].get('goals') != {'b:Maths': {'kind': 'pct', 'target': 80}} or 'b:Maths' in json.dumps(gst['progress']['s_mk']):
-            fails.append('goals: ZK goal not saved to ZK only: ' + json.dumps(gst['progress']['s_zk'].get('goals')))
-        fails.extend('goals: ' + e for e in errs)
+            fails.append('targets: ZK target not saved to ZK only: ' + json.dumps(gst['progress']['s_zk'].get('goals')))
+        # the redo order: subjects take turns, starting with the one furthest from its target (Physics, 17 a paper)
+        pg.select_option('[data-act="view"]', 'a'); go(pg, 'today'); seen = []
+        subj_of = "(id) => { var q = window.QLOG.q.filter(function (q) { return q.p + ':' + q.q === id; })[0]; return window.QLOG.papers[q.p].subj; }"
+        for _ in range(2):   # MK's Today asks for two
+            pg.click('#t-today [data-act="tgo"][data-v="redo"]'); pg.wait_for_selector('.td-redo')
+            seen.append(pg.evaluate(subj_of, pg.get_attribute('.td-redo', 'data-k')))
+            pg.click('[data-act="tqshow"]'); pg.click('[data-act="tqrate"][data-v="1"]'); pg.wait_for_timeout(200)
+        if seen != ['Physics', 'Chemistry']:
+            fails.append('redo order: subjects should take turns, biggest gap first: ' + str(seen))
+        fails.extend('targets: ' + e for e in errs)
         ctx.close()
 
         # ---- profile and roadmap: built from each child's profile; its dates flow into Key dates ----
@@ -814,7 +820,8 @@ try:
         go(pg, 'dates'); pg.wait_for_timeout(250); d = pg.inner_text('#t-dates')
         if 'Princeton: single-choice early action deadline' not in d or 'Rutgers–NB: early action deadline' not in d or 'roadmap' not in d.lower():
             fails.append('key dates: dates from the roadmap missing')
-        if d.count('SAT: first sitting') != 1 or 'First SAT (or ACT) sitting' in d:
+        dl = pg.evaluate("Array.from(document.querySelectorAll('#t-dates > *:not(.cd-card)')).map(function (e) { return e.innerText; }).join('\\n')")   # the list, without the exam countdown above it
+        if dl.count('SAT: first sitting') != 1 or 'First SAT (or ACT) sitting' in dl:
             fails.append('key dates: the first SAT appears twice')
         go(pg, 'overview'); pg.wait_for_timeout(250)
         if 'this year on the roadmap' not in pg.inner_text('#t-overview').lower() or 'roadmap steps done' not in pg.inner_text('#t-overview').lower():
@@ -861,8 +868,10 @@ try:
             fails.append('navigation: parent should see five sections: ' + str(tabs_shown(pg)))
         pg.select_option('[data-act="view"]', 'a'); go(pg, 'today'); pg.wait_for_timeout(250)
         td = pg.inner_text('#t-today')
-        if ', MK' not in td or pg.locator('#t-today .td-tasks:not(.extra) > li').count() != 3 or 'Flashcards' not in td or 'Focus session: 45 minutes' not in td or 'day streak' not in td.lower():
-            fails.append('today: MK should see three tasks, a ring and a streak: ' + td[:300])
+        if ', MK' not in td or pg.locator('#t-today .td-tasks:not(.extra) > li').count() != 2 or 'Flashcards' not in td or 'Focus session' in td or 'day streak' not in td.lower():
+            fails.append('today: MK should see two tasks (flash cards, redo), a ring and a streak: ' + td[:300])
+        if 'Saturday' in td or 'mock' in td.lower():
+            fails.append('today: the Saturday timed-paper line should be gone (papers are sat on paper and sent for marking)')
         if pg.locator('#tabs [data-sec]').count() != 4:
             fails.append('navigation: a child sees four sections (no Family)')
         # redo a question from Today: it is saved as fixed and comes back in a week
@@ -873,8 +882,8 @@ try:
             fails.append('today: redo not saved with its next date: ' + json.dumps(sp) + json.dumps(dy))
         if '1 / 2' not in pg.inner_text('#t-today'):
             fails.append('today: redo progress should show 1 / 2')
-        # focus timer: a finished session logs itself
-        pg.click('#t-today [data-act="tgo"][data-v="focus"]'); pg.wait_for_selector('#tmLeft')
+        # focus timer: still on Today as a tool (folded); a finished session logs itself
+        open_fold(pg, 'tm'); pg.click('#t-today [data-act="tmlen"][data-v="45"]'); pg.click('#t-today [data-act="tmstart"]'); pg.wait_for_selector('#tmLeft')
         pg.evaluate("(function(){var t=JSON.parse(localStorage.getItem('sc1:timer'));t.start=Date.now()-46*60000;localStorage.setItem('sc1:timer',JSON.stringify(t));})()")
         pg.wait_for_timeout(1600); wait_saved(pg)
         lg = [r for r in hst['progress']['s_mk'].get('log', []) if r.get('note') == 'Focus timer']
@@ -887,17 +896,9 @@ try:
         go(pg, 'badges'); pg.wait_for_timeout(200); bd = pg.inner_text('#t-badges')
         if 'First step' not in bd or 'earned' not in bd.lower() or not hst['progress']['s_mk'].get('badges', {}).get('a:start'):
             fails.append('badges: first badge not earned or saved: ' + bd[:200])
-        # a timed paper feeds Goals and gets a personal-best check
-        go(pg, 'mock'); pg.select_option('form[data-form="mockstart"] [name="k"]', 'WPH11'); pg.fill('form[data-form="mockstart"] [name="label"]', 'June 2023')
-        pg.click('form[data-form="mockstart"] button[type="submit"]'); pg.wait_for_selector('#mkLeft')
-        pg.click('[data-act="mockfinish"]'); pg.fill('form[data-form="mockres"] [name="score"]', '52'); pg.click('form[data-form="mockres"] button[type="submit"]'); pg.wait_for_timeout(300); wait_saved(pg)
-        pp = [r for r in hst['progress']['s_mk'].get('papers', []) if r.get('mock')]
-        if len(pp) != 1 or pp[0]['score'] != 52 or pp[0]['code'] != 'WPH11' or 'June 2023' not in pg.inner_text('#t-mock'):
-            fails.append('mock: paper not saved: ' + json.dumps(pp))
-        go(pg, 'goals'); pg.wait_for_timeout(250)
-        phys = pg.locator('#t-goals .gp-card').filter(has_text='Path to A in Physics')
-        if phys.locator('.gp-pt').count() != 4 + 7 or '52' not in phys.inner_text():
-            fails.append('mock: the timed paper should be the 4th paper on the Physics path: %d' % phys.locator('.gp-pt').count())
+        # papers are printed, sat timed and sent for marking: no on-screen practice papers in the children's layout
+        if 'mock' in tabs_shown(pg) or pg.locator('.kd-tile[data-tab="mock"]').count():
+            fails.append('practice papers should not be offered in the children\'s layout')
         # SAT: misses by area show where the points go
         go(pg, 'sat'); pg.fill('form[data-form="sat"] [name="rw"]', '650'); pg.fill('form[data-form="sat"] [name="m"]', '700')
         pg.click('form[data-form="sat"] summary')
@@ -938,14 +939,9 @@ try:
         pg.click(f'#t-potd [data-act="potdans"][data-v="{right}"]'); pg.wait_for_timeout(250); wait_saved(pg)
         if 'Correct!' not in pg.inner_text('#t-potd') or hst['progress']['s_zk'].get('days', {}).get('b:2026-11-26', {}).get('p') != 1:
             fails.append('daily problem: correct answer not recorded')
-        go(pg, 'mock'); pg.select_option('form[data-form="mockstart"] [name="k"]', 'set'); pg.click('form[data-form="mockstart"] button[type="submit"]'); pg.wait_for_selector('.mk-qs')
-        ans = pg.evaluate("(function(){var r=JSON.parse(localStorage.getItem('sc1:mockrun')),P=window.PRACTICE.problems;return r.set.map(function(id){return [id,P.filter(function(p){return p.id===id;})[0].a];});})()")
-        for qid_, a_ in ans:
-            pg.click(f'#t-mock [data-act="qsans"][data-k="{qid_}"][data-v="{a_}"]')
-        pg.click('[data-act="qsdone"]'); pg.wait_for_timeout(300); wait_saved(pg)
-        qs = [r for r in hst['progress']['s_zk'].get('bprac', []) if r.get('kind') == 'Quick set']
-        if len(qs) != 1 or qs[0]['score'] != 10 or 'Quick set: 10 / 10' not in pg.inner_text('#t-mock') or not hst['progress']['s_zk'].get('badges', {}).get('b:set10'):
-            fails.append('quick set: perfect score not saved or badged: ' + json.dumps(qs))
+        go(pg, 'badges'); pg.wait_for_timeout(150)
+        if 'Perfect quick set' in pg.inner_text('#t-badges'):
+            fails.append('badges: the quick-set badge is out of reach without the practice papers page, so it should not be listed')
         go(pg, 'ks3'); pg.click('#t-ks3 [data-act="ks3"][data-k="n1"][data-v="2"]'); pg.wait_for_timeout(200); wait_saved(pg)
         if hst['progress']['s_zk'].get('skills', {}).get('b:ks3:n1') != 2 or '1 / 45' not in pg.inner_text('#t-ks3').replace('\n', ' '):
             fails.append('topic map: rating not saved to ZK')
@@ -966,8 +962,11 @@ try:
             fails.append('reminders: AMC 8 registration reminders missing: ' + json.dumps(rem)[:200])
         # the weekly report for parents
         pg.select_option('[data-act="view"]', ''); go(pg, 'report'); pg.wait_for_timeout(250); wr = pg.inner_text('#t-report')
-        if 'Days studied'.lower() not in wr.lower() or 'The Number Devil' not in wr or 'Quick set' not in wr or 'Physics Unit 1' not in wr or 'Reminders on this device' not in wr:
+        if 'Days studied'.lower() not in wr.lower() or 'The Number Devil' not in wr or 'Physics Unit 1' not in wr or 'Reminders on this device' not in wr:
             fails.append('weekly report: content missing: ' + wr[:300])
+        # study is counted from answers, not only the focus timer (which was almost never used)
+        if 'Study time' in wr or 'h planned' in wr or 'Work done' not in wr or '1 mistake reviewed' not in wr or '1 daily problem solved' not in wr or '0.8 h on the focus timer' not in wr:
+            fails.append('weekly report: work done should count answers (and show timer hours only as a note): ' + wr[:600])
         fails.extend('daily habit: ' + e for e in errs)
         ctx.close()
 
@@ -1419,8 +1418,8 @@ try:
                 if pg.locator('#take').is_visible() or pg.locator('#asof').is_visible() or 'Saved' not in pg.inner_text('#syncSt'):
                     fails.append(tag + 'header should be short: no exam lines or "today in Dubai" line, and a Saved mark')
                 td = pg.inner_text('#t-today').lower()
-                if pg.locator('#t-today .td-tasks:not(.extra) > li').count() != 3 or 'next date' not in td or 'coming up' in td:
-                    fails.append(tag + 'Today should lead with three tasks and one line for the next date')
+                if pg.locator('#t-today .td-tasks:not(.extra) > li').count() != 2 or 'next date' not in td or 'coming up' in td:
+                    fails.append(tag + 'Today should lead with two tasks and one line for the next date')
                 if pg.evaluate("Array.from(document.querySelectorAll('#t-today details')).some(function (d) { return d.open; })") or pg.locator('#t-today [data-keep="ck"]').count() != 1 or pg.locator('#t-today [data-keep="tm"]').count() != 1:
                     fails.append(tag + 'extras, focus timer and check-in should start folded')
                 if vw == 390 and pg.evaluate("getComputedStyle(document.getElementById('tabs')).position") != 'fixed':
@@ -1431,6 +1430,9 @@ try:
                 pg.click('#tabs [data-sec="practice"]'); pg.wait_for_timeout(150)
                 tiles = [t.get_attribute('data-tab') for t in pg.locator('#t-phub .kd-tile').all()]
                 mine, other = ('psatm', 'satm') if who == 'ZK' else ('satm', 'psatm')
+                main = [t.get_attribute('data-tab') for t in pg.locator('#t-phub .kd-tile').all() if t.is_visible()]
+                if main != (['puzzles', 'potd', 'psatm', 'kfix'] if who == 'ZK' else ['kfix', 'notes', 'satm']) or pg.locator('#t-phub details.kd-more').evaluate('d => d.open') or 'mock' in tiles:
+                    fails.append(tag + 'Practice should lead with the few things this child uses, the rest folded under More: ' + str(main))
                 if mine not in tiles or other in tiles or 'kfix' not in tiles or not pg.locator('#t-phub').is_visible() or not pg.locator('#subtabs').is_hidden():
                     fails.append(tag + 'Practice should open as tiles: ' + str(tiles))
                 if who == 'ZK' and ('notes' in tiles or 'ks3' not in tiles or 'topics' in tiles) or who == 'MK' and ('notes' not in tiles or 'ks3' in tiles or 'topics' not in tiles):
@@ -1493,17 +1495,34 @@ try:
                     pg.click('#t-qlog .ql-bar [data-act="qsubj"][data-v="all"]'); pg.wait_for_timeout(200)
                 # My progress and My plan: the pages shown one after another, each under a heading, with links to each part
                 pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(200)
-                want = ['marks', 'goals', 'badges', 'log', 'reading'] + (['sat'] if who == 'MK' else [])
+                want = ['marks', 'badges']   # targets live on the marks page; the study log, reading and SAT scores are for parents
                 shown = pg.evaluate("Array.from(document.querySelectorAll('.pf-tab:not([hidden])')).map(function (s) { return s.id.slice(2); })")
                 if sorted(shown) != sorted(want) or any(pg.locator('#kh-' + t).is_hidden() for t in want) or pg.locator('#subtabs [data-act="kjump"]').count() != len(want):
                     fails.append(tag + 'My progress should stack ' + str(want) + ', got ' + str(shown))
                 if pg.locator('#t-badges .kd-all').count() != 1 or pg.evaluate("document.querySelector('#t-badges .kd-all').open") or 'closest to earning' not in pg.inner_text('#t-badges').lower():
                     fails.append(tag + 'badges should show the nearest few, with the full set folded')
-                if pg.locator('#t-goals > .pf-over:first-child').count() and pg.locator('#t-goals > .pf-over:first-child').is_visible():
+                if pg.locator('#t-badges > .pf-over:first-child').count() and pg.locator('#t-badges > .pf-over:first-child').is_visible():
                     fails.append(tag + 'a combined page should not repeat the small label above its own heading')
                 pg.click('#tabs [data-sec="plan"]'); pg.wait_for_timeout(200)
-                if not pg.locator('#t-dates').is_visible() or not pg.locator('#t-roadmap').is_visible() or not pg.locator('#t-profile').is_visible() or (who == 'MK') != pg.locator('#t-apps').is_visible():
-                    fails.append(tag + 'My plan should show dates, roadmap, profile (and applications for MK)')
+                # My plan opens with the exams ahead; the university plan is one folded bar until opened
+                cd = pg.locator('#t-dates .cd-card')
+                exams = [r.inner_text() for r in cd.locator('tbody tr').all()]
+                if who == 'MK' and (not exams or not any('WPH11' in x or 'Physics' in x for x in exams) or not any('SAT' in x for x in exams)):
+                    fails.append(tag + 'My plan should open with MK\'s exams (AS papers and SAT sittings): ' + str(exams[:4]))
+                if who == 'ZK' and not any('AMC 8' in x for x in exams):
+                    fails.append(tag + 'My plan should open with ZK\'s competitions (AMC 8): ' + str(exams[:4]))
+                if not cd.count() or pg.evaluate("(function () { var c = document.querySelector('#t-dates .cd-card'); return c !== document.querySelector('#t-dates').firstElementChild; })()"):
+                    fails.append(tag + 'the exam countdown should be the first thing on My plan')
+                fold = pg.locator('#kfold-bar [data-act="kfold"]')
+                if not pg.locator('#t-dates').is_visible() or pg.locator('#t-roadmap').is_visible() or pg.locator('#t-profile').is_visible() or pg.locator('#t-apps').is_visible() or not fold.is_visible():
+                    fails.append(tag + 'My plan should show the dates with the university plan folded')
+                fold.click(); pg.wait_for_timeout(200)
+                if fold.get_attribute('aria-expanded') != 'true' or not pg.locator('#t-roadmap').is_visible() or not pg.locator('#t-profile').is_visible() or (who == 'MK') != pg.locator('#t-apps').is_visible():
+                    fails.append(tag + 'opening the university plan should show the roadmap, profile (and applications for MK)')
+                fold.click(); pg.wait_for_timeout(150)
+                pg.click('#subtabs [data-act="kjump"][data-v="profile"]'); pg.wait_for_timeout(200)
+                if not pg.locator('#t-profile').is_visible():
+                    fails.append(tag + 'the Profile link on My plan should open the folded university plan')
                 later = pg.locator('#t-dates details.kd-all')
                 if later.count() != 1 or later.evaluate('d => d.open') or 'Later dates' not in later.inner_text():
                     fails.append(tag + 'dates more than a year away should be folded')
@@ -1544,7 +1563,7 @@ try:
         full = [b.inner_text().strip().lower() for b in pg.locator('#tabs [data-sec]').all()]
         if is_kid(pg) or full != ['today', 'practice', 'progress', 'plan', 'family'] or not pg.locator('#take').is_visible() or 'Saved online' not in pg.inner_text('#syncSt'):
             fails.append('kid layout: the parent family view should keep the full layout: ' + str(full))
-        go(pg, 'goals'); pg.wait_for_timeout(150)
+        go(pg, 'marks'); pg.wait_for_timeout(150)
         if pg.locator('#subtabs [data-tab="badges"]').count() != 1 or pg.locator('#t-badges').is_visible():
             fails.append('kid layout: the parent view should keep pages in the row below the sections')
         pg.select_option('[data-act="view"]', 'b'); pg.wait_for_timeout(300)
@@ -1921,7 +1940,7 @@ try:
         kid = install_api(pg, 'student', 's_zk')
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-11-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         t = tabs_shown(pg)
-        if t != ['today', 'qlog', 'fixed', 'potd', 'puzzles', 'psatm', 'mock', 'maths', 'ks3', 'marks', 'goals', 'badges', 'log', 'reading', 'dates', 'roadmap', 'profile', 'sources']:
+        if t != ['today', 'qlog', 'fixed', 'potd', 'puzzles', 'psatm', 'maths', 'ks3', 'marks', 'badges', 'dates', 'roadmap', 'profile', 'sources']:
             fails.append('student ZK: wrong tabs ' + str(t))
         if pg.locator('[data-act="view"]').count():
             fails.append('student ZK: should not have the view switcher')
@@ -1939,9 +1958,6 @@ try:
         go(pg, 'maths'); pg.wait_for_timeout(200)
         if 'Old AMC practice' not in pg.inner_text('#t-maths'):
             fails.append('student ZK: own practice paper missing')
-        go(pg, 'log'); pg.wait_for_timeout(200)
-        if 'ZK old session' not in pg.inner_text('#t-log') or 'MK old session' in pg.inner_text('#t-log'):
-            fails.append('student ZK: study log shows the wrong child')
         go(pg, 'qlog'); pg.wait_for_timeout(200)
         if 'of 39 questions' not in pg.inner_text('#qCount'):
             fails.append('student ZK: question log wrong: ' + pg.inner_text('#qCount'))

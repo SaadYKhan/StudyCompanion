@@ -340,6 +340,17 @@ a:hover { color: var(--pf-ivory); }
 .sm-sklist .t small { color: var(--pf-steel); font-size: 13px; }
 .sm-sklist .b { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .sm-skdone { margin: 6px 0 0; }
+/* My plan: the exam countdown, and the folded university plan */
+.cd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.cd-head h2 { margin: 0 0 4px; }
+.cd-big { text-align: right; } .cd-big b { display: block; font-family: var(--font-serif); font-size: 40px; line-height: 1; color: var(--pf-gold-hi); font-weight: 400; }
+.cd-big span { font-size: 13px; color: var(--pf-steel); }
+.cd-table td small { display: block; color: var(--pf-steel); font-size: 13px; }
+.kd-fold { margin: var(--cds-gap-md) 0; }
+.kd-foldbtn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--pf-ivory); cursor: pointer; background: var(--pf-card); border: 1px solid var(--pf-line); border-radius: var(--pf-radius, 12px); padding: 16px 18px; }
+.kd-foldbtn:hover, .kd-foldbtn:focus-visible { border-color: var(--pf-gold-lo); }
+.kd-foldbtn b { display: block; font-size: 17px; font-weight: 500; } .kd-foldbtn > span > span { font-size: 14px; color: var(--pf-steel-2); }
+.kd-foldbtn i { font-style: normal; color: var(--pf-gold-hi); font-size: 14.5px; white-space: nowrap; }
 /* Family page: tutor use and cost, marks won back */
 .fu-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .fu-top h2 { margin: 0; }
@@ -695,7 +706,6 @@ body.kid .pf-head h1 { font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem); }
 .kd-h { scroll-margin-top: 14px; margin-bottom: calc(-1 * var(--cds-gap-sm)); }
 .kd-h h2 { display: flex; align-items: center; gap: .9rem; margin: var(--cds-gap-sm) 0 0; font-family: var(--font-serif); font-weight: 400; font-size: var(--fs-6); line-height: 1.2; color: var(--pf-ivory); }
 .kd-h h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--pf-gold-lo), rgba(138,106,40,0) 85%); }
-.kd-intro .pf-note { margin: 0; }
 .kd-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 12px; }
 .kd-tile { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: var(--pf-ivory); cursor: pointer; background: var(--pf-card);
   border: 1px solid var(--pf-line); border-radius: var(--pf-radius); padding: 16px 18px 14px; box-shadow: var(--pf-shadow-card); transition: border-color .15s; }
@@ -705,6 +715,11 @@ body.kid .pf-head h1 { font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem); }
 .kd-tile em { margin-top: auto; padding-top: 6px; font-style: normal; font-size: 14.5px; color: var(--pf-steel); }
 .kd-tile em.due { color: var(--pf-gold-hi); }
 .kd-tile em.ok { color: var(--pf-ok); }
+.kd-more { margin-top: var(--cds-gap-md); }
+.kd-more > summary { cursor: pointer; padding: 10px 2px; color: var(--pf-gold-hi); font-size: 15px; }
+.kd-more > summary span { display: block; margin-top: 2px; color: var(--pf-steel); font-size: 13.5px; }
+.kd-tiles.sm { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); margin-top: 6px; }
+.kd-tile.sm { padding-top: 12px; padding-bottom: 12px; } .kd-tile.sm b { font-size: 15.5px; } .kd-tile.sm span { font-size: 13.5px; }
 .td-more { margin-top: 10px; border-top: 1px solid var(--pf-line); }
 .td-more > summary, .td-fold > summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; cursor: pointer; list-style: none; }
 .td-more > summary::-webkit-details-marker, .td-fold > summary::-webkit-details-marker { display: none; }
@@ -852,22 +867,6 @@ body.kid .pf-head h1 { font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem); }
 .ch-transcript { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; padding: 10px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius); }
 @media (max-width: 600px) { .sc-chat { border-left: 0; } }
 @media print { .sc-chat { display: none !important; } }
-/* Goals: grade-band meters and the path charts */
-.gm-card .pf-ch { align-items: flex-start; }
-.gm-row { margin: 14px 0 4px; }
-.gm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
-.gm-name { color: var(--pf-ivory); font-size: 15.5px; font-weight: 500; }
-.gm-fig { font-size: 14.5px; color: var(--pf-steel-2); white-space: nowrap; }
-.gm-fig b { color: var(--pf-gold-hi); font-size: 17px; font-weight: 600; }
-.gm-track { position: relative; height: 18px; margin-bottom: 16px; }
-.gm-end { position: absolute; top: 21px; font-size: 13px; color: var(--pf-steel); }
-.gm-end.lo { left: 0; } .gm-end.hi { right: 0; }
-.gm-bands { display: flex; height: 100%; border-radius: 9px; overflow: hidden; background: var(--pf-line); }
-.gm-seg { height: 100%; font-size: 13px; font-weight: 600; line-height: 18px; text-align: center; }
-.gm-bands .band + .band { box-shadow: inset 2px 0 0 var(--pf-card); }
-.gm-now { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--pf-ivory); box-shadow: 0 0 0 2px var(--pf-card); }
-.gm-prev { position: absolute; top: 25px; width: 8px; height: 8px; margin: 0 0 0 -4px; border-radius: 50%; background: var(--pf-card); box-shadow: 0 0 0 2px var(--pf-steel); }
-.gm-sub { margin-top: 6px; font-size: 13px; color: var(--pf-steel); }
 .gm-edit { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--pf-line); }
 /* sections and sub-pages */
 .sc-secs { gap: 4px; }
@@ -1154,29 +1153,6 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
 .pr-uni label { min-width: 0; }
 @media (max-width: 1000px) { .pr-uni { grid-template-columns: 1.3fr 1.2fr 1fr; } }
 @media (max-width: 760px) { .pr-uni { grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-bottom: 1px solid var(--pf-line); } }
-.gp-grid { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-.gp-svg { display: block; width: 100%; height: auto; margin: 4px 0; overflow: visible; }
-.gp-ax { fill: var(--pf-steel); font-size: 13px; }
-.gp-ax.ex { fill: var(--pf-gold-hi); font-weight: 600; }
-.gp-ref { fill: var(--pf-table-head); font-size: 13px; }
-.gp-val { fill: var(--pf-ivory); font-size: 14.5px; font-weight: 600; }
-.gp-pt { outline: none; }
-.gp-pt:focus circle:last-child { stroke: var(--pf-gold-hi); }
-.gp-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 4px; font-size: 13px; color: var(--pf-steel-2); }
-.gp-legend .ln { display: inline-block; width: 18px; height: 2px; margin-right: 6px; vertical-align: middle; border-radius: 1px; }
-.gp-legend .ln.dash { background: repeating-linear-gradient(90deg, #7186ad 0 5px, transparent 5px 9px); }
-.gp-say { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--pf-steel-2); }
-.gp-say b { color: var(--pf-ivory); }
-.gp-gain { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--pf-line); }
-.gp-h { margin-bottom: 6px; font-size: 13px; color: var(--pf-gold-hi); }
-.gp-gain ul { list-style: none; margin: 0; padding: 0; }
-.gp-gain li { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--pf-line); font-size: 14.5px; color: var(--pf-ivory); }
-.gp-gain li span:first-child { flex: 1; }
-.gp-l { color: var(--pf-steel); font-size: 13px; white-space: nowrap; }
-.gp-table { margin-top: 10px; font-size: 14.5px; }
-.gp-table summary { cursor: pointer; color: var(--pf-gold-hi); }
-.sc-tip { position: absolute; z-index: 70; max-width: 260px; padding: 6px 9px; font-size: 13px; color: var(--pf-ivory); background: var(--pf-popover); border: 1px solid var(--pf-popover-border); border-radius: var(--pf-radius); pointer-events: none; box-shadow: var(--pf-shadow-popover); }
-.sc-tip[hidden] { display: none; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
 <meta name="theme-color" content="#0a1631">
@@ -1208,7 +1184,6 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-sources" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-family" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-marks" role="tabpanel" hidden></section>
-  <section class="pf-tab" id="t-goals" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-profile" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-roadmap" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-today" role="tabpanel" hidden></section>
@@ -1488,19 +1463,19 @@ function rHead() {
 
 /* ---------- tabs ---------- */
 var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
-  ['marks', 'Where marks are lost'], ['goals', 'Goals'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
+  ['marks', 'Where marks are lost'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
   ['report', 'Weekly report'], ['family', 'Family'], ['phub', 'Practice'], ['kset', 'Reminders'], ['topics', 'Topics']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
 var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'topics', 'formulas']],
-  ['progress', 'Progress', ['marks', 'goals', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
+  ['progress', 'Progress', ['marks', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
 /* The children's layout (a child signed in, or a parent viewing "exactly what X sees"): four places instead of five
    sections and twenty pages. Practice opens as a set of tiles; pages that belong together are shown one after
    another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
-var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'formulas']],
+var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
-var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['marks', 'goals', 'badges', 'log', 'sat', 'reading'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
+var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['marks', 'badges'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
 var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
   log: 'Study time', dates: 'Dates', sat: 'SAT scores', reading: 'Reading', maths: 'Competitions', alevel: 'AS exams', topics: 'AS and A level topics', puzzles: 'Brain puzzles', sources: 'Where the dates come from' };
 function kidUI() { return !!(VIEW && ACCT && ACCT.linked); }
@@ -1514,6 +1489,7 @@ var R = {};
 Object.keys(KCOMBO).forEach(function (c) { R[c] = function () { comboShown(c).forEach(function (t) { R[t](); }); }; });
 function setTab(id, push) {
   var kid = kidUI(), anchor = null, c;
+  if (id === 'goals') id = 'marks';   // Goals is now part of Where marks are lost
   if (kid) { for (c in KCOMBO) if (KCOMBO[c].indexOf(id) >= 0) { anchor = id; id = c; break; } }
   else if (KCOMBO[id]) id = KCOMBO[id][0];
   if (!R[id] || !tabAllowed(id)) id = defaultTab();
@@ -1527,12 +1503,25 @@ function setTab(id, push) {
     sub.hidden = st.length < 2;
   }
   TABS.forEach(function (t) { document.getElementById('t-' + t[0]).hidden = show.indexOf(t[0]) < 0; });
-  pageHeads(id, show);
+  if (kid && anchor && KFOLD[id] && KFOLD[id].tabs.indexOf(anchor) >= 0) KEEP[KFOLD[id].k] = true;   // a link to the roadmap or profile opens the fold
+  pageHeads(id, show); applyFold(id, show);
   R[id]();
   if (anchor && anchor !== show[0]) setTimeout(function () { var h = document.getElementById('kh-' + anchor); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }, 0);
   if (push) { try { history.replaceState(null, '', location.pathname + location.search + '#' + (anchor || id)); } catch (e) { /* sandboxed */ } }
 }
 // The row under the four places: a way back to the Practice tiles, and on a combined page a link to each part of it.
+// Parts of a combined page that stay folded until opened (children only): one bar stands in for them.
+var KFOLD = { kplan: { k: 'uniplan', tabs: ['roadmap', 'apps', 'profile'], t: 'University plan', s: 'The roadmap to university, applications and your profile' } };
+function applyFold(id, show) {
+  var F = kidUI() && KFOLD[id], bar = document.getElementById('kfold-bar');
+  var tabs = F ? F.tabs.filter(function (t) { return show.indexOf(t) >= 0; }) : [];
+  if (!tabs.length) { if (bar) bar.hidden = true; return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'kfold-bar'; bar.className = 'kd-fold'; }
+  var head = document.getElementById('kh-' + tabs[0]); head.parentNode.insertBefore(bar, head);
+  var open = !!KEEP[F.k]; bar.hidden = false;
+  bar.innerHTML = '<button class="kd-foldbtn" data-act="kfold" data-v="' + id + '" aria-expanded="' + open + '"><span><b>' + esc(F.t) + '</b><span>' + esc(F.s) + '</span></span><i aria-hidden="true">' + (open ? 'Close' : 'Open') + '</i></button>';
+  tabs.forEach(function (t) { document.getElementById('kh-' + t).hidden = !open; document.getElementById('t-' + t).hidden = !open; });
+}
 function kidSubHtml(id, sec, show) {
   var h = '';
   if (sec[0] === 'practice' && id !== 'phub') h += '<button class="kd-back" data-act="tab" data-tab="phub">← All practice</button>';
@@ -1570,8 +1559,8 @@ R.overview = function () {
   }).filter(function (x) { return x && !isPast(x.e) && (x.c.id === 'asfirst' ? canSee('a') : (x.e.who || []).some(canSee)); }).slice(0, 4);
   var html = '<div class="pf-over">Countdown</div><div class="pf-kpis">' +
     tiles.map(function (x) { return countKpi(x.c.l, x.e.d, x.s, x.e.end); }).join('') + '</div>';
-  var gs = kids().map(goalsSummaryHtml).join('');
-  if (gs) html += '<div class="pf-over">Goals</div>' + gs;
+  var gs = kids().map(marksSummaryHtml).join('');
+  if (gs) html += '<div class="pf-over">Marks and targets</div><div class="pf-grid">' + gs + '</div>';
   html += focusHtml();
   html += '<div class="pf-over">Coming up</div><div class="pf-grid">';
   kids().forEach(function (w) {
@@ -2119,11 +2108,11 @@ function mkName(w, sj) { return gradeable(w, sj) && MK_NAME[sj] ? MK_NAME[sj] : 
 function mkAim(T0) { return /^[A-E]$/.test(T0.lab) ? (/^[AE]$/.test(T0.lab) ? 'an ' : 'a ') + T0.lab : T0.lab; }
 function mkNum(v) { return v == null ? '—' : String(Math.round(v)); }
 function mkPer(v) { return v >= 9.95 ? String(Math.round(v)) : String(Math.round(v * 10) / 10); }
-// The mark to aim for: the subject's goal (grade A unless another grade or a percentage is set on the Goals page).
+// The mark to aim for: the subject's goal (grade A unless another grade or a percentage is set under Targets on this page).
 function mkTarget(w, sj, papers) {
   var g = goalsFor(w)[sj], ref = gradeable(w, sj) ? gradeRef(sj) : null;
   if (ref && (!g || g.kind === 'grade')) { var gr = g ? g.target : 'A'; if (ref[gr] != null) return { v: ref[gr], max: ref.max, lab: gr, note: ref.note }; }
-  if (g && g.kind === 'pct' && papers.length) { var mx = papers[papers.length - 1].x; return { v: Math.round(g.target / 100 * mx), max: mx, lab: g.target + '%', note: 'the goal on the Goals page' }; }
+  if (g && g.kind === 'pct' && papers.length) { var mx = papers[papers.length - 1].x; return { v: Math.round(g.target / 100 * mx), max: mx, lab: g.target + '%', note: 'the target set on this page' }; }
   return null;
 }
 function mkModel(w) {
@@ -2269,6 +2258,19 @@ function mkWhyHtml(S) {
     rows.map(function (r) { return '<li><div class="mk-pt"><b>' + esc(QL.why[r.k] || r.k) + '</b><span class="mk-pv">' + mkPer(r.m / per) + ' a paper</span></div><div class="mk-pd">' + esc(MK_WHY[r.k] || '') + '</div></li>'; }).join('') +
     '</ul><p class="pf-note" style="margin-bottom:0">Marks not yet won back by practice, by the main reason each was lost.</p></details>';
 }
+function mkGoalsHtml(w) {
+  var g = goalsFor(w), subs = goalSubjects(w); if (!subs.length) return '';
+  var cur = subs.map(function (sj) { var x = g[sj]; return mkName(w, sj) + ' ' + (x ? (x.kind === 'grade' ? x.target : x.target + '%') : gradeable(w, sj) ? 'A' : 'none'); }).join(' · ');
+  return '<details class="mk-more mk-goals" data-keep="mkg:' + w + '"' + (KEEP['mkg:' + w] ? ' open' : '') + '><summary>Targets: ' + esc(cur) + '. Change</summary>' +
+    '<p class="pf-note">Grade targets use recent Pearson grade boundaries; other subjects use a percentage.</p>' + goalForm(w) + '</details>';
+}
+// One card per child for the parent's overview: the same figures as Where marks are lost.
+function marksSummaryHtml(w) {
+  var M = mkModel(w).filter(function (S) { return S.papers.length; }); if (!M.length) return '';
+  return '<div class="pf-card"><div class="pf-ch"><h2>' + esc(kidName(w)) + '</h2><button class="pf-btn ghost" data-act="fumarks" data-w="' + w + '">Where marks are lost</button></div><div class="pf-tw"><table class="pf-table"><thead><tr><th>Subject</th><th class="r">Papers average</th><th class="r">With practice wins</th><th class="r">Target</th><th class="r">To go a paper</th></tr></thead><tbody>' +
+    M.map(function (S) { return '<tr><td>' + esc(S.name) + '</td><td class="r">' + mkNum(S.now) + ' / ' + S.max + '</td><td class="r">' + mkNum(S.withP) + '</td><td class="r nw">' + (S.target ? esc(S.target.lab) + ' ' + S.target.v : '—') + '</td><td class="r">' +
+      (S.gap == null ? '—' : S.gap > 0.5 ? '<span class="warn">' + mkPer(S.gap) + '</span>' : '<span class="pos">reached</span>') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+}
 function mkSubjectHtml(S) {
   var kid = kidUI(), k = S.w + ':' + S.subj, T0 = S.target, h = '<div class="pf-card mk-subj" id="mk-' + esc(S.w + '-' + S.subj) + '">';
   h += '<div class="mk-head"><h2>' + esc(S.name) + '</h2><p class="mk-line">' + (S.papers.length
@@ -2298,9 +2300,10 @@ R.marks = function () {
           '<td class="r nw">' + (S.target ? esc(S.target.lab) + ' ' + S.target.v : '—') + '</td><td class="r">' + (S.gap == null ? '—' : S.gap > 0.5 ? '<span class="warn">' + mkPer(S.gap) + '</span>' : '<span class="pos">0</span>') + '</td><td class="mk-gbar">' + mkBar(S) + '</td></tr>'; }).join('') +
         '</tbody></table></div>' + MK_KEY + '</div>';
     } else h += MK_KEY;
+    h += mkGoalsHtml(w);
     h += M.map(mkSubjectHtml).join('');
   });
-  h += '<p class="pf-note mk-how">How this works: lost marks come from the marked papers, question by question. A question counts as <b>won back by practice</b> when a similar practice question gets full marks; that is the only kind added to the chart. Questions marked <b>Got it</b> without one are shown apart until a practice question proves them. Targets use recent Pearson grade boundaries (the Goals page sets a different grade). Marks a paper are estimates: they assume the next papers test each topic about as much as the marked ones did.' + (kid ? '' : ' Each question in the question log also shows how it was won back.') + '</p>';
+  h += '<p class="pf-note mk-how">How this works: lost marks come from the marked papers, question by question. A question counts as <b>won back by practice</b> when a similar practice question gets full marks; that is the only kind added to the chart. Questions marked <b>Got it</b> without one are shown apart until a practice question proves them. Targets use recent Pearson grade boundaries; change them under Targets. Marks a paper are estimates: they assume the next papers test each topic about as much as the marked ones did.' + (kid ? '' : ' Each question in the question log also shows how it was won back.') + '</p>';
   el.innerHTML = h;
   mkHover(el);
 };
@@ -2312,11 +2315,24 @@ R.fixed = function () {
 };
 
 /* ---------- Key dates ---------- */
+// The exams and competitions a child is sitting, nearest first: the top of My plan.
+function countdownList(w) {
+  return upcoming(w, function (e) { return e.paper || (e.cat === 'sat' && /sitting/i.test(e.t) && e.st === 'confirmed') || (e.cat === 'comp' && !/deadline|registration/i.test(e.t)); })
+    .filter(function (e) { return daysTo(first(e)) <= 240; }).slice(0, 12);
+}
+function countdownHtml(w) {
+  var L = countdownList(w); if (!L.length) return '';
+  var n = L[0], dn = daysTo(first(n));
+  return '<div class="pf-card cd-card"><div class="cd-head"><div><h2>Your exams</h2><p class="pf-note">Next: ' + esc(n.t) + ', ' + esc(fmtRange(n.d, n.end)) + '.</p></div>' +
+    '<div class="cd-big"><b>' + dn + '</b><span>day' + (dn === 1 ? '' : 's') + ' to go</span></div></div><div class="pf-tw"><table class="pf-table cd-table"><tbody>' +
+    L.map(function (e) { var d = daysTo(first(e)); return '<tr><td class="nw">' + esc(dow(first(e)).slice(0, 3) + ' ' + fmtRange(e.d, e.end)) + '</td><td>' + esc(e.t) + (e.st === 'expected' ? ' <span class="pf-badge warn">Expected</span>' : '') +
+      (e.note ? '<small>' + esc(e.note) + '</small>' : '') + '</td><td class="r nw">' + (d <= 0 ? 'now' : 'in ' + d + ' day' + (d === 1 ? '' : 's')) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+}
 R.dates = function () {
   var el = document.getElementById('t-dates');
   var who = VIEW || sget('dwho', 'all'), cat = sget('dcat', 'all'), past = sget('dpast', false);
   var ev = events().filter(function (e) { return (who === 'all' || e.who.indexOf(who) >= 0) && (cat === 'all' || e.cat === cat) && (past || !isPast(e)); });
-  var html = '<div class="pf-card"><div class="pf-ch"><div><h2>Key dates</h2><p class="pf-note">Every exam, test and deadline for ' + (VIEW ? esc(D.students[VIEW].label) : 'both students') + '. ' +
+  var html = (kidUI() ? countdownHtml(kids()[0]) : '') + '<div class="pf-card"><div class="pf-ch"><div><h2>Key dates</h2><p class="pf-note">Every exam, test and deadline for ' + (VIEW ? esc(D.students[VIEW].label) : 'both students') + '. ' +
     '<span class="pf-badge warn">Expected</span> marks dates that follow the usual pattern and are not yet published.</p></div>' +
     '<button class="pf-btn ghost" data-act="ics">Add to calendar (.ics)</button></div>' +
     '<div class="sc-form" style="margin-top:0">' + (VIEW ? '' : '<span class="pf-seg" role="group" aria-label="Student">' +
@@ -2996,15 +3012,7 @@ R.sat = function () {
       sat.slice().reverse().map(function (s) { return '<tr><td class="nw">' + fmt(s.date) + '</td><td>' + (s.kind === 'official' ? '<span class="pf-badge gold">Official</span>' : 'Practice') + '</td><td class="r">' + s.rw + '</td><td class="r">' + s.m + '</td><td class="r strong">' + (s.rw + s.m) + '</td><td class="r"><button class="pf-x" data-act="del" data-k="sat" data-id="' + s.id + '" aria-label="Delete">✕</button></td></tr>'; }).join('') +
       '</tbody></table></div>' : '<div class="pf-empty">Start with one full Bluebook practice test and log it here as the baseline.</div>') + '</div></div>';
 
-  var PA = pathFor('a');
-  html += '<div class="pf-over">Universities</div>' + (PA && PA.unis.length ? '<div class="pf-grid">' + PA.unis.map(function (u) { return uniCard(PA, u); }).join('') + '</div>' :
-    '<div class="pf-card"><h2>No target universities yet</h2><p class="pf-note">Add them to the profile to see their testing policy and deadlines here.</p><button class="pf-btn" data-act="tab" data-tab="profile">Open the profile</button></div>');
-
-  var apps = events().filter(function (e) { return e.who.indexOf('a') >= 0 && e.cat === 'apply'; });
-  var ideas = (PA ? PA.ints : []).filter(function (I) { return I.ideas; });
-  html += '<div class="pf-over">Application timeline</div><div class="pf-grid wide"><div class="pf-card"><h2>From now to a decision</h2><p class="pf-note">US applications go in during Year 13, before A2 exams. AS results, predicted grades, the SAT and teacher letters carry the application. These dates follow the profile; the full year-by-year list is on the Roadmap tab.</p>' +
-    (apps.length ? '<ul class="sc-evs">' + apps.map(function (e) { return evRow(e, { src: true }); }).join('') + '</ul>' : '<div class="pf-empty">Application dates appear here once the profile has target universities.</div>') + '</div>' +
-    ideas.map(function (I) { return '<div class="pf-card"><h2>Building a profile in ' + esc(I.n.toLowerCase()) + '</h2><p class="pf-note">Admissions readers look for sustained, genuine interest. Two or three of these done well beat a long list.</p>' + linkList(I.ideas) + '</div>'; }).join('') + '</div>';
+  html += '<p class="pf-note sat-more">Target universities, the application timeline and ideas for building a profile are on the <button class="sc-qlink" data-act="tab" data-tab="roadmap">Roadmap</button>.</p>';
   el.innerHTML = html;
 
   var pr = sat.filter(function (s) { return s.kind !== 'official'; }).map(function (s) { return { x: s.date, y: s.rw + s.m, s: s }; });
@@ -3259,7 +3267,7 @@ var TAB_WHO = { alevel: 'a', topics: 'a', notes: 'a', sat: 'a', satm: 'a', psatm
 
 function kids() { if (VIEW) return [VIEW]; return ['a', 'b'].filter(function (w) { return !ACCT || STU[w]; }); }
 function canSee(w) { return kids().indexOf(w) >= 0; }
-function tabAllowed(id) { if (id === 'phub' || KCOMBO[id]) return kidUI(); if (id === 'kset') return kidUI() && (PUSH.state === 'on' || PUSH.state === 'blocked'); if (id === 'family' || id === 'report') return IS_PARENT && !VIEW; if (id === 'apps') return kids().some(appsAllowed); if (id === 'mock') return kids().length === 1; return !TAB_WHO[id] || canSee(TAB_WHO[id]); }
+function tabAllowed(id) { if (id === 'phub' || KCOMBO[id]) return kidUI(); if (id === 'kset') return kidUI() && (PUSH.state === 'on' || PUSH.state === 'blocked'); if (id === 'family' || id === 'report') return IS_PARENT && !VIEW; if (id === 'apps') return kids().some(appsAllowed); if (id === 'mock') return kids().length === 1 && !kidUI(); /* children sit papers on paper and send them for marking */ return !TAB_WHO[id] || canSee(TAB_WHO[id]); }
 function logWho() { if (VIEW) return VIEW; var w = sget('logwho', 'a'); return canSee(w) ? w : (kids()[0] || 'a'); }
 function renderTabs() {
   document.body.classList.toggle('kid', kidUI());
@@ -3684,7 +3692,8 @@ function pracLoad(w) {
   }
   return L;
 }
-function pracRerender() { var mk = document.getElementById('t-marks'); if (mk && !mk.hidden && R.marks) R.marks(); famRerender(); var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
+function pracRerender() { var mk = document.getElementById('t-marks'); if (mk && !mk.hidden && R.marks) R.marks(); famRerender();
+  ['today', 'overview', 'report'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
 // The child's own results on practice questions from one mistake (a parent trying one out does not count).
 function pracFor(q) {
   var L = pracList(qWho(q)); if (!L) return null;
@@ -3953,7 +3962,6 @@ var BAND = { D: '#6b5629', C: '#8a6d33', B: '#ab8a40', A: '#d0a956' };   // one-
 var BAND_INK = { D: '#f5f0e5', C: '#f5f0e5', B: '#0a1631', A: '#0a1631' };
 var C_ACTUAL = '#bf9746', C_PLAN = '#7186ad';
 var GOAL_SUBJ = { Physics: 'WPH11', Chemistry: 'WCH11', Maths: 'WST01' };
-var GOALOPEN = {};
 
 function avgOf(list, k) { var v = list.map(function (b) { return b[k]; }).filter(function (x) { return x != null; }); return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; }
 // Grade boundaries to aim at: recent series only (June 2022 was graded generously and is left out).
@@ -3996,167 +4004,18 @@ function goalSubjects(w) {
 }
 function gradeOf(v, r) { for (var i = 0; i < GRADES.length; i++) if (r[GRADES[i]] != null && v >= r[GRADES[i]]) return GRADES[i]; return 'below ' + GRADES.filter(function (g) { return r[g] != null; }).pop(); }
 // Everything a goal needs: the yardstick, the attempts, the gap and the plan to the exam.
-function goalModel(w, subj, goal) {
-  var at = attempts(w, subj); if (!at.length) return null;
-  var last = at[at.length - 1], r = goal.kind === 'grade' && gradeable(w, subj) ? gradeRef(subj) : null;
-  if (goal.kind === 'grade' && !r) return null;
-  var max = r ? r.max : last.x, aim = r ? r[goal.target] : Math.round(goal.target / 100 * max);
-  if (aim == null) return null;
-  var m = { w: w, subj: subj, goal: goal, at: at, last: last, ref: r, max: max, aim: aim, gap: Math.max(0, aim - last.m), plan: [] };
-  if (r && r.exam && daysTo(r.exam) > 0) {
-    var days = daysTo(r.exam), n = Math.max(1, Math.min(8, Math.floor(days / 21)));
-    for (var i = 1; i <= n; i++) {
-      var d = i === n ? r.exam : addDays(TODAY, 21 * i);
-      m.plan.push({ d: d, v: Math.round(last.m + (Math.max(aim, last.m) - last.m) * i / n), exam: i === n });
-    }
-    m.weeks = Math.max(1, Math.round(days / 7));
-  }
-  return m;
-}
-// Grade goals only where the papers are the IAL units we have boundaries for.
 function gradeable(w, subj) { return Object.keys(QL.papers).some(function (k) { var p = QL.papers[k]; return p.who === w && p.subj === subj && GOAL_SUBJ[subj] && p.unit === GOAL_SUBJ[subj]; }); }
 function kidName(w) { return (STU[w] && STU[w].name) || (D.students[w] ? D.students[w].label.split(' · ')[0] : w); }
-function goalLabel(subj, goal) { return goal.kind === 'grade' ? goal.target + ' in ' + subj : goal.target + '% in ' + subj; }
-
-/* the meter: grade bands as a track, her latest score as the marker */
-function meterRow(m) {
-  var r = m.ref, max = m.max, lowBand = r ? Math.min.apply(null, GRADES.map(function (g) { return r[g]; }).filter(function (v) { return v != null; })) : m.aim;
-  var lo = Math.max(0, Math.floor((Math.min(lowBand, Math.min.apply(null, m.at.map(function (a) { return a.m; }))) - 0.12 * max) / 10) * 10);
-  var pct = function (v) { return Math.max(0, Math.min(100, 100 * (v - lo) / (max - lo))); };
-  var segs = '', from = lo;
-  if (r) {
-    GRADES.slice().reverse().forEach(function (g) {
-      if (r[g] == null) return;
-      if (r[g] > from) segs += '<span class="gm-seg" style="width:' + (pct(r[g]) - pct(from)) + '%"></span>';
-      var nextG = GRADES[GRADES.indexOf(g) - 1], to = nextG ? r[nextG] : max;
-      segs += '<span class="gm-seg band" style="width:' + (pct(to) - pct(r[g])) + '%;background:' + BAND[g] + ';color:' + BAND_INK[g] + '" title="' + g + ': ' + r[g] + (nextG ? '–' + (to - 1) : '+') + ' marks">' + (pct(to) - pct(r[g]) > 5 ? g : '') + '</span>';
-      from = to;
-    });
-  } else {
-    segs = '<span class="gm-seg" style="width:' + pct(m.aim) + '%"></span><span class="gm-seg band" style="width:' + (100 - pct(m.aim)) + '%;background:' + BAND.A + ';color:' + BAND_INK.A + '">' + (100 - pct(m.aim) > 12 ? 'Goal' : '') + '</span>';
-  }
-  var earlier = m.at.slice(0, -1).map(function (a) { return '<span class="gm-prev" style="left:' + pct(a.m) + '%" title="' + esc(a.label) + ': ' + a.m + ' / ' + a.x + '"></span>'; }).join('');
-  var done = m.last.m >= m.aim;
-  return '<div class="gm-row"><div class="gm-top"><span class="gm-name">' + esc(goalLabel(m.subj, m.goal)) + '</span>' +
-    '<span class="gm-fig">' + (done ? '<span class="pf-badge ok">Reached</span>' : '<b>+' + m.gap + '</b> marks to ' + esc(m.goal.kind === 'grade' ? 'an ' + m.goal.target : 'the goal')) + '</span></div>' +
-    '<div class="gm-track" role="img" aria-label="' + esc(m.subj + ': latest ' + m.last.m + ' out of ' + m.max + '; goal ' + m.aim + '; ' + (done ? 'reached' : m.gap + ' marks to go')) + '"><span class="gm-bands">' + segs + '</span>' + earlier +
-    '<span class="gm-now" style="left:' + pct(m.last.m) + '%" title="Latest: ' + esc(m.last.label) + ', ' + m.last.m + ' / ' + m.last.x + '"></span>' +
-    '<span class="gm-end lo">' + lo + '</span><span class="gm-end hi">' + max + '</span></div>' +
-    '<div class="gm-sub">Latest ' + m.last.m + ' / ' + m.last.x + ' on the ' + esc(m.last.short) + ' paper' + (m.at.length > 1 ? ', after ' + listAnd(m.at.slice(0, -1).map(function (a) { return String(a.m); })) : '') +
-    '<br>Goal ' + m.aim + (m.ref ? ': ' + (m.ref.B != null && m.goal.target === 'A' ? 'B from ' + m.ref.B + ', ' : '') + 'A from ' + m.ref.A : '') + '</div></div>';
-}
-
-/* the path: papers so far (gold), then the steps to the goal by the exam (dashed grey) */
-function pathChart(m) {
-  var W = 400, H = 230, L = 28, Rm = 60, T = 14, B = 34, iw = W - L - Rm, ih = H - T - B;
-  var pts = m.at.map(function (a) { return { v: a.m, lab: a.short, tip: a.label + ': ' + a.m + ' / ' + a.x, past: true }; })
-    .concat(m.plan.map(function (p) { return { v: p.v, lab: p.exam ? 'Exam' : fmtS(p.d), tip: (p.exam ? 'Exam, ' + fmt(p.d) : 'Paper around ' + fmt(p.d)) + ': aim for ' + p.v, past: false, exam: p.exam }; }));
-  var vals = pts.map(function (p) { return p.v; }).concat([m.aim], m.ref && m.ref.B != null && m.goal.target === 'A' ? [m.ref.B] : []);
-  var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 8) / 10) * 10), step = m.max - lo > 50 ? 20 : 10;
-  var n = pts.length, X = function (i) { return L + (n === 1 ? iw / 2 : iw * i / (n - 1)); }, Y = function (v) { return T + ih - ih * (v - lo) / (m.max - lo); };
-  var s = '<svg class="gp-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc('Path to ' + goalLabel(m.subj, m.goal) + ': papers so far ' + m.at.map(function (a) { return a.m; }).join(', ') + ' out of ' + m.max + '; goal ' + m.aim + (m.ref && m.ref.exam ? ' by ' + fmt(m.ref.exam) : '')) + '">';
-  for (var v = lo; v <= m.max; v += step) s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--pf-chart-grid)" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end" class="gp-ax">' + v + '</text>';
-  var refs = !m.ref ? [['Goal', m.aim]] : [[m.goal.target, m.aim]].concat(m.goal.target === 'A' && m.ref.B != null ? [['B', m.ref.B]] : []);
-  refs.forEach(function (rf) { s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + Y(rf[1]) + '" y2="' + Y(rf[1]) + '" stroke="var(--pf-chart-reference)" stroke-width="1"/><text x="' + (W - Rm + 6) + '" y="' + (Y(rf[1]) + 3.5) + '" class="gp-ref">' + (rf[0] === 'Goal' ? 'Goal ' : rf[0] + ' from ') + rf[1] + '</text>'; });
-  var np = m.at.length;
-  if (m.plan.length) s += '<line x1="' + ((X(np - 1) + X(np)) / 2) + '" x2="' + ((X(np - 1) + X(np)) / 2) + '" y1="' + T + '" y2="' + (T + ih) + '" stroke="var(--pf-chart-axis)" stroke-width="1"/><text x="' + ((X(np - 1) + X(np)) / 2 + 4) + '" y="' + (T + 10) + '" class="gp-ax">today</text>';
-  if (m.plan.length) s += '<polyline fill="none" stroke="' + C_PLAN + '" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" points="' + pts.slice(np - 1).map(function (p, i) { return X(np - 1 + i) + ',' + Y(p.v); }).join(' ') + '"/>';
-  if (np > 1) s += '<polyline fill="none" stroke="' + C_ACTUAL + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="' + m.at.map(function (a, i) { return X(i) + ',' + Y(a.m); }).join(' ') + '"/>';
-  pts.forEach(function (p, i) {
-    var x = X(i), y = Y(p.v), tip = esc(p.tip);
-    s += '<g class="gp-pt" tabindex="0" data-tip="' + tip + '"><circle cx="' + x + '" cy="' + y + '" r="12" fill="transparent"/>' +
-      (p.past ? '<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + C_ACTUAL + '" stroke="var(--pf-card)" stroke-width="2"/>'
-        : '<circle cx="' + x + '" cy="' + y + '" r="4" fill="var(--pf-card)" stroke="' + C_PLAN + '" stroke-width="2"/>') + '</g>';
-    // Label every point if there is room; otherwise every other one, always keeping the latest paper and the exam.
-    var roomy = n < 2 || iw / (n - 1) >= 44;
-    var show = p.exam || i === np - 1 || roomy || (p.past ? (np - 1 - i) % 2 === 0 : (i - np) % 2 === 1 && i !== n - 2);
-    if (show) s += '<text x="' + x + '" y="' + (H - B + 18) + '" text-anchor="middle" class="gp-ax' + (p.exam ? ' ex' : '') + '">' + esc(p.lab) + '</text>';
-  });
-  var lastPt = pts[np - 1];
-  s += '<text x="' + X(np - 1) + '" y="' + (Y(lastPt.v) - 10) + '" text-anchor="middle" class="gp-val">' + lastPt.v + '</text>';
-  if (m.plan.length && pts[n - 1].v !== m.aim) { var e = pts[n - 1]; s += '<text x="' + X(n - 1) + '" y="' + (Y(e.v) - 10) + '" text-anchor="middle" class="gp-val">' + e.v + '</text>'; }
-  return s + '</svg>';
-}
-function pathCard(m) {
-  var g = m.goal, r = m.ref, lost = topicLoss(m);
-  var h = '<div class="pf-card gp-card"><div class="pf-ch"><div><h2>Path to ' + esc(goalLabel(m.subj, g)) + '</h2>' +
-    '<p class="pf-note">' + (r ? 'Goal ' + m.aim + ' / ' + m.max + ', the ' + esc(r.note) + '.' : 'Goal ' + m.aim + ' / ' + m.max + '.') + '</p></div></div>' +
-    '<div class="gp-legend"><span><i class="ln" style="background:' + C_ACTUAL + '"></i>Your papers so far</span>' + (m.plan.length ? '<span><i class="ln dash"></i>Path to the goal (aims, not predictions)</span>' : '') + '</div>' +
-    pathChart(m);
-  if (m.last.m >= m.aim) h += '<p class="gp-say"><b>You are at the goal.</b> Keep each paper above ' + m.aim + ' so a harder paper does not drop you below it.</p>';
-  else if (m.plan.length) h += '<p class="gp-say"><b>' + m.gap + ' marks to go in about ' + m.weeks + ' weeks</b>, ' + (m.gap / m.weeks >= 0.75 && m.gap / m.weeks < 1.5 ? 'about one mark a week' : m.gap / m.weeks < 0.75 ? 'about one mark every ' + Math.round(m.weeks / m.gap) + ' weeks' : 'about ' + (Math.round(10 * m.gap / m.weeks) / 10) + ' marks a week') + '. Sitting a past paper every three weeks, aim for about <b>' + m.plan[0].v + '</b> on the next one.</p>';
-  else h += '<p class="gp-say"><b>' + m.gap + ' marks to go.</b></p>';
-  if (lost.length) h += '<div class="gp-gain"><div class="gp-h">Where the marks are</div><ul>' + lost.map(function (t) {
-    return '<li><span>' + esc(t.n) + '</span><span class="gp-l">about ' + t.per + ' a paper</span><button class="sc-qlink" data-act="goaltopic" data-w="' + m.w + '" data-k="' + esc(t.k) + '">See the questions</button></li>'; }).join('') +
-    '</ul><p class="pf-note" style="margin:6px 0 0">Marks lost per paper on these topics, across ' + m.at.length + ' paper' + (m.at.length === 1 ? '' : 's') + '. Winning back half of them would close most of the gap.</p></div>';
-  h += '<details class="gp-table"><summary>Show the numbers</summary><table class="pf-table"><thead><tr><th>' + (m.plan.length ? 'Paper or step' : 'Paper') + '</th><th class="r">Marks</th>' + (r ? '<th>Grade</th>' : '') + '</tr></thead><tbody>' +
-    m.at.map(function (a) { return '<tr><td>' + esc(a.label) + '</td><td class="r">' + a.m + ' / ' + a.x + '</td>' + (r ? '<td>' + esc(gradeOf(a.m, r)) + '</td>' : '') + '</tr>'; }).join('') +
-    m.plan.map(function (p) { return '<tr><td>' + (p.exam ? 'Exam, ' : 'Aim, paper around ') + esc(fmt(p.d)) + '</td><td class="r">' + p.v + ' / ' + m.max + '</td>' + (r ? '<td>' + esc(gradeOf(p.v, r)) + '</td>' : '') + '</tr>'; }).join('') +
-    '</tbody></table></details></div>';
-  return h;
-}
-function topicLoss(m) {
-  var codes = m.at.map(function (a) { return a.code; }).filter(function (c) { return QL.papers[c]; }), by = {};
-  if (!codes.length) return [];
-  QL.q.forEach(function (q) { if (codes.indexOf(q.p) >= 0 && q.x != null && q.m != null && q.x > q.m) { by[q.t] = (by[q.t] || 0) + (q.x - q.m); } });
-  return Object.keys(by).map(function (k) { return { k: k, n: qTopic(k).n, per: Math.round(by[k] / codes.length) }; })
-    .filter(function (t) { return t.per >= 1; }).sort(function (a, b) { return b.per - a.per; }).slice(0, 3);
-}
-function goalModels(w) {
-  var g = goalsFor(w);
-  return Object.keys(g).map(function (subj) { return goalModel(w, subj, g[subj]); }).filter(Boolean);
-}
-function goalFreshness(w) {
-  var u = STU[w] && STU[w].updated; if (!u) return '';
-  var age = -daysTo(u.slice(0, 10));
-  return age > 28 ? '<p class="pf-note sc-fammsg bad">No new marked paper for ' + Math.round(age / 7) + ' weeks, so this picture may be out of date. Sit a past paper and send it for marking.</p>'
-    : '<p class="pf-note">Based on marked papers up to ' + esc(fmt(u.slice(0, 10))) + '.</p>';
-}
 function goalForm(w) {
   var g = goalsFor(w), subs = goalSubjects(w);
   if (!subs.length) return '<p class="pf-empty">No marked papers yet, so there is nothing to measure a goal against.</p>';
   return '<form class="sc-form" data-form="goals"><input type="hidden" name="w" value="' + w + '">' + subs.map(function (subj) {
     var cur = g[subj], ref = gradeable(w, subj), val = cur ? (cur.kind === 'grade' ? cur.target : String(cur.target)) : '';
-    var opts = ref ? [['', 'No goal'], ['A', 'A'], ['B', 'B'], ['C', 'C']] : [['', 'No goal'], ['60', '60%'], ['70', '70%'], ['80', '80%'], ['90', '90%']];
+    var opts = ref ? [['A', 'A'], ['B', 'B'], ['C', 'C']] : [['', 'No goal'], ['60', '60%'], ['70', '70%'], ['80', '80%'], ['90', '90%']];
+    if (ref && !val) val = 'A';   // grade A unless another grade is chosen
     return '<label>' + esc(subj) + '<select class="pf-select" name="g_' + esc(subj) + '" data-kind="' + (ref ? 'grade' : 'pct') + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
-  }).join('') + '<button class="pf-btn" type="submit">Save goals</button></form>';
+  }).join('') + '<button class="pf-btn" type="submit">Save targets</button></form>';
 }
-function goalsSummaryHtml(w) {
-  var ms = goalModels(w); if (!ms.length) return '';
-  var reached = ms.filter(function (m) { return m.last.m >= m.aim; }).length;
-  return '<div class="pf-card gm-card"><div class="pf-ch"><div><h2>' + esc(kidName(w)) + '\'s goal: ' + esc(ms.map(function (m) { return goalLabel(m.subj, m.goal); }).join(', ')) + '</h2>' +
-    '<p class="pf-note">Reached in ' + reached + ' of ' + ms.length + '. The marker is the latest paper; the dots are earlier ones.</p></div>' +
-    '<button class="pf-btn ghost" data-act="tab" data-tab="goals">See the path</button></div>' + ms.map(meterRow).join('') + '</div>';
-}
-R.goals = function () {
-  var el = document.getElementById('t-goals'), h = '';
-  kids().forEach(function (w) {
-    var name = esc(kidName(w)), ms = goalModels(w), open = GOALOPEN[w] || !ms.length;
-    if (kids().length > 1) h += '<div class="pf-over">' + name + ' · Goals</div>';
-    h += '<div class="pf-card gm-card"><div class="pf-ch"><div><h2>' + (ms.length ? 'Where ' + (VIEW || !IS_PARENT ? 'you stand' : name + ' stands') : 'No goal set yet') + '</h2>' + goalFreshness(w) + '</div>' +
-      (ms.length ? '<button class="sc-qlink" data-act="goaledit" data-w="' + w + '">' + (open ? 'Close' : 'Change goals') + '</button>' : '') + '</div>' +
-      ms.map(meterRow).join('') + (open ? '<div class="gm-edit">' + (ms.length ? '' : '<p class="pf-note">Pick a target for each subject. Grade targets use recent Pearson boundaries; other subjects use a percentage.</p>') + goalForm(w) + '</div>' : '') + '</div>';
-    if (ms.length) h += '<div class="pf-grid gp-grid">' + ms.map(pathCard).join('') + '</div>';
-  });
-  el.innerHTML = h;
-};
-/* hover and keyboard focus show the point's value */
-(function () {
-  var tip = null;
-  function show(g) {
-    if (!tip) { tip = document.createElement('div'); tip.className = 'sc-tip'; tip.setAttribute('role', 'status'); document.body.appendChild(tip); }
-    var r = g.getBoundingClientRect(); tip.textContent = g.getAttribute('data-tip'); tip.hidden = false;
-    tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px';
-    tip.style.top = (r.top + window.scrollY - tip.offsetHeight - 8) + 'px';
-  }
-  var by = null;   // what opened the tip: 'mouse' or 'focus'; each closes only its own
-  function hide(src) { if (tip && (!src || by === src)) { tip.hidden = true; by = null; } }
-  function pt(el) { return el && el.closest ? el.closest('.gp-pt') : null; }
-  document.addEventListener('mouseover', function (e) { var g = pt(e.target); if (g) { show(g); by = 'mouse'; } });
-  document.addEventListener('mouseout', function (e) { var g = pt(e.target); if (g && pt(e.relatedTarget) !== g) hide('mouse'); });
-  document.addEventListener('focusin', function (e) { var g = pt(e.target); if (g) { show(g); by = 'focus'; } });
-  document.addEventListener('focusout', function (e) { if (pt(e.target)) hide('focus'); });
-})();
 
 /* ---------- profile and roadmap ----------
    Each child's profile (school system, year, subjects, interests, target universities) is saved in
@@ -4406,6 +4265,14 @@ function roadmapNowHtml(w) {
     '<button class="pf-btn ghost" data-act="tab" data-tab="roadmap">Open the roadmap</button></div>' +
     (list.length ? '<ul class="rm-list">' + list.map(function (it) { return rmItem(w, it, dn); }).join('') + '</ul>' : '<div class="pf-empty">Everything for this year is ticked off.</div>') + '</div>';
 }
+// Application dates and ideas for building a profile (moved here from the SAT page, where they repeated the roadmap).
+function appPlanHtml(w, P) {
+  var apps = events().filter(function (e) { return e.who.indexOf(w) >= 0 && e.cat === 'apply'; }), ideas = (P ? P.ints : []).filter(function (I) { return I.ideas; });
+  if (!apps.length && !ideas.length) return '';
+  return '<div class="pf-grid wide">' + (apps.length ? '<div class="pf-card"><h2>From now to a decision</h2><p class="pf-note">US applications go in during Year 13, before A2 exams. AS results, predicted grades, the SAT and teacher letters carry the application.</p><ul class="sc-evs">' +
+    apps.map(function (e) { return evRow(e, { src: true }); }).join('') + '</ul></div>' : '') +
+    ideas.map(function (I) { return '<div class="pf-card"><h2>Building a profile in ' + esc(I.n.toLowerCase()) + '</h2><p class="pf-note">Admissions readers look for sustained, genuine interest. Two or three of these done well beat a long list.</p>' + linkList(I.ideas) + '</div>'; }).join('') + '</div>';
+}
 R.roadmap = function () {
   var el = document.getElementById('t-roadmap'), h = '';
   kids().forEach(function (w) {
@@ -4420,6 +4287,7 @@ R.roadmap = function () {
     h += subjCheck(P);
     if (P.unis.length) h += '<div class="pf-grid">' + P.unis.map(function (u) { return uniCard(P, u); }).join('') + '</div>';
     P.stages.forEach(function (st, i) { h += stageCard(w, P, st, i); });
+    h += appPlanHtml(w, P);
     h += '<div class="pf-card rm-end"><h2>University from fall ' + P.entry + '</h2><p class="pf-note" style="margin-bottom:0">' + (tg.length ? esc(listAnd(tg)) + (P.ints.length ? ' · ' + esc(listAnd(P.ints.map(function (I) { return I.n.toLowerCase(); }))) : '') : 'Add target universities to the profile to see their deadlines here.') + '</p></div>';
   });
   el.innerHTML = h;
@@ -4547,6 +4415,7 @@ function dBetween(a, b) { return Math.round((utc(b) - utc(a)) / 86400000); }
 function activeSet(w) {
   var S = {}, all = dayAll(), pre = w + ':';
   Object.keys(all).forEach(function (k) { if (k.indexOf(pre) === 0) { var x = all[k]; if (x.c || x.r || x.p || x.x || x.q || x.z) S[k.slice(pre.length)] = 1; } });
+  smGet(w, 'h', []).forEach(function (h) { S[h[0]] = 1; });   // a day of SAT or PSAT maths questions counts too
   logFor(w).forEach(function (r) { if (r.min > 0) S[r.date] = 1; });
   readFor(w).forEach(function (r) { if (r.min > 0) S[r.date] = 1; });
   return S;
@@ -4575,16 +4444,31 @@ function cardsTask() {
 }
 function spacedAll() { return sget('spaced', {}) || {}; }
 // Questions to redo, oldest-due first: those due again after a redo, then ones never redone.
+/* What to redo next. Within a subject: checks that are due (oldest first), then questions not tried yet, in the order of
+   "Best use of time" on Where marks are lost (topics holding the most marks a paper first, then the biggest loss).
+   Subjects take turns, starting with the one furthest from its target, so one subject cannot crowd out the others. */
 function redoQueue(w) {
-  var rd = redoState(), sp = spacedAll(), due = [], fresh = [];
+  var rd = redoState(), sp = spacedAll(), M = mkModel(w), rank = {}, gap = {}, by = {};
+  M.forEach(function (S) { gap[S.subj] = S.gap != null ? S.gap : (S.open + S.self) / Math.max(1, S.nq); S.plan.forEach(function (x, i) { rank[S.subj + '|' + x.t.k] = i; }); });
   stuQs(w).forEach(function (q) {
-    var st = qStatus(q); if (st === 'correct') return;
-    var id = qid(q), s = sp[id];
-    if (s) { if (s.d <= TODAY && s.n < 3) due.push({ q: q, d: s.d }); }
-    else if ((rd[id] || 0) !== 2) fresh.push({ q: q, d: '' });
+    if (qStatus(q) === 'correct') return;
+    var id = qid(q), s = sp[id], it = null, sj = qPaper(q).subj;
+    if (s) { if (s.d <= TODAY && s.n < 3) it = { q: q, due: 1, d: s.d }; }
+    else if ((rd[id] || 0) !== 2) it = { q: q, due: 0, d: '' };
+    if (!it) return;
+    var r = rank[sj + '|' + q.t]; it.r = r == null ? 999 : r; it.lm = lostMarks(q);
+    (by[sj] = by[sj] || []).push(it);
   });
-  due.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-  return due.concat(fresh).map(function (x) { return x.q; });
+  var subs = Object.keys(by).map(function (k) {
+    by[k].sort(function (a, b) { return b.due - a.due || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || a.r - b.r || b.lm - a.lm; });
+    return { k: k, L: by[k], g: gap[k] || 0 };
+  }).sort(function (a, b) { return b.g - a.g || b.L.length - a.L.length; });
+  // Subjects take turns: each question redone today moves the next subject to the front, so the day mixes subjects
+  // (the list is worked out again after every answer, so without this the first subject would fill the whole day).
+  var turn = subs.length ? (dayGet(w).r || 0) % subs.length : 0; subs = subs.slice(turn).concat(subs.slice(0, turn));
+  var out = [], i, more = true;
+  for (i = 0; more; i++) { more = false; subs.forEach(function (x) { if (x.L[i]) { out.push(x.L[i].q); more = true; } }); }
+  return out;
 }
 function focusTarget(w) { return w === 'a' ? 45 : 20; }
 function focusSubject(w) {
@@ -4593,7 +4477,7 @@ function focusSubject(w) {
   return best || (D.subjects[w] && D.subjects[w][0] ? D.subjects[w][0].k : 'Study');
 }
 function todayTasks(w) {
-  var day = dayGet(w), out = [], m = minutesOn(w, TODAY), ft = focusTarget(w);
+  var day = dayGet(w), out = [];
   if (w === 'a' && CD.length) {
     var ct = cardsTask(), c = day.c || 0;
     out.push(ct.target ? { k: 'cards', t: 'Flashcards: ' + ct.target + ' cards', s: ct.due ? ct.due + ' due for review today' : 'new cards to learn', done: c >= ct.target, prog: Math.min(c, ct.target) + ' / ' + ct.target, go: 'Start' }
@@ -4603,12 +4487,10 @@ function todayTasks(w) {
   var rq = redoQueue(w), rt = w === 'a' ? 2 : 1, r = day.r || 0, rtar = Math.min(rt, r + rq.length);
   out.push(rtar ? { k: 'redo', t: 'Redo ' + (rtar === 1 ? 'a question' : rtar + ' questions') + ' you lost marks on', s: 'Try it first, then check the answer', done: r >= rtar, prog: Math.min(r, rtar) + ' / ' + rtar, go: 'Start' }
     : { k: 'redo', t: 'Redo questions', s: 'None waiting: every lost question is fixed or not due yet', done: true, prog: '' });
-  out.push({ k: 'focus', t: 'Focus session: ' + ft + ' minutes', s: 'Suggested: ' + subjName(w, focusSubject(w)) + ' (furthest behind this week\'s plan)', done: m >= ft, prog: Math.min(m, ft) + ' / ' + ft + ' min', go: 'Start the timer' });
-  return out;
+  return out;   // the focus timer stays on Today as a tool, not as a task: almost nobody used it, so the day never counted as done
 }
 function todayExtras(w) {
   var ex = [], dow0 = new Date(utc(TODAY)).getUTCDay(), P = pathFor(w);
-  if (dow0 === 6) ex.push({ k: 'mock', t: 'Saturday: one timed past paper', s: 'Sit it on the ' + tabLabel('mock') + ' page; the score feeds Goals.', go: 'Open' });
   if (w === 'a' && dow0 === 5) ex.push({ k: 'sat', t: 'Friday: 45 minutes of SAT practice', s: 'One Reading and Writing set and one Math set in Bluebook.', go: '' });
   if (PZ) { var wp = wuPlan(w), wn = wuCount(w); ex.push({ k: 'brain', t: 'Brain warm-up: 3 puzzles', s: (wn ? wn + ' of 3 done: ' : 'About 5 minutes: ') + listAnd(wp.k.map(function (k) { return PZ_AREA[PZ.KINDS[k].ar].n; })), done: wuDoneOn(w), go: wn ? 'Continue' : 'Start' }); }
   if (SM && SMC[w]) { var sn = smToday(w); ex.push({ k: SMC[w].tab, t: SMC[w].title + ': 5 questions', s: (sn ? Math.min(sn, 5) + ' of 5 done: ' : 'About 8 minutes: ') + (w === 'b' ? 'your learning path, at your level' : 'mixed, at your level in each skill') + (smSkipWaiting(w).length ? ' · ' + smSkipWaiting(w).length + ' skipped to try again' : ''), done: sn >= 5, go: sn ? 'Continue' : 'Start' }); }
@@ -4645,7 +4527,7 @@ var BADGES = [
   { g: 'Practice', w: 'a', k: 'cards25', n: '25 cards known', m: 'known', t: 25 }, { g: 'Practice', w: 'a', k: 'cards75', n: '75 cards known', m: 'known', t: 75 },
   { g: 'Practice', w: 'a', k: 'cardsall', n: 'Every card known', m: 'known', t: function () { return CD.length; } },
   { g: 'Practice', w: 'b', k: 'potd7', n: '7 daily problems', m: 'potd', t: 7 }, { g: 'Practice', w: 'b', k: 'potd30', n: '30 daily problems', m: 'potd', t: 30 },
-  { g: 'Practice', w: 'b', k: 'potd100', n: '100 daily problems', m: 'potd', t: 100 }, { g: 'Practice', w: 'b', k: 'set10', n: 'Perfect quick set', d: '10 out of 10', m: 'perfect', t: 1 },
+  { g: 'Practice', w: 'b', k: 'potd100', n: '100 daily problems', m: 'potd', t: 100 }, { g: 'Practice', w: 'b', k: 'set10', n: 'Perfect quick set', d: '10 out of 10', m: 'perfect', t: 1, need: 'mock' },
   { g: 'Reading', k: 'book1', n: 'First book logged', m: 'books', t: 1 }, { g: 'Reading', k: 'book5', n: '5 books', m: 'books', t: 5 }, { g: 'Reading', k: 'book10', n: '10 books', m: 'books', t: 10 },
   { g: 'Roadmap', k: 'road5', n: '5 roadmap steps', m: 'road', t: 5 }, { g: 'Roadmap', k: 'road15', n: '15 roadmap steps', m: 'road', t: 15 },
   { g: 'Puzzles', k: 'puz1', n: 'First puzzle solved', m: 'pzs', t: 1 }, { g: 'Puzzles', k: 'puz25', n: '25 puzzles solved', m: 'pzs', t: 25 },
@@ -4685,7 +4567,8 @@ function metrics(w) {
   }
   return M;
 }
-function badgesFor(w) { return BADGES.filter(function (b) { return !b.w || b.w === w; }); }
+// A badge for a page this layout does not offer (e.g. the quick set) is left out, so none is out of reach.
+function badgesFor(w) { return BADGES.filter(function (b) { return (!b.w || b.w === w) && (!b.need || tabAllowed(b.need)); }); }
 function earnedAll() { return sget('badges', {}) || {}; }
 // Record newly earned badges (once each) and queue a celebration for the child who earned them.
 function checkBadges() {
@@ -4693,7 +4576,7 @@ function checkBadges() {
     if (!STU[w] && ACCT) return;
     if (STU[w] && !writable(STU[w])) return;
     var M = metrics(w), got = earnedAll(), add = {}, fresh = [];
-    badgesFor(w).forEach(function (b) { var key = w + ':' + b.k; if (!got[key] && M[b.m] >= badgeTarget(b)) { add[key] = TODAY; fresh.push(b); } });
+    badgesFor(w).forEach(function (b) { var key = w + ':' + b.k; var bt = badgeTarget(b); if (!got[key] && bt > 0 && M[b.m] >= bt) { add[key] = TODAY; fresh.push(b); } });
     if (!fresh.length) return;
     var na = {}; Object.keys(got).forEach(function (k) { na[k] = got[k]; }); Object.keys(add).forEach(function (k) { na[k] = add[k]; });
     sset('badges', na);
@@ -4738,9 +4621,9 @@ function nudgeLine(w, tasks, si) {
   if (dayGet(w).off) return 'Rest day. Rest is part of the plan, and your streak is safe.';
   if (done === n) return 'Everything on today\'s list is done.' + (si.cur > 1 ? ' That makes ' + si.cur + ' study days in a row.' : '');
   if (si.cur >= 2 && !si.today) return 'Keep your ' + si.cur + '-day streak going: any one task today does it.';
-  var ms = w === 'a' ? goalModels(w) : [], big = ms.filter(function (m) { return m.gap > 0; }).sort(function (a, b) { return b.gap - a.gap; })[0];
-  if (big) return big.subj + ': ' + big.gap + ' marks to ' + (big.goal.kind === 'grade' ? 'grade ' + big.goal.target : big.goal.target + '%') + '. Every question you fix today chips away at it.';
-  return done ? done + ' of ' + n + ' done. Keep going.' : 'Three small things today. Start with the first one.';
+  var big = mkModel(w).filter(function (S) { return S.target && S.gap > 0.5; }).sort(function (a, b) { return b.gap - a.gap; })[0];
+  if (big) return big.subj + ': about ' + mkPer(big.gap) + ' marks a paper to ' + mkAim(big.target) + '. Every question you fix today chips away at it.';
+  return done ? done + ' of ' + n + ' done. Keep going.' : (n === 1 ? 'One thing today.' : ['', '', 'Two', 'Three', 'Four'][n] + ' small things today. Start with the first one.');
 }
 
 /* the focus timer: kept in this browser, so it survives a reload; a finished session goes into the study log */
@@ -4898,7 +4781,6 @@ var PHUB = [
   ['psatm', 'PSAT maths', 'PSAT practice step by step, starting from Year 7 topics.'],
   ['potd', 'Daily problem', 'One new problem every day, with hints if you need them.'],
   ['puzzles', 'Brain puzzles', 'Short logic and number puzzles to warm up.'],
-  ['mock', 'Practice papers', 'Whole papers under timed conditions, then record your score.'],
   ['ks3', 'Topic map', 'Every Key Stage 3 maths topic: rate each one once school covers it.'],
   ['alevel', 'AS exams', 'Your AS papers, what each one covers and when it is.'],
   ['formulas', 'Formulas & practicals', 'What to know by heart, and the practicals examiners ask about.'],
@@ -4918,14 +4800,20 @@ function phubStatus(w, k) {
   }
   return null;
 }
+// The tiles each child uses most come first (from what they have actually used); the rest wait under "More".
+var PHUB_MAIN = { a: ['kfix', 'notes', 'satm'], b: ['puzzles', 'potd', 'psatm', 'kfix'] };
 R.phub = function () {
   var w = kids()[0], tiles = PHUB.filter(function (p) { return R[p[0]] && tabAllowed(p[0]); });
-  document.getElementById('t-phub').innerHTML = '<div class="kd-intro"><p class="pf-note">Pick one. It opens on its own page, and <b>← All practice</b> at the top brings you back here.</p></div>' +
-    '<div class="kd-tiles">' + tiles.map(function (p) {
-      var st = phubStatus(w, p[0]);
-      return '<button class="kd-tile" data-act="tab" data-tab="' + p[0] + '"><b>' + esc(p[1]) + '</b><span>' + esc(p[2]) + '</span>' +
-        (st ? '<em class="' + st[1] + '">' + (st[1] === 'ok' ? '✓ ' : '') + esc(st[0]) + '</em>' : '') + '</button>';
-    }).join('') + '</div>';
+  var main = PHUB_MAIN[w] ? PHUB_MAIN[w].map(function (k) { return tiles.filter(function (p) { return p[0] === k; })[0]; }).filter(Boolean) : tiles.slice(0, 4);
+  var more = tiles.filter(function (p) { return main.indexOf(p) < 0; });
+  var tile = function (p, small) {
+    var st = phubStatus(w, p[0]);
+    return '<button class="kd-tile' + (small ? ' sm' : '') + '" data-act="tab" data-tab="' + p[0] + '"><b>' + esc(p[1]) + '</b><span>' + esc(p[2]) + '</span>' +
+      (st ? '<em class="' + st[1] + '">' + (st[1] === 'ok' ? '✓ ' : '') + esc(st[0]) + '</em>' : '') + '</button>';
+  };
+  document.getElementById('t-phub').innerHTML = '<div class="kd-tiles">' + main.map(function (p) { return tile(p); }).join('') + '</div>' +
+    (more.length ? '<details class="kd-more" data-keep="phubmore"' + (KEEP.phubmore ? ' open' : '') + '><summary>More practice and reference <span>' + listAnd(more.map(function (p) { return p[1]; })) + '</span></summary><div class="kd-tiles sm">' +
+      more.map(function (p) { return tile(p, true); }).join('') + '</div></details>' : '');
 };
 
 /* ---------- badges page ---------- */
@@ -4985,7 +4873,7 @@ function potdAnswer(i) {
   refresh(); if (CELEB.length) celebrate();
 }
 
-/* ---------- mock exams: timed papers; the score feeds Goals and the badges ---------- */
+/* ---------- mock exams: timed papers; the score feeds Where marks are lost and the badges ---------- */
 function mockW() { return VIEW || kids()[0]; }
 function mockList(w) { return (PR.mocks && PR.mocks[w]) || []; }
 function mockRun() { return rawLocal('mockrun'); }
@@ -5145,6 +5033,22 @@ R.reading = function () {
 /* ---------- weekly report (parents) ---------- */
 var RWEEK = 0;
 function sumDays(w, from, to, f) { var s = 0; for (var d = from; d <= to; d = addDays(d, 1)) s += dayGet(w, d)[f] || 0; return s; }
+// What a child did in a week, counted from their answers (the focus timer is rarely used, so time is not a fair measure).
+function workDone(w, from, to) {
+  var o = { r: sumDays(w, from, to, 'r'), c: sumDays(w, from, to, 'c'), p: sumDays(w, from, to, 'p'), q: sumDays(w, from, to, 'q'), z: sumDays(w, from, to, 'z'), x: sumDays(w, from, to, 'x'),
+    sm: smGet(w, 'h', []).filter(function (h) { return h[0] >= from && h[0] <= to; }).length, pq: null };
+  var L = STU[w] ? pracLoad(w) : null;
+  if (L && !L.loading) o.pq = L.rows.filter(function (r) { var a = r.attempt, d = a && a.by === 'student' ? utcToDubaiDay(a.at) : ''; return d >= from && d <= to; }).length;
+  o.n = o.r + o.c + o.p + o.q + o.z + o.sm;
+  return o;
+}
+function workDoneHtml(w, o, mins) {
+  var it = [[o.r, 'mistake', 'mistakes reviewed', 'mistake reviewed'], [o.pq || 0, '', 'practice questions answered', 'practice question answered'], [o.c, '', 'flash cards checked', 'flash card checked'],
+    [o.sm, '', (SMC[w] ? SMC[w].title : 'SAT maths') + ' questions', (SMC[w] ? SMC[w].title : 'SAT maths') + ' question'], [o.q, '', 'quick-set questions', 'quick-set question'],
+    [o.p, '', 'daily problems solved', 'daily problem solved'], [o.z, '', 'puzzles solved', 'puzzle solved']].filter(function (x) { return x[0] > 0; });
+  return '<b>' + o.n + '</b> question' + (o.n === 1 ? '' : 's') + ' answered' + (it.length ? '<small>' + it.map(function (x) { return x[0] + ' ' + (x[0] === 1 ? x[3] : x[2]); }).join(' · ') +
+    (mins > 0 ? ' · ' + h1(mins / 60) + ' h on the focus timer' : '') + '</small>' : (mins > 0 ? '<small>' + h1(mins / 60) + ' h on the focus timer</small>' : ''));
+}
 R.report = function () {
   var el = document.getElementById('t-report'), ws = addDays(weekStart(TODAY), 7 * RWEEK), we = addDays(ws, 6), end = we > TODAY ? TODAY : we, got = earnedAll();
   var h = '<div class="pf-card"><div class="pf-ch"><div><h2>Weekly report</h2><p class="pf-note">' + esc(fmt(ws)) + ' to ' + esc(fmt(we)) + '. Everything here comes from what each child did on the site. A phone notification on Sunday afternoon says it is ready, once reminders are on.</p></div>' +
@@ -5152,7 +5056,6 @@ R.report = function () {
   kids().forEach(function (w) {
     var S = activeSet(w), act = weekDays(ws).filter(function (d) { return S[d]; }).length, mins = 0, sl = [], ex = 0, rest = 0, si = streakInfo(w);
     weekDays(ws).forEach(function (d) { if (d > end) return; mins += minutesOn(w, d); var x = dayGet(w, d); if (x.s) sl.push(x.s); if (x.e) ex++; if (x.off) rest++; });
-    var ph = phaseFor(w, end) || phaseNow(w), tgt = targetTotal(ph);
     var papers = mockHistory(w).filter(function (r) { return r.date >= ws && r.date <= we; });
     var books = readFor(w).filter(function (r) { return r.kind === 'book' && r.date >= ws && r.date <= we; }), readMin = readFor(w).filter(function (r) { return r.date >= ws && r.date <= we; }).reduce(function (s, r) { return s + (r.min || 0); }, 0);
     var dn = pathDone(), steps = Object.keys(dn).filter(function (k) { return k.indexOf(w + ':') === 0 && typeof dn[k] === 'string' && dn[k] >= ws && dn[k] <= we; }).length;
@@ -5160,8 +5063,8 @@ R.report = function () {
     var wn = wellNotes(w, end), last = Object.keys(S).sort().pop();
     var rows = [
       ['Days studied', '<b>' + act + '</b> of 7 · streak ' + si.cur + ' (best ' + si.best + ')' + weekDots(w, ws, S)],
-      ['Study time', '<b>' + h1(mins / 60) + ' h</b>' + (tgt ? ' of about ' + h1(tgt) + ' h planned' : '') + '<div class="bd-bar"><i style="width:' + Math.min(100, Math.round(100 * mins / 60 / Math.max(1, tgt))) + '%"></i></div>'],
-      ['Practice', [w === 'a' ? sumDays(w, ws, end, 'c') + ' flashcards' : sumDays(w, ws, end, 'p') + ' daily problems solved', sumDays(w, ws, end, 'r') + ' questions redone', papers.length + ' timed paper' + (papers.length === 1 ? '' : 's')].join(' · ') +
+      ['Work done', workDoneHtml(w, workDone(w, ws, end), mins)],
+      ['Timed papers', (papers.length ? papers.length + ' recorded' : 'none recorded') +
         (papers.length ? '<small>' + papers.map(function (r) { return esc(r.n) + (r.label ? ' (' + esc(r.label) + ')' : '') + ': ' + (r.score != null ? r.score + '/' + r.max : r.pct + '%') + (r.pb ? ', personal best' : ''); }).join(' · ') + '</small>' : '')],
       ['Mistakes fixed', (function () { var fw = fixWeek(w, ws, we), FS = fixStats(w), dn = ws === weekStart(TODAY) ? checksDue(w, 7).length : -1;
         return '<b>' + fw.und + '</b> understood · <b>' + fw.lock + '</b> locked in' + (dn >= 0 ? ' · ' + dn + ' check' + (dn === 1 ? '' : 's') + ' due in the next 7 days' : '') +
@@ -5176,7 +5079,8 @@ R.report = function () {
     if (SM && SMC[w]) { var sws = smStats(w, ws, we), smods = smGet(w, 'mods', []).filter(function (m) { return m.d >= ws && m.d <= we; }), weak = SM.SKILLS.map(function (s) { return { s: s, a: sws.sk[s.k] }; }).filter(function (x) { return x.a && x.a.n >= 3; }).sort(function (x, y) { return x.a.r / x.a.n - y.a.r / y.a.n; })[0];
       rows.splice(3, 0, [SMC[w].title, sws.all.n ? '<b>' + sws.all.n + '</b> question' + (sws.all.n === 1 ? '' : 's') + ' · ' + smPct(sws.all) + '% right' + (smods.length ? ' · ' + smods.length + ' timed module' + (smods.length === 1 ? '' : 's') + ', best ' + Math.max.apply(null, smods.map(function (m) { return m.c; })) + '/22' : '') +
         (weak && weak.a.r / weak.a.n < 0.7 ? '<small>Weakest: ' + esc(weak.s.n) + ' (' + smPct(weak.a) + '% of ' + weak.a.n + ')</small>' : '') + (function () { var sk1 = smSkips(w).filter(function (x) { return x.d >= ws && x.d <= we; }).length, sw = smSkipWaiting(w).length; return sk1 || sw ? '<small>Skipped: ' + sk1 + ' this week, ' + sw + ' still waiting to be tried again</small>' : ''; })() : 'none this week']); }
-    if (w === 'a') { var ms = goalModels(w); if (ms.length) rows.push(['Goals', ms.map(function (m) { return esc(m.subj) + ': ' + (m.gap ? m.gap + ' marks to go' : 'reached') + ' (latest ' + m.last.m + '/' + m.last.x + ')'; }).join(' · ')]); }
+    var mm = mkModel(w).filter(function (S) { return S.target && S.papers.length; });
+    if (mm.length) rows.push(['Targets', mm.map(function (S) { return esc(S.name) + ': ' + (S.gap > 0.5 ? 'about ' + mkPer(S.gap) + ' a paper to ' + esc(mkAim(S.target)) : esc(S.target.lab) + ' reached') + ' (papers average ' + mkNum(S.now) + ', with practice wins ' + mkNum(S.withP) + ')'; }).join(' · ')]);
     var up = upcoming(w, function (e) { return e.cat !== 'school' && !e.opt && daysTo(first(e)) <= 21; }).slice(0, 4);
     var flags = wn.notes.slice(); if (!last || dBetween(last, TODAY) >= 3) flags.unshift(last ? 'No study logged for ' + dBetween(last, TODAY) + ' days (last on ' + fmt(last) + ').' : 'Nothing logged on the site yet.');
     h += '<div class="pf-card rp-card"><div class="pf-ch"><h2>' + esc(kidName(w)) + '</h2>' + whoBadges([w]) + '</div><dl class="sc-kv">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
@@ -6321,7 +6225,9 @@ function newClick(a, b, v) {
     // In the children's layout a place always opens at its start (the Practice tiles, the top of My progress).
     setTab(!kidUI() && SECLAST[sec[0]] && tabs.indexOf(SECLAST[sec[0]]) >= 0 ? SECLAST[sec[0]] : tabs[0], true); window.scrollTo(0, 0); return true;
   }
-  if (a === 'kjump') { var kh = document.getElementById('kh-' + v); if (kh && kh.scrollIntoView) kh.scrollIntoView({ block: 'start', behavior: 'smooth' }); return true;
+  if (a === 'kfold') { var KF = KFOLD[v]; if (KF) { KEEP[KF.k] = !KEEP[KF.k]; applyFold(v, comboShown(v)); } return true; }
+  if (a === 'kjump') { var kt = sget('tab', ''), KF2 = KFOLD[kt]; if (KF2 && KF2.tabs.indexOf(v) >= 0 && !KEEP[KF2.k]) { KEEP[KF2.k] = true; applyFold(kt, comboShown(kt)); }
+    var kh = document.getElementById('kh-' + v); if (kh && kh.scrollIntoView) kh.scrollIntoView({ block: 'start', behavior: 'smooth' }); return true;
   }
   if (a === 'tgo') { todayGo(w, v); return true; }
   if (a === 'fxgo') { setTab('today', true); window.scrollTo(0, 0); todayGo(w, 'redo'); return true; }
@@ -6415,7 +6321,6 @@ app.addEventListener('click', function (ev) {
   if (a === 'tab') { setTab(b.getAttribute('data-tab'), true); if (kidUI()) window.scrollTo(0, 0); return; }
   if (a === 'retryboot') return boot();
   if (a === 'profedit') { var pw = b.getAttribute('data-w'); PROFOPEN[pw] = !PROFOPEN[pw]; PROFMSG[pw] = ''; return R.profile(); }
-  if (a === 'goaledit') { var gw = b.getAttribute('data-w'); GOALOPEN[gw] = !GOALOPEN[gw]; return R.goals(); }
   if (a === 'mkgo') { sset('qwho', b.getAttribute('data-w')); sset('qf', { subj: 'all', paper: 'all', res: 'fix', topic: b.getAttribute('data-k'), why: 'all', chk: '', sort: 'lost' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
   if (a === 'mkjump') { var mj = document.getElementById('mk-' + v); if (mj && mj.scrollIntoView) mj.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (a === 'goaltopic') { sset('qwho', b.getAttribute('data-w')); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: b.getAttribute('data-k'), why: 'all', chk: '', sort: 'paper' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
@@ -6550,7 +6455,7 @@ app.addEventListener('submit', function (ev) {
       if (!sel.value) return;
       all[gw2 + ':' + sel.name.slice(2)] = sel.getAttribute('data-kind') === 'grade' ? { kind: 'grade', target: sel.value } : { kind: 'pct', target: Number(sel.value) };
     });
-    sset('goals', all); GOALOPEN[gw2] = false; return refresh();
+    sset('goals', all); return refresh();
   }
   if (kind === 'chatset') {
     var csid = g('sid'), cs = { studentId: csid, enabled: g('enabled') === '1', puzzle_help: g('puzzle_help') === '1', daily_limit: Number(g('daily_limit')), monthly_cap_cents: Number(g('cap')) };

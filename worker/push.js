@@ -4,7 +4,8 @@
 // so no secret is handled by hand. Messages are encrypted for each device (RFC 8291, aes128gcm).
 // The daily run (16:07 in Dubai) sends, per signed-in person:
 //   a child:  a nudge if nothing is done yet today, plus that day's deadline reminders;
-//   a parent: each child's deadline reminders, and on Sundays a one-line weekly summary.
+//   a parent: each child's deadline reminders, and on Sundays a one-line weekly summary
+//             (days studied and questions answered; the focus timer is rarely used, so no hours).
 // Reminder dates are worked out in the browser (progress kind 'remind') from the same dates the site shows.
 
 const enc = new TextEncoder();
@@ -114,9 +115,16 @@ export function dubaiDate(ms = Date.now()) {
 }
 const addDays = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 
-function activeOn(vals, code, day) {
+// Questions a child answered on the site in a week, the same count as the weekly report's "Work done".
+export function answered(vals, code, from, to) {
+  let n = 0;
+  for (let d = from; d <= to; d = addDays(d, 1)) { const x = (vals.days || {})[code + ":" + d] || {}; n += (x.r || 0) + (x.c || 0) + (x.p || 0) + (x.q || 0) + (x.z || 0); }
+  return n + ((vals.satm || {})[code + ":h"] || []).filter((h) => h[0] >= from && h[0] <= to).length;
+}
+export function activeOn(vals, code, day) {
   const d = (vals.days || {})[code + ":" + day] || {};
-  if (d.c || d.r || d.p || d.x || d.q) return true;
+  if (d.c || d.r || d.p || d.x || d.q || d.z) return true;
+  if (((vals.satm || {})[code + ":h"] || []).some((h) => h[0] === day)) return true;
   return (vals.log || []).some((r) => r.who === code && r.date === day && r.min > 0) || (vals.reading || []).some((r) => r.who === code && r.date === day && r.min > 0);
 }
 export async function daily(env, ms = Date.now()) {
@@ -127,7 +135,7 @@ export async function daily(env, ms = Date.now()) {
   for (const s of subs) { if (!byUser.has(s.user_id)) byUser.set(s.user_id, []); byUser.get(s.user_id).push(s); }
   const progressFor = async (sid) => {
     if (vals.has(sid)) return vals.get(sid);
-    const rows = (await env.DB.prepare("SELECT kind, value FROM progress WHERE student_id = ? AND kind IN ('days', 'log', 'reading', 'remind')").bind(sid).all()).results;
+    const rows = (await env.DB.prepare("SELECT kind, value FROM progress WHERE student_id = ? AND kind IN ('days', 'log', 'reading', 'remind', 'satm')").bind(sid).all()).results;
     const o = {}; for (const r of rows) { try { o[r.kind] = JSON.parse(r.value); } catch { /* skip */ } }
     vals.set(sid, o); return o;
   };
@@ -145,16 +153,17 @@ export async function daily(env, ms = Date.now()) {
         rem.forEach((t) => lines.push(k.display_name + ": " + t));
       } else if (k.role === "student") {
         const day = (v.days || {})[code + ":" + today] || {};
-        if (!day.off && !activeOn(v, code, today)) lines.push(activeOn(v, code, addDays(today, -1)) ? "Nothing ticked off yet today. One task keeps your streak going." : "Today's list is waiting: three small things.");
+        if (!day.off && !activeOn(v, code, today)) lines.push(activeOn(v, code, addDays(today, -1)) ? "Nothing ticked off yet today. One task keeps your streak going." : "Today's list is waiting: a few small things.");
         rem.forEach((t) => lines.push(t));
       }
     }
     if (parent && dow === 0) {
       const parts = [];
       for (const k of kids) {
-        const v = await progressFor(k.id), code = k.legacy_code || ""; let days = 0, min = 0;
-        for (let d = monday; d <= today; d = addDays(d, 1)) { if (activeOn(v, code, d)) days++; min += (v.log || []).filter((r) => r.who === code && r.date === d).reduce((s, r) => s + (r.min || 0), 0); }
-        parts.push(`${k.display_name} ${days} day${days === 1 ? "" : "s"}, ${Math.round(min / 6) / 10} h`);
+        const v = await progressFor(k.id), code = k.legacy_code || ""; let days = 0;
+        for (let d = monday; d <= today; d = addDays(d, 1)) if (activeOn(v, code, d)) days++;
+        const n = answered(v, code, monday, today);
+        parts.push(`${k.display_name} ${days} day${days === 1 ? "" : "s"}, ${n} question${n === 1 ? "" : "s"} answered`);
       }
       if (parts.length) lines.unshift("Weekly report: " + parts.join(" · ") + ".");
     }
