@@ -426,6 +426,20 @@ a:hover { color: var(--pf-ivory); }
 @media (max-width: 600px) { .mk-glance .mk-gbar { display: none; } .mk-glance .pf-table td, .mk-glance .pf-table th { padding-left: 6px; padding-right: 6px; } }
 .mk-glance .mk-bar { margin-top: 5px; }
 .mk-how { max-width: 62rem; margin-top: var(--cds-gap-md); }
+/* Path to the target (Where marks are lost): papers so far, then the steps to the exam */
+.gp-note { margin: 0 0 6px; }
+.gp-act { fill: none; stroke: #6b95d8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.gp-plan { fill: none; stroke: #a3acbf; stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.gp-dot { fill: #6b95d8; stroke: var(--pf-card); stroke-width: 2; pointer-events: none; }
+.gp-aimdot { fill: var(--pf-card); stroke: #a3acbf; stroke-width: 2; pointer-events: none; }
+.gp-b { stroke: var(--pf-line-2); stroke-width: 1; pointer-events: none; } .gp-blab { fill: var(--pf-steel); font-size: 13px; }
+.gp-ex { fill: var(--pf-gold-hi); font-weight: 600; }
+.gp-hit { fill: transparent; cursor: pointer; outline: none; }
+.gp-hit:hover, .gp-hit:focus-visible { fill: rgba(255,255,255,.06); stroke: var(--pf-gold-hi); stroke-width: 1.5; }
+.mk-legend .gp-ln { width: 18px; height: 0; border-radius: 0; vertical-align: 3px; border-top: 2px solid #6b95d8; }
+.mk-legend .gp-ln.plan { border-top: 2px dashed #a3acbf; }
+.gp-say { margin: 6px 0 4px; font-size: 14.5px; line-height: 1.5; color: var(--pf-steel-2); max-width: 62rem; }
+.gp-say b { color: var(--pf-ivory); font-weight: 500; }
 /* Mistakes fixed: two series colours checked against the dark card (lightness, colour-blind separation, contrast) */
 :root { --fx-lock: #3fb386; --fx-und: #bf9845; }
 .fx-how { margin: 0 0 var(--cds-gap-md); max-width: 62rem; }
@@ -2202,9 +2216,94 @@ function mkTable(S) {
     S.papers.map(function (p) { return '<tr><td>' + esc(p.label) + '</td><td class="r">' + p.m + ' / ' + p.x + '</td><td class="r">' + (p.won ? '+' + p.won : '0') + '</td><td class="r">' + (p.m + p.won) + ' / ' + p.x + '</td></tr>'; }).join('') +
     '<tr><td class="strong">Average</td><td class="r">' + mkNum(S.now) + '</td><td class="r">+' + mkNum(S.withP - S.now) + '</td><td class="r strong">' + mkNum(S.withP) + ' / ' + S.max + '</td></tr></tbody></table></details>';
 }
-// Redraw each chart at the width it is shown at, and add the hover: one tooltip per bar.
+/* ---------- Path to the target: each marked paper in the order sat, then the steps to the target by the exam ----------
+   The path starts from the latest paper and climbs in equal steps, one past paper every three weeks, to the target on
+   the exam day (aims, not predictions). It is the chart the old Goals page had; the papers are drawn in the same blue
+   as "Paper score" in the chart below, the path in grey, the target in dashed gold. */
+var MK_PATHS = {};
+function mkPath(S) {
+  if (!S.target || !S.papers.length) return null;
+  var max = S.max, ref = gradeable(S.w, S.subj) ? gradeRef(S.subj) : null;
+  var at = S.papers.map(function (p) { return { v: Math.round(p.x && max && p.x !== max ? p.m * max / p.x : p.m), raw: p }; });
+  var last = at[at.length - 1], aim = S.target.v, P = { at: at, last: last, aim: aim, ref: ref, plan: [] };
+  if (ref && ref.exam && daysTo(ref.exam) > 0) {
+    var days = daysTo(ref.exam), n = Math.max(1, Math.min(8, Math.floor(days / 21)));
+    for (var i = 1; i <= n; i++) P.plan.push({ d: i === n ? ref.exam : addDays(TODAY, 21 * i), v: Math.round(last.v + (Math.max(aim, last.v) - last.v) * i / n), exam: i === n });
+    P.weeks = Math.max(1, Math.round(days / 7));
+  }
+  return P;
+}
+function mkPathChart(S, P, W) {
+  W = Math.max(300, Math.min(1100, Math.round(W || 620)));
+  var small = W < 460, H = small ? 230 : 250, L = 30, Rm = small ? 58 : 70, T = 18, B = 30, max = S.max || 1, iw = W - L - Rm, ih = H - T - B, pad = 14;
+  var gr = function (v) { return P.ref ? ' · ' + gradeOf(v, P.ref) : ''; };
+  var pts = P.at.map(function (a) { return { v: a.v, lab: a.raw.short, past: true, t: a.raw.label, rows: [['On the paper', a.raw.m + ' / ' + a.raw.x + gr(a.v)]] }; })
+    .concat(P.plan.map(function (p) { return { v: p.v, lab: p.exam ? 'Exam' : fmtS(p.d), past: false, exam: p.exam, t: p.exam ? 'Exam, ' + fmt(p.d) : 'A past paper around ' + fmt(p.d), rows: [['Aim for about', p.v + ' / ' + max + gr(p.v)]] }; }));
+  var bLine = P.ref && S.target.lab === 'A' && P.ref.B != null ? P.ref.B : null;
+  var vals = pts.map(function (p) { return p.v; }).concat([P.aim], bLine != null ? [bLine] : []);
+  var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 8) / 10) * 10), step = max - lo > 50 ? 20 : 10;
+  var n = pts.length, np = P.at.length, X = function (i) { return n === 1 ? L + iw / 2 : L + pad + (iw - 2 * pad) * i / (n - 1); }, Y = function (v) { return T + ih - ih * (Math.max(lo, Math.min(max, v)) - lo) / (max - lo); };
+  var roomy = n < 2 || (iw - 2 * pad) / (n - 1) >= 44, g = '', v;
+  for (v = lo; v <= max; v += step) g += '<line class="mk-grid" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="mk-ax" x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+  if (bLine != null) g += '<line class="gp-b" x1="' + L + '" x2="' + (W - Rm + 4) + '" y1="' + Y(bLine) + '" y2="' + Y(bLine) + '"/><text class="gp-blab" x="' + (W - Rm + 8) + '" y="' + (Y(bLine) + 4) + '">B ' + bLine + '</text>';
+  g += '<line class="mk-aim" x1="' + L + '" x2="' + (W - Rm + 4) + '" y1="' + Y(P.aim) + '" y2="' + Y(P.aim) + '"/><text class="mk-aimlab" x="' + (W - Rm + 8) + '" y="' + (Y(P.aim) + 4) + '">' + esc(S.target.lab) + ' ' + P.aim + '</text>';
+  if (P.plan.length) {
+    var xs = (X(np - 1) + X(np)) / 2;
+    g += '<line class="mk-sep" x1="' + xs + '" x2="' + xs + '" y1="' + T + '" y2="' + (T + ih) + '"/><text class="mk-ax" x="' + (xs + 4) + '" y="' + (T + 10) + '">today</text>';
+    g += '<polyline class="gp-plan" points="' + pts.slice(np - 1).map(function (p, i) { return X(np - 1 + i) + ',' + Y(p.v); }).join(' ') + '"/>';
+  }
+  if (np > 1) g += '<polyline class="gp-act" points="' + P.at.map(function (a, i) { return X(i) + ',' + Y(a.v); }).join(' ') + '"/>';
+  pts.forEach(function (p, i) {
+    var x = X(i), y = Y(p.v);
+    g += p.past ? '<circle class="gp-dot" cx="' + x + '" cy="' + y + '" r="5"/>' : '<circle class="gp-aimdot" cx="' + x + '" cy="' + y + '" r="4"/>';
+    // every label when there is room; otherwise every other one, always keeping the latest paper and the exam
+    if (p.exam || i === np - 1 || roomy || (p.past ? (np - 1 - i) % 2 === 0 : (i - np) % 2 === 1 && i !== n - 2))
+      g += '<text class="mk-ax' + (p.exam ? ' gp-ex' : '') + '" x="' + x + '" y="' + (H - 9) + '" text-anchor="middle">' + esc(p.lab) + '</text>';
+    // each paper's score (or just the latest when crowded), and the exam's aim when it is not already on the target line
+    if ((p.past && (roomy || i === np - 1)) || (p.exam && p.v !== P.aim)) g += '<text class="mk-val" x="' + x + '" y="' + (y - 10) + '" text-anchor="middle">' + p.v + '</text>';
+  });
+  pts.forEach(function (p, i) { g += '<circle class="gp-hit" cx="' + X(i) + '" cy="' + Y(p.v) + '" r="14" tabindex="0" data-i="' + i + '"><title>' + esc(p.t + ': ' + p.rows[0][1]) + '</title></circle>'; });
+  MK_PATHS[S.w + ':' + S.subj] = { S: S, P: P, pts: pts };
+  return '<svg class="mk-chart gp-chart" data-w="' + W + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc('Path to ' + mkAim(S.target) + ' in ' + S.name + ': papers so far ' + P.at.map(function (a) { return a.v; }).join(', ') + ' out of ' + max +
+    '; target ' + P.aim + (P.plan.length ? ' by the exam on ' + fmt(P.plan[P.plan.length - 1].d) + ', aim for about ' + P.plan[0].v + ' on the next paper' : '')) + '">' + g + '</svg><div class="pf-tip"></div>';
+}
+function mkPathHtml(S) {
+  var P = mkPath(S); if (!P) return '';
+  var k = S.w + ':' + S.subj, T0 = S.target, gap = P.aim - P.last.v, say;
+  if (gap <= 0) say = '<b>At the target on the latest paper (' + P.last.v + ').</b> Keep each paper above ' + P.aim + ' so a harder paper does not drop below it.';
+  else if (P.plan.length) {
+    var per = gap / P.plan.length;
+    say = '<b>From the latest paper (' + P.last.v + '), about ' + mkPer(per) + ' mark' + (mkPer(per) === '1' ? '' : 's') + ' a paper</b> reaches ' + P.aim + ' by the exam on ' + esc(fmt(P.plan[P.plan.length - 1].d)) +
+      ', sitting a past paper every three weeks (about ' + P.weeks + ' weeks). Aim for about <b>' + P.plan[0].v + '</b> on the next one.';
+  } else say = '<b>The latest paper (' + P.last.v + ') is ' + gap + ' below the target.</b>';
+  return '<h3 class="mk-h3">Path to ' + esc(mkAim(T0)) + '</h3><p class="pf-note gp-note">' + esc(T0.lab) + ' needs about ' + P.aim + ' of ' + S.max + ': the ' + esc(T0.note) + '.</p>' +
+    '<div class="mk-legend"><span><i class="gp-ln act"></i>Papers so far</span>' + (P.plan.length ? '<span><i class="gp-ln plan"></i>Path to ' + esc(mkAim(T0)) + ' (aims, not predictions)</span>' : '') + '<span><i class="aim"></i>' + esc(T0.lab) + ' target</span></div>' +
+    '<div class="mk-wrap gp-wrap" data-k="' + esc(k) + '">' + mkPathChart(S, P) + '</div><p class="gp-say">' + say + '</p>' +
+    '<details class="fx-table"><summary>Show the numbers</summary><table class="pf-table"><thead><tr><th>' + (P.plan.length ? 'Paper or step' : 'Paper') + '</th><th class="r">Marks</th>' + (P.ref ? '<th>Grade</th>' : '') + '</tr></thead><tbody>' +
+    P.at.map(function (a) { return '<tr><td>' + esc(a.raw.label) + '</td><td class="r">' + a.raw.m + ' / ' + a.raw.x + '</td>' + (P.ref ? '<td>' + esc(gradeOf(a.v, P.ref)) + '</td>' : '') + '</tr>'; }).join('') +
+    P.plan.map(function (p) { return '<tr><td>' + (p.exam ? 'Exam, ' : 'Aim, a paper around ') + esc(fmt(p.d)) + '</td><td class="r">' + p.v + ' / ' + S.max + '</td>' + (P.ref ? '<td>' + esc(gradeOf(p.v, P.ref)) + '</td>' : '') + '</tr>'; }).join('') +
+    '</tbody></table></details>';
+}
+// Redraw each chart at the width it is shown at, and add the hover: one tooltip per bar (or point, on the path).
 function mkHover(root) {
-  Array.prototype.forEach.call(root.querySelectorAll('.mk-wrap'), function (wrap) {
+  Array.prototype.forEach.call(root.querySelectorAll('.gp-wrap'), function (wrap) {
+    var k = wrap.getAttribute('data-k'), D0 = MK_PATHS[k]; if (!D0) return;
+    var pw = wrap.clientWidth; if (pw && Math.abs(pw - 620) > 8) wrap.innerHTML = mkPathChart(D0.S, D0.P, pw);
+    var D1 = MK_PATHS[k], svg = wrap.querySelector('svg'), tip = wrap.querySelector('.pf-tip');
+    var show = function (c) {
+      var p = D1.pts[+c.getAttribute('data-i')], box = svg.getBoundingClientRect(), s = box.width / +svg.getAttribute('data-w');
+      tip.innerHTML = '<div class="t">' + esc(p.t) + '</div>' + p.rows.map(function (r) { return '<div class="r"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>'; }).join(''); tip.style.display = 'block';
+      var px = +c.getAttribute('cx') * s, py = +c.getAttribute('cy') * s;
+      tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, px - tip.offsetWidth / 2)) + 'px'; tip.style.top = Math.max(0, py - tip.offsetHeight - 14) + 'px';
+    };
+    var hide = function () { tip.style.display = 'none'; };
+    var hit = function (ev) { return ev.target.closest ? ev.target.closest('.gp-hit') : null; };
+    svg.addEventListener('mouseover', function (ev) { var c = hit(ev); if (c) show(c); });
+    svg.addEventListener('click', function (ev) { var c = hit(ev); if (c) show(c); });
+    svg.addEventListener('focusin', function (ev) { var c = hit(ev); if (c) show(c); });
+    svg.addEventListener('mouseleave', hide); svg.addEventListener('focusout', hide);
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.mk-wrap:not(.gp-wrap)'), function (wrap) {
     var D0 = MK_PTS[wrap.getAttribute('data-k')]; if (!D0) return;
     var pw = wrap.clientWidth; if (pw && Math.abs(pw - 620) > 8) wrap.innerHTML = mkChart(D0.S, pw);
     var D1 = MK_PTS[wrap.getAttribute('data-k')], svg = wrap.querySelector('svg'), tip = wrap.querySelector('.pf-tip');
@@ -2276,7 +2375,8 @@ function mkSubjectHtml(S) {
   h += '<div class="mk-head"><h2>' + esc(S.name) + '</h2><p class="mk-line">' + (S.papers.length
     ? 'Papers average <b>' + mkNum(S.now) + '</b> · with practice wins <b>' + mkNum(S.withP) + '</b>' + (T0 ? ' · ' + esc(T0.lab) + ' needs about <b>' + T0.v + '</b> of ' + T0.max + (S.gap > 0.5 ? ' · <span class="warn">' + mkPer(S.gap) + ' to go</span>' : ' · <span class="pos">on track</span>') : '')
     : 'No fully marked paper yet: lost marks below come from questions logged one by one.') + '</p></div>';
-  h += '<div class="mk-cols">';
+  h += mkPathHtml(S);
+  h += (T0 && S.papers.length ? '<h3 class="mk-h3">Marks lost and won back</h3>' : '') + '<div class="mk-cols">';
   if (S.papers.length) h += '<div class="mk-c1"><div class="mk-legend"><span><i class="sc"></i>Paper score</span><span><i class="wn"></i>Won back by practice questions</span>' + (T0 ? '<span><i class="aim"></i>' + esc(T0.lab) + ' target</span>' : '') + '</div>' +
     '<div class="mk-wrap" data-k="' + esc(k) + '">' + mkChart(S) + '</div>' + mkTable(S) + '</div>';
   h += '<div class="mk-c2"><div class="mk-lost"><span class="mk-big">' + S.lost + '</span><span>marks lost' + (S.nq ? ' on ' + S.nq + ' marked paper' + (S.nq === 1 ? '' : 's') + ', about ' + mkPer(S.lost / S.nq) + ' a paper' : '') + '</span></div>' + mkBar(S) +

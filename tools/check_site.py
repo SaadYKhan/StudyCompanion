@@ -768,16 +768,33 @@ try:
         lines = [x.inner_text() for x in pg.locator('#t-marks .mk-subj .mk-line').all()]
         if not any('Papers average 41' in l and '17 to go' in l for l in lines):
             fails.append('targets: the marks page and the overview disagree for Physics: ' + str(lines))
+        # Path to an A: each marked paper in order, then a step every three weeks to the target on the exam day
+        ph = pg.locator('#t-marks .mk-subj').filter(has_text='Physics Unit 1').first
+        say = ph.locator('.gp-say').inner_text() if ph.locator('.gp-say').count() else ''
+        if ph.locator('.gp-wrap .gp-dot').count() != 3 or ph.locator('.gp-wrap .gp-aimdot').count() != 7 or ph.locator('.gp-wrap .gp-hit').count() != 10 or \
+           'From the latest paper (37)' not in say or 'reaches 58 by the exam on 7 May 2027' not in say or 'Aim for about 40 on the next one' not in say or \
+           ph.locator('h3.mk-h3').all_inner_texts()[:2] != ['Path to an A', 'Marks lost and won back']:
+            fails.append('path to A: Physics should show 3 papers and 7 steps to the exam, path first: %d papers, %d steps; %s' % (ph.locator('.gp-dot').count(), ph.locator('.gp-aimdot').count(), say))
+        ph.locator('.gp-wrap .gp-hit').nth(2).hover(); pg.wait_for_timeout(120)
+        if 'October 2024' not in ph.locator('.gp-wrap .pf-tip').inner_text() or '37 / 80' not in ph.locator('.gp-wrap .pf-tip').inner_text():
+            fails.append('path to A: hovering a paper should show its score: ' + ph.locator('.gp-wrap .pf-tip').inner_text())
+        ph.locator('.gp-wrap .gp-hit').last.focus(); pg.wait_for_timeout(120)
+        if 'Exam, ' not in ph.locator('.gp-wrap .pf-tip').inner_text() or '58 / 80' not in ph.locator('.gp-wrap .pf-tip').inner_text():
+            fails.append('path to A: the exam point (by keyboard) should show the aim: ' + ph.locator('.gp-wrap .pf-tip').inner_text())
+        if pg.locator('#t-marks .gp-wrap').count() != 3:
+            fails.append('path to A: one path per subject expected, got %d' % pg.locator('#t-marks .gp-wrap').count())
         if pg.inner_text('#t-marks .mk-goals summary') != 'Targets: Chemistry Unit 1 A · Maths S1 A · Physics Unit 1 A. Change':
             fails.append('targets: MK summary wrong: ' + pg.inner_text('#t-marks .mk-goals summary'))
         # ZK has no target: set one on his marks page
         pg.select_option('[data-act="view"]', 'b'); go(pg, 'marks'); pg.wait_for_timeout(300)
-        if 'Targets: Maths none' not in pg.inner_text('#t-marks .mk-goals summary'):
-            fails.append('targets: ZK should start with no target')
+        if 'Targets: Maths none' not in pg.inner_text('#t-marks .mk-goals summary') or pg.locator('#t-marks .gp-wrap').count():
+            fails.append('targets: ZK should start with no target (and so no path)')
         pg.click('#t-marks .mk-goals summary')
         pg.select_option('#t-marks select[name="g_Maths"]', '80'); pg.click('#t-marks form[data-form="goals"] button[type="submit"]'); pg.wait_for_timeout(300)
         if 'Targets: Maths 80%' not in pg.inner_text('#t-marks .mk-goals summary') or '80% needs about 84' not in pg.inner_text('#t-marks .mk-line'):
             fails.append('targets: setting ZK a target did not show on his marks page: ' + pg.inner_text('#t-marks .mk-line'))
+        if pg.locator('#t-marks .gp-wrap').count() != 1 or pg.locator('#t-marks .gp-aimdot').count() or 'below the target' not in pg.inner_text('#t-marks .gp-say'):
+            fails.append('path to A: a percentage target (no exam date) shows the papers and the target, with no steps')
         wait_saved(pg)
         if gst['progress']['s_zk'].get('goals') != {'b:Maths': {'kind': 'pct', 'target': 80}} or 'b:Maths' in json.dumps(gst['progress']['s_mk']):
             fails.append('targets: ZK target not saved to ZK only: ' + json.dumps(gst['progress']['s_zk'].get('goals')))
@@ -1800,11 +1817,11 @@ try:
                 k = q['p'] + ':' + q['q']
                 if k in (P_TAG, P_OLD): pp[q['p']] = pp.get(q['p'], 0) + lost[k]
             scores = [(k, int(v['score'].split('/')[0])) for k, v in LEGACY['papers'].items() if v['who'] == 'a' and v['subj'] == 'Physics' and re.match(r'^\s*\d+\s*/\s*\d+\s*$', v.get('score') or '')]
-            vals = pg.evaluate("Array.from(document.querySelectorAll('#t-marks .mk-subj')).filter(function (c) { return /Physics Unit 1/.test(c.textContent); })[0].querySelectorAll('.mk-val').length ? Array.from(Array.from(document.querySelectorAll('#t-marks .mk-subj')).filter(function (c) { return /Physics Unit 1/.test(c.textContent); })[0].querySelectorAll('.mk-val')).map(function (t) { return t.textContent; }) : []")
+            vals = pg.evaluate("Array.from(document.querySelectorAll('#t-marks .mk-subj')).filter(function (c) { return /Physics Unit 1/.test(c.textContent); })[0].querySelectorAll('.mk-wrap:not(.gp-wrap) .mk-val').length ? Array.from(Array.from(document.querySelectorAll('#t-marks .mk-subj')).filter(function (c) { return /Physics Unit 1/.test(c.textContent); })[0].querySelectorAll('.mk-wrap:not(.gp-wrap) .mk-val')).map(function (t) { return t.textContent; }) : []")
             want_vals = [str(m + pp.get(k, 0)) for k, m in scores] + [str(int(sum(m + pp.get(k, 0) for k, m in scores) / len(scores) + 0.5))]
             if vals != want_vals:
                 fails.append(tag + 'the chart should show each paper with its practice wins, then the average: %s, want %s' % (vals, want_vals))
-            if 'A 58' not in card.locator('.mk-chart').text_content():
+            if 'A 58' not in card.locator('.mk-chart:not(.gp-chart)').text_content():
                 fails.append(tag + 'the chart should draw the A target')
             if pg.locator('#t-marks .mk-glance tbody tr').count() != 3:
                 fails.append(tag + 'the overview should have one row per subject')
@@ -1814,7 +1831,7 @@ try:
                 fails.append(tag + 'Best use of time should list topics with the marks a paper they hold')
             if vw == 1280:
                 card.locator('.mk-hit').first.hover(); pg.wait_for_timeout(120)
-                tip = card.locator('.pf-tip').inner_text()
+                tip = card.locator('.mk-wrap:not(.gp-wrap) .pf-tip').inner_text()
                 if 'On the paper' not in tip or 'Won back by practice' not in tip or 'A needs about' not in tip:
                     fails.append(tag + 'hovering a bar should explain it: ' + tip)
                 # the question log says how each was won back
