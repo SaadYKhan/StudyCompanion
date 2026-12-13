@@ -434,6 +434,8 @@ a:hover { color: var(--pf-ivory); }
 .gp-aimdot { fill: var(--pf-card); stroke: #a3acbf; stroke-width: 2; pointer-events: none; }
 .gp-b { stroke: var(--pf-line-2); stroke-width: 1; pointer-events: none; } .gp-blab { fill: var(--pf-steel); font-size: 13px; }
 .gp-ex { fill: var(--pf-gold-hi); font-weight: 600; }
+.gp-l2 { fill: var(--pf-steel); opacity: .8; }
+.gp-axis { margin: 2px 0 4px; font-size: 13px; }
 .gp-hit { fill: transparent; cursor: pointer; outline: none; }
 .gp-hit:hover, .gp-hit:focus-visible { fill: rgba(255,255,255,.06); stroke: var(--pf-gold-hi); stroke-width: 1.5; }
 .mk-legend .gp-ln { width: 18px; height: 0; border-radius: 0; vertical-align: 3px; border-top: 2px solid #6b95d8; }
@@ -2176,9 +2178,11 @@ var MK_KEY = '<div class="mk-key"><span><i class="p"></i>Won back by practice qu
 function mkChart(S, W) {
   W = Math.max(300, Math.min(760, Math.round(W || 620)));
   var small = W < 460, H = small ? 220 : 240, L = 30, Rm = S.target ? (small ? 46 : 54) : 12, T = 22, B = 30, max = S.max || 1;
-  var bars = S.papers.map(function (p) { var k = p.x && max ? max / p.x : 1; return { lab: p.short, full: p.label, m: p.m * k, won: p.won * k, raw: p, avg: false }; });
-  bars.push({ lab: 'Average', full: 'Average of ' + S.papers.length + ' paper' + (S.papers.length === 1 ? '' : 's'), m: S.now, won: S.withP - S.now, avg: true });
-  var n = bars.length, pw = W - L - Rm, slot = pw / (n + 0.6), bw = Math.min(small ? 30 : 40, slot * 0.62);
+  var bars = S.papers.map(function (p) { var k = p.x && max ? max / p.x : 1, ps = paperSeries(p.label); return { lab: ps.text, l1: ps.a, l2: ps.b, full: p.label, m: p.m * k, won: p.won * k, raw: p, avg: false }; });
+  bars.push({ lab: 'Average', l1: 'Average', l2: '', full: 'Average of ' + S.papers.length + ' paper' + (S.papers.length === 1 ? '' : 's'), m: S.now, won: S.withP - S.now, avg: true });
+  var n = bars.length, pw0 = W - L - Rm, stack = pw0 / (n + 0.6) < 76;   // too narrow for "June 2021" on one line: month over year
+  if (stack) { H += 14; B += 14; }
+  var pw = pw0, slot = pw / (n + 0.6), bw = Math.min(small ? 30 : 40, slot * 0.62);
   var x = function (i) { return L + slot * (i + 0.5) + (i === n - 1 ? slot * 0.6 : 0); }, y = function (v) { return T + (H - T - B) * (1 - Math.max(0, Math.min(max, v)) / max); };
   var top = function (x0, y0, w, h, r) { r = Math.min(r, h, w / 2); return 'M' + x0 + ' ' + (y0 + h) + 'V' + (y0 + r) + 'Q' + x0 + ' ' + y0 + ' ' + (x0 + r) + ' ' + y0 + 'H' + (x0 + w - r) + 'Q' + (x0 + w) + ' ' + y0 + ' ' + (x0 + w) + ' ' + (y0 + r) + 'V' + (y0 + h) + 'Z'; };
   var g = '', i;
@@ -2190,7 +2194,8 @@ function mkChart(S, W) {
         '<path class="mk-wn' + (b.avg ? ' avg' : '') + '" d="' + top(x0, yt, bw, Math.max(0, ym - yt - 2), 4) + '"/>'
       : '<path class="mk-sc' + (b.avg ? ' avg' : '') + '" d="' + top(x0, ym, bw, Math.max(0, y(0) - ym), 4) + '"/>';
     g += '<text class="mk-val" x="' + cx + '" y="' + (yt - 6) + '" text-anchor="middle">' + mkNum(b.m + b.won) + '</text>';
-    g += '<text class="mk-ax' + (b.avg ? ' strong' : '') + '" x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle">' + esc(b.lab) + '</text>';
+    g += stack && b.l2 ? '<text class="mk-ax" x="' + cx + '" y="' + (H - B + 18) + '" text-anchor="middle">' + esc(b.l1) + '</text><text class="mk-ax" x="' + cx + '" y="' + (H - B + 34) + '" text-anchor="middle">' + esc(b.l2) + '</text>'
+      : '<text class="mk-ax' + (b.avg ? ' strong' : '') + '" x="' + cx + '" y="' + (H - B + 21) + '" text-anchor="middle">' + esc(b.lab) + '</text>';
   });
   if (S.target) {
     var yv = y(S.target.v);
@@ -2235,15 +2240,25 @@ function mkPath(S) {
 }
 function mkPathChart(S, P, W) {
   W = Math.max(300, Math.min(1100, Math.round(W || 620)));
-  var small = W < 460, H = small ? 230 : 250, L = 30, Rm = small ? 58 : 70, T = 18, B = 30, max = S.max || 1, iw = W - L - Rm, ih = H - T - B, pad = 14;
+  var small = W < 460, H = small ? 244 : 264, L = 30, Rm = small ? 58 : 70, T = 18, B = 44, max = S.max || 1, iw = W - L - Rm, ih = H - T - B, pad = 14;
   var gr = function (v) { return P.ref ? ' · ' + gradeOf(v, P.ref) : ''; };
-  var pts = P.at.map(function (a) { return { v: a.v, lab: a.raw.short, past: true, t: a.raw.label, rows: [['On the paper', a.raw.m + ' / ' + a.raw.x + gr(a.v)]] }; })
-    .concat(P.plan.map(function (p) { return { v: p.v, lab: p.exam ? 'Exam' : fmtS(p.d), past: false, exam: p.exam, t: p.exam ? 'Exam, ' + fmt(p.d) : 'A past paper around ' + fmt(p.d), rows: [['Aim for about', p.v + ' / ' + max + gr(p.v)]] }; }));
+  var pts = P.at.map(function (a, i) { return { v: a.v, l1: 'Paper ' + (i + 1), l2: paperSeries(a.raw.label).text, past: true, t: 'Paper ' + (i + 1) + ': ' + a.raw.label, rows: [['On the paper', a.raw.m + ' / ' + a.raw.x + gr(a.v)]] }; })
+    .concat(P.plan.map(function (p, j) { return { v: p.v, l1: p.exam ? 'Exam' : 'Paper ' + (P.at.length + j + 1), l2: (p.exam ? '' : 'by ') + fmtS(p.d), past: false, exam: p.exam,
+      t: p.exam ? 'Exam, ' + fmt(p.d) : 'Paper ' + (P.at.length + j + 1) + ', by ' + fmt(p.d), rows: [['Aim for about', p.v + ' / ' + max + gr(p.v)]] }; }));
   var bLine = P.ref && S.target.lab === 'A' && P.ref.B != null ? P.ref.B : null;
   var vals = pts.map(function (p) { return p.v; }).concat([P.aim], bLine != null ? [bLine] : []);
   var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 8) / 10) * 10), step = max - lo > 50 ? 20 : 10;
   var n = pts.length, np = P.at.length, X = function (i) { return n === 1 ? L + iw / 2 : L + pad + (iw - 2 * pad) * i / (n - 1); }, Y = function (v) { return T + ih - ih * (Math.max(lo, Math.min(max, v)) - lo) / (max - lo); };
-  var roomy = n < 2 || (iw - 2 * pad) / (n - 1) >= 44, g = '', v;
+  var roomy = n < 2 || (iw - 2 * pad) / (n - 1) >= 72, g = '', v;
+  // Which points get a label: all when there is room; otherwise the latest paper, the exam, the next paper, the first
+  // paper, then the rest left to right, each only where it doesn't overlap one already placed.
+  var lw = function (p) { return 7.2 * Math.max(p.l1.length, p.l2.length) + 10; }, placed = [], showLab = {};
+  [np - 1, n - 1, np, 0].concat(pts.map(function (p, i) { return i; })).forEach(function (i) {
+    if (i < 0 || i >= n || showLab[i]) return;
+    var x = X(i), w = lw(pts[i]), a = x - w / 2, b = x + w / 2;
+    if (a < 0 || b > W || placed.some(function (r) { return a < r[1] && b > r[0]; })) return;
+    placed.push([a, b]); showLab[i] = 1;
+  });
   for (v = lo; v <= max; v += step) g += '<line class="mk-grid" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="mk-ax" x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '</text>';
   if (bLine != null) g += '<line class="gp-b" x1="' + L + '" x2="' + (W - Rm + 4) + '" y1="' + Y(bLine) + '" y2="' + Y(bLine) + '"/><text class="gp-blab" x="' + (W - Rm + 8) + '" y="' + (Y(bLine) + 4) + '">B ' + bLine + '</text>';
   g += '<line class="mk-aim" x1="' + L + '" x2="' + (W - Rm + 4) + '" y1="' + Y(P.aim) + '" y2="' + Y(P.aim) + '"/><text class="mk-aimlab" x="' + (W - Rm + 8) + '" y="' + (Y(P.aim) + 4) + '">' + esc(S.target.lab) + ' ' + P.aim + '</text>';
@@ -2256,9 +2271,8 @@ function mkPathChart(S, P, W) {
   pts.forEach(function (p, i) {
     var x = X(i), y = Y(p.v);
     g += p.past ? '<circle class="gp-dot" cx="' + x + '" cy="' + y + '" r="5"/>' : '<circle class="gp-aimdot" cx="' + x + '" cy="' + y + '" r="4"/>';
-    // every label when there is room; otherwise every other one, always keeping the latest paper and the exam
-    if (p.exam || i === np - 1 || roomy || (p.past ? (np - 1 - i) % 2 === 0 : (i - np) % 2 === 1 && i !== n - 2))
-      g += '<text class="mk-ax' + (p.exam ? ' gp-ex' : '') + '" x="' + x + '" y="' + (H - 9) + '" text-anchor="middle">' + esc(p.lab) + '</text>';
+    if (showLab[i]) g += '<text class="mk-ax' + (p.exam ? ' gp-ex' : '') + '" x="' + x + '" y="' + (H - B + 18) + '" text-anchor="middle">' + esc(p.l1) + '</text>' +
+      '<text class="mk-ax gp-l2" x="' + x + '" y="' + (H - B + 34) + '" text-anchor="middle">' + esc(p.l2) + '</text>';
     // each paper's score (or just the latest when crowded), and the exam's aim when it is not already on the target line
     if ((p.past && (roomy || i === np - 1)) || (p.exam && p.v !== P.aim)) g += '<text class="mk-val" x="' + x + '" y="' + (y - 10) + '" text-anchor="middle">' + p.v + '</text>';
   });
@@ -2274,14 +2288,17 @@ function mkPathHtml(S) {
   else if (P.plan.length) {
     var per = gap / P.plan.length;
     say = '<b>From the latest paper (' + P.last.v + '), about ' + mkPer(per) + ' mark' + (mkPer(per) === '1' ? '' : 's') + ' a paper</b> reaches ' + P.aim + ' by the exam on ' + esc(fmt(P.plan[P.plan.length - 1].d)) +
-      ', sitting a past paper every three weeks (about ' + P.weeks + ' weeks). Aim for about <b>' + P.plan[0].v + '</b> on the next one.';
+      ', sitting a past paper every three weeks (about ' + P.weeks + ' weeks). Aim for about <b>' + P.plan[0].v + '</b> ' +
+      (P.plan[0].exam ? 'in the exam.' : 'on the next one (Paper ' + (P.at.length + 1) + ', by ' + esc(fmtS(P.plan[0].d)) + ').');
   } else say = '<b>The latest paper (' + P.last.v + ') is ' + gap + ' below the target.</b>';
   return '<h3 class="mk-h3">Path to ' + esc(mkAim(T0)) + '</h3><p class="pf-note gp-note">' + esc(T0.lab) + ' needs about ' + P.aim + ' of ' + S.max + ': the ' + esc(T0.note) + '.</p>' +
     '<div class="mk-legend"><span><i class="gp-ln act"></i>Papers so far</span>' + (P.plan.length ? '<span><i class="gp-ln plan"></i>Path to ' + esc(mkAim(T0)) + ' (aims, not predictions)</span>' : '') + '<span><i class="aim"></i>' + esc(T0.lab) + ' target</span></div>' +
-    '<div class="mk-wrap gp-wrap" data-k="' + esc(k) + '">' + mkPathChart(S, P) + '</div><p class="gp-say">' + say + '</p>' +
+    '<div class="mk-wrap gp-wrap" data-k="' + esc(k) + '">' + mkPathChart(S, P) + '</div>' +
+    '<p class="pf-note gp-axis">One point per paper: ' + (P.plan.length ? 'the papers sat so far, in order, then one every three weeks until the exam. The points are evenly spaced, not to scale in time.' : 'the papers sat so far, in order.') + ' Paper names are the exam series they come from (June 2021 is the June 2021 paper).</p>' +
+    '<p class="gp-say">' + say + '</p>' +
     '<details class="fx-table"><summary>Show the numbers</summary><table class="pf-table"><thead><tr><th>' + (P.plan.length ? 'Paper or step' : 'Paper') + '</th><th class="r">Marks</th>' + (P.ref ? '<th>Grade</th>' : '') + '</tr></thead><tbody>' +
-    P.at.map(function (a) { return '<tr><td>' + esc(a.raw.label) + '</td><td class="r">' + a.raw.m + ' / ' + a.raw.x + '</td>' + (P.ref ? '<td>' + esc(gradeOf(a.v, P.ref)) + '</td>' : '') + '</tr>'; }).join('') +
-    P.plan.map(function (p) { return '<tr><td>' + (p.exam ? 'Exam, ' : 'Aim, a paper around ') + esc(fmt(p.d)) + '</td><td class="r">' + p.v + ' / ' + S.max + '</td>' + (P.ref ? '<td>' + esc(gradeOf(p.v, P.ref)) + '</td>' : '') + '</tr>'; }).join('') +
+    P.at.map(function (a, i) { return '<tr><td>Paper ' + (i + 1) + ': ' + esc(a.raw.label) + '</td><td class="r">' + a.raw.m + ' / ' + a.raw.x + '</td>' + (P.ref ? '<td>' + esc(gradeOf(a.v, P.ref)) + '</td>' : '') + '</tr>'; }).join('') +
+    P.plan.map(function (p, j) { return '<tr><td>' + (p.exam ? 'Exam, ' : 'Paper ' + (P.at.length + j + 1) + ', by ') + esc(fmt(p.d)) + ' (aim)</td><td class="r">' + p.v + ' / ' + S.max + '</td>' + (P.ref ? '<td>' + esc(gradeOf(p.v, P.ref)) + '</td>' : '') + '</tr>'; }).join('') +
     '</tbody></table></details>';
 }
 // Redraw each chart at the width it is shown at, and add the hover: one tooltip per bar (or point, on the path).
@@ -4087,6 +4104,17 @@ function attempts(w, subj) {
     out.push({ code: 'mock:' + r.id, label: lab, m: r.score, x: r.max, short: shortPaper(r.paper) || fmtS(r.date) });
   });
   return out;
+}
+// The exam series a past paper is from, written so it can't be read as a day and month: "June 2021", "Oct 2024".
+// { mo, y } when the label names one, and text for one line; a school test or an undated paper gets a short name instead.
+function paperSeries(l) {
+  l = l || '';
+  if (/school/i.test(l)) return { text: 'School test', a: 'School', b: 'test' };
+  var m = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{4})\b/i.exec(l);
+  if (m) { var mo = m[1].charAt(0).toUpperCase() + m[1].slice(1, 3).toLowerCase(); mo = { Jun: 'June', Jul: 'July' }[mo] || mo; return { text: mo + ' ' + m[2], a: mo, b: m[2] }; }
+  var t = l.split('·').pop().replace(/\(.*?\)/g, '').trim(), w = t.split(/\s+/);
+  if (t.length > 14) t = t.slice(0, 13).trim() + '…';
+  return { text: t, a: w[0] || '', b: w.slice(1).join(' ').slice(0, 10) };
 }
 function shortPaper(l) {
   var m = /(Jan|Feb|Mar|Apr|May|June?|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})/i.exec(l || '');

@@ -775,8 +775,14 @@ try:
            'From the latest paper (37)' not in say or 'reaches 58 by the exam on 7 May 2027' not in say or 'Aim for about 40 on the next one' not in say or \
            ph.locator('h3.mk-h3').all_inner_texts()[:2] != ['Path to an A', 'Marks lost and won back']:
             fails.append('path to A: Physics should show 3 papers and 7 steps to the exam, path first: %d papers, %d steps; %s' % (ph.locator('.gp-dot').count(), ph.locator('.gp-aimdot').count(), say))
+        # every point is named as a paper, with the exam series it comes from (or the date it is due) underneath: no "Jun 21" that reads as a date
+        plabs = [x.text_content() for x in ph.locator('.gp-wrap text').all()]
+        blabs = [x.text_content() for x in ph.locator('.mk-wrap:not(.gp-wrap) text').all()]
+        if not all(t in plabs for t in ('Paper 1', 'June 2021', 'Paper 3', 'Oct 2024', 'Paper 4', 'by 17 Dec', 'Exam', '7 May')) or 'Jun 21' in plabs or \
+           not all(t in blabs for t in ('June 2021', 'June 2022', 'Oct 2024', 'Average')) or 'Jun 21' in blabs or 'One point per paper' not in ph.inner_text() or '(Paper 4, by 17 Dec)' not in say:
+            fails.append('path to A: points should be named Paper 1, 2… with the series or due date underneath: %s / %s' % (plabs, blabs))
         ph.locator('.gp-wrap .gp-hit').nth(2).hover(); pg.wait_for_timeout(120)
-        if 'October 2024' not in ph.locator('.gp-wrap .pf-tip').inner_text() or '37 / 80' not in ph.locator('.gp-wrap .pf-tip').inner_text():
+        if 'Paper 3: Physics Unit 1 · October 2024' not in ph.locator('.gp-wrap .pf-tip').inner_text() or '37 / 80' not in ph.locator('.gp-wrap .pf-tip').inner_text():
             fails.append('path to A: hovering a paper should show its score: ' + ph.locator('.gp-wrap .pf-tip').inner_text())
         ph.locator('.gp-wrap .gp-hit').last.focus(); pg.wait_for_timeout(120)
         if 'Exam, ' not in ph.locator('.gp-wrap .pf-tip').inner_text() or '58 / 80' not in ph.locator('.gp-wrap .pf-tip').inner_text():
