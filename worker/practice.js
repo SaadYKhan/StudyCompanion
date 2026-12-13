@@ -284,15 +284,16 @@ ${COMMAND_WORDS}` : st.kind === "sat" ? `- It does not read like a real digital 
 ${SAT_STYLE}` : `- It is beyond what a ${st.year} student is taught, or is not the same kind of question as the original.`}
 Accept only if you would be happy to see it in a real paper. When in doubt, reject. Record your review with the review tool.`;
 }
-async function review(env, src, st, t, model, indep) {
+async function review(env, src, st, t, model, indep, earlier) {
   const text = `The original question it is based on:\n${src.text}\n\nThe practice question (${t.kind}, ${t.marks || (t.points || []).length} marks):\n${t.stem}\n${figureText(t.figure)}` +
     (t.kind === "choice" ? "\n" + t.options.map((o, i) => `${"ABCD"[i]}. ${o}`).join("\n") + `\nAnswer: ${t.answer.letter}` : "") +
     (t.kind === "number" ? `\nAnswer: ${t.answer.value} ${(t.answer.units || [])[0] || ""} (accepted from ${t.answer.low} to ${t.answer.high})` : "") +
     `\nMarking points:\n${(t.points || []).map((p, i) => `${i + 1}. ${p}`).join("\n")}\nWorked solution:\n${t.solution || ""}` +
-    (t.kind === "text" && indep ? `\n\nThe independent answer (written without seeing the marking points):\n${clip(indep, 1500)}` : "");
+    (t.kind === "text" && indep ? `\n\nThe independent answer (written without seeing the marking points):\n${clip(indep, 1500)}` : "") +
+    (earlier && earlier.length ? `\n\nThis is a revision. A review of the earlier version found:\n${earlier.map((p) => "- " + p).join("\n")}\nCheck that these are fixed. Do not reject the question for following that advice unless the advice itself was wrong.` : "");
   const res = await claude(env, { model, ...REVIEW_OPTS, system: reviewSystem(src, st), messages: [{ role: "user", content: text }], tools: [REVIEW_TOOL], tool_choice: { type: "auto" } });
   const out = ((res.content || []).find((c) => c.type === "tool_use") || {}).input || {};
-  return { ok: out.verdict === "accept" && !(Array.isArray(out.problems) && out.problems.filter(Boolean).length), problems: (out.problems || []).slice(0, 5).map((p) => clip(p, 200)), micros: cost(model, res.usage) };
+  return { ok: out.verdict === "accept" && !(Array.isArray(out.problems) && out.problems.filter(Boolean).length), problems: (out.problems || []).slice(0, 5).map((p) => clip(p, 500)), micros: cost(model, res.usage) };
 }
 function agrees(t, got) {
   if (!got || got.sure === false) return false;
@@ -309,6 +310,17 @@ function sig3(v) {
   if (!isFinite(v) || v === 0) return String(v);
   const a = Math.abs(v);
   return a >= 1e5 || a < 1e-3 ? v.toExponential(2).replace(/e\+?(-?\d+)/, (m, e) => " × 10" + e.split("").map((c) => SUPS[c]).join("")) : String(Number(v.toPrecision(3)));
+}
+
+// What the writer is asked for on each try: the first question; a revision of one the examiner rejected, with
+// every problem it listed (a new question each time only brought new problems); or, after a failed check, a new one.
+function retryText(prev) {
+  if (!prev) return "Write the practice question now and record it with the practice_question tool.";
+  if (prev.problems) {
+    const q = { ...prev.t, figure: prev.t.figure && prev.t.figure.type !== "none" ? prev.t.figure : undefined };
+    return `Your last question (below) did not pass the examiner's review. Revise it so that every problem listed is fixed, keeping it on the same idea; change anything else only if it needs changing. Check every value, unit and marking point, then record the revised question with the practice_question tool.\n\nYour question:\n${clip(JSON.stringify(q), 8000)}\n\nThe examiner's problems:\n${prev.problems.map((p) => "- " + p).join("\n")}`;
+  }
+  return `Your last question did not pass the checks: ${prev.check}. Write a different one, and check every value, unit and marking point before you record it with the practice_question tool.`;
 }
 
 async function create(env, who, request, now) {
@@ -342,25 +354,26 @@ async function create(env, who, request, now) {
     .map((r) => { try { return clip(JSON.parse(r.question).stem, 160).replace(/\s+/g, " "); } catch { return ""; } }).filter(Boolean);
   const photo = src.img ? await photoForTutor(env, s.id, src.img) : null;
   const st = styleFor(src, s), m = models(env);
-  let micros = 0, made_ = null, lastErr = "";
+  let micros = 0, made_ = null, lastErr = "", prev = null;   // prev: the last question and what was wrong with it
   const why = [];   // the reason each try failed, logged with the question it was for when none passes
   for (let i = 0; i < TRIES && !made_; i++) {
     try {
-      const content = [{ type: "text", text: "Write the practice question now and record it with the practice_question tool." + (i ? " Your last one did not pass the checks; write a different one, and check every value, unit and marking point before you record it." : "") }];
+      const content = [{ type: "text", text: retryText(prev) }];
       if (photo) content.unshift({ type: "image", source: { type: "base64", media_type: photo.mime, data: photo.data } });
       const res = await claude(env, { model: m.tutor, ...GEN_OPTS, system: genSystem(src, avoid, st), messages: [{ role: "user", content }],
         tools: [QUESTION_TOOL], tool_choice: { type: "auto" } });
       micros += cost(m.tutor, res.usage);
       const t = ((res.content || []).find((c) => c.type === "tool_use") || {}).input;
       const bad = checkShape(t);
-      if (bad) { lastErr = "shape:" + bad; why.push(lastErr + (t && t.kind ? "/" + t.kind : "")); continue; }
+      if (bad) { lastErr = "shape:" + bad; why.push(lastErr + (t && t.kind ? "/" + t.kind : "")); prev = { check: "it was incomplete (" + bad + ")" }; continue; }
       t.figure = cleanFigure(t.figure);
       const sv = await solve(env, t, m.tutor);
       micros += sv.micros;
-      if (!agrees(t, sv.got)) { lastErr = "disagree"; why.push("disagree/" + t.kind + ":" + (t.kind === "choice" ? t.answer.letter + " vs " + sv.got.letter : t.kind === "number" ? t.answer.value + " vs " + sv.got.value : "") + (sv.got.sure === false ? " unsure" + (sv.got.problem ? ": " + clip(sv.got.problem, 160) : "") : "")); continue; }
-      const rv = await review(env, src, st, t, m.tutor, sv.got.answer_text);
+      if (!agrees(t, sv.got)) { lastErr = "disagree";
+        prev = { check: sv.got.sure === false ? "a second examiner found a problem with it" + (sv.got.problem ? ": " + clip(sv.got.problem, 300) : "") : "a second examiner, solving it independently, got a different answer" }; why.push("disagree/" + t.kind + ":" + (t.kind === "choice" ? t.answer.letter + " vs " + sv.got.letter : t.kind === "number" ? t.answer.value + " vs " + sv.got.value : "") + (sv.got.sure === false ? " unsure" + (sv.got.problem ? ": " + clip(sv.got.problem, 160) : "") : "")); continue; }
+      const rv = await review(env, src, st, t, m.tutor, sv.got.answer_text, prev && prev.problems);
       micros += rv.micros;
-      if (!rv.ok) { lastErr = "review"; why.push("review: " + clip(rv.problems[0] || "", 160)); console.log("practice question rejected in review", JSON.stringify(rv.problems)); continue; }
+      if (!rv.ok) { lastErr = "review"; why.push("review: " + clip(rv.problems[0] || "", 160)); console.log("practice question rejected in review", JSON.stringify(rv.problems)); prev = { t, problems: rv.problems.length ? rv.problems : ["The reviewer did not accept it."] }; continue; }
       made_ = t;
     } catch (e) { lastErr = e.message; why.push("error:" + String(e.message).slice(0, 60)); console.error("practice generation failed", e.message); break; }
   }

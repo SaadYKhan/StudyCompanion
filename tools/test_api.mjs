@@ -431,6 +431,8 @@ try {
     fake.solve.push({ sure: false, problem: "The question does not say whether the wall is smooth." });
     const pqw = await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q });
     check("a written question the checker is not sure of is thrown away and written again", pqw.status === 200 && calls("gen") === g2 + 2 && pqw.body.question.kind === "number", JSON.stringify(pqw.body).slice(0, 200));
+    check("the new question is written knowing what the checker found", /Write a different one/.test(JSON.stringify(claudeCalls.filter((c) => c.kind === "gen").pop().body.messages)) &&
+      JSON.stringify(claudeCalls.filter((c) => c.kind === "gen").pop().body.messages).includes("does not say whether the wall is smooth"));
     await pans(kid, { id: pqw.body.question.id, value: "0.27", unit: "m s^-2" });
   }
   check("a younger child's answer is marked by a teacher for their year, not a Pearson examiner",
@@ -458,7 +460,15 @@ try {
     fake.review.push({ verdict: "reject", problems: ["The marking points award the unit twice."] });
     const mp = await pnew(parent, { studentId: "s1", paper: "c24", q: mq.q });
     const gc = claudeCalls.filter((c) => c.kind === "gen").pop(), rc = claudeCalls.filter((c) => c.kind === "review").pop();
-    check("a question the reviewer rejects is thrown away and written again", mp.status === 200 && calls("gen") === g1 + 2 && calls("review") === r0 + 2, JSON.stringify(mp.body).slice(0, 200));
+    check("a question the reviewer rejects is revised and reviewed again", mp.status === 200 && calls("gen") === g1 + 2 && calls("review") === r0 + 2, JSON.stringify(mp.body).slice(0, 200));
+    {
+      const gens = claudeCalls.filter((c) => c.kind === "gen").slice(-2), revs = claudeCalls.filter((c) => c.kind === "review").slice(-2);
+      const g2m = JSON.stringify(gens[1].body.messages), g1m = JSON.stringify(gens[0].body.messages);
+      check("the revision is given the rejected question and every problem the examiner found",
+        !/examiner's problems/.test(g1m) && /did not pass the examiner's review/.test(g2m) && g2m.includes("The marking points award the unit twice.") && g2m.includes("maximum acceleration of the cyclist"), g2m.slice(0, 300));
+      check("the second review knows what the first asked for, so a revision is not rejected for following it",
+        !/This is a revision/.test(JSON.stringify(revs[0].body.messages)) && /This is a revision[\s\S]*award the unit twice/.test(JSON.parse(JSON.stringify(revs[1].body.messages[0].content))));
+    }
     check("Edexcel questions are held to the unit's specification, Pearson's conventions and command words",
       JSON.stringify(gc.body.system).includes("Topic 1 Formulae, Equations and Amounts of Substance") && JSON.stringify(gc.body.system).includes("Pearson IAL Periodic Table") &&
       JSON.stringify(gc.body.system).includes("Show that") && JSON.stringify(gc.body.system).includes("another exam board") &&
