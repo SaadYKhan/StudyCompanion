@@ -248,7 +248,7 @@ async function data(env, who, since) {
     `SELECT r.*, p.code AS paper_code FROM question_results r JOIN papers p ON p.id = r.paper_id
       WHERE p.student_id IN (${placeholders(ids.length)}) ORDER BY r.position, r.seq`).bind(...ids).all()).results;
   for (const p of papers) {
-    out.papers[p.code] = { who: p.legacy_code, subj: p.subject, unit: p.unit, label: p.label, code: p.paper_ref, sat: p.sat_note, score: p.score_text, kind: p.kind || "paper" };
+    out.papers[p.code] = { who: p.legacy_code, subj: p.subject, unit: p.unit, label: p.label, code: p.paper_ref, sat: p.sat_note, score: p.score_text, kind: p.kind || "paper", added: p.created_at };
     if (!out.updated || p.updated_at > out.updated) out.updated = p.updated_at;
   }
   for (const r of qs) {
@@ -259,7 +259,7 @@ async function data(env, who, since) {
     out.q.push(e);
     if (!out.updated || r.updated_at > out.updated) out.updated = r.updated_at;
   }
-  out.sig = `${out.updated}|${papers.length}|${qs.length}`;
+  out.sig = `${out.updated}|${papers.length}|${qs.length}|v2`;   // v2: papers carry the date they were added, so a saved copy without it is refreshed
   if (since && since === out.sig) return { unchanged: true, sig: out.sig };
   return out;
 }

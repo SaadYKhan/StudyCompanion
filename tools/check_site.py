@@ -31,7 +31,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 httpd = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=site))
 port = httpd.server_address[1]
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
-TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'marks', 'fixed', 'potd', 'puzzles', 'satm', 'psatm', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'topics', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
+TABS = ['today', 'overview', 'profile', 'roadmap', 'badges', 'ready', 'marks', 'fixed', 'potd', 'puzzles', 'satm', 'psatm', 'ks3', 'formulas', 'reading', 'report', 'apps', 'dates', 'alevel', 'topics', 'qlog', 'notes', 'sat', 'maths', 'log', 'sources', 'family']
 BAD = ('undefined', 'NaN', '[object Object]', 'Invalid Date')
 fails = []
 
@@ -76,7 +76,7 @@ def install_api(pg, role='parent', student='s_zk'):
 
     def data():
         codes = {KIDS[k]['code'] for k in visible}
-        papers = {k: v for k, v in LEGACY['papers'].items() if v['who'] in codes}
+        papers = {k: (dict(v, added=st['added'][k]) if k in st.get('added', {}) else v) for k, v in LEGACY['papers'].items() if v['who'] in codes}
         return {'papers': papers, 'q': [q for q in LEGACY['q'] if q['p'] in papers], 'updated': '2026-11-26 11:32:32', 'sig': 'sig-' + ''.join(sorted(codes))}
 
     def family():
@@ -155,6 +155,7 @@ def install_api(pg, role='parent', student='s_zk'):
         elif path == 'api/mcq' and req.method == 'GET':
             sid = re.search(r'studentId=([\w-]+)', req.url).group(1)
             if sid not in visible: out, code = {'error': 'not_found'}, 404
+            elif st.get('mcq_fail'): out, code = {'error': 'down'}, 500
             else:
                 byref = {b['ref']: b for b in BANK}; papers = []
                 extra = st.get('mcq_extra_papers', {}).get(sid, [])     # e.g. the school test, not in the old log
@@ -273,7 +274,7 @@ def tabs_shown(pg):
 
 
 # In the children's layout: where each page lives (a combined page, or a tile on the Practice page).
-KID_HOME = {'fixed': 'kfix', 'qlog': 'kfix', 'marks': 'kprog', 'badges': 'kprog',
+KID_HOME = {'fixed': 'kfix', 'qlog': 'kfix', 'ready': 'kprog', 'marks': 'kprog', 'badges': 'kprog',
             'dates': 'kplan', 'roadmap': 'kplan', 'apps': 'kplan', 'profile': 'kplan', 'kset': 'kplan'}
 KID_LINKED = ('overview', 'reading', 'sat', 'log')   # not in the children's menus; reached only by a link (Today, the roadmap)
 
@@ -698,6 +699,9 @@ try:
                     fails.append('online save: ZK progress wrong: ' + ', '.join(sorted(pz)))
                 if any(r.get('who') != 'a' for r in pm.get('log', [])) or any(not k.startswith('a:') for k in pm.get('fdone', {})):
                     fails.append('online save: MK got another child\'s entries')
+                cb = [v for v in (pm.get('cards') or {}).values() if isinstance(v, dict) and v.get('n')]
+                if not cb or not all(isinstance(v.get('bh'), list) and v['bh'] and all(len(e) == 2 and e[1] in (0, 1, 2) for e in v['bh']) for v in cb):
+                    fails.append('flash cards: each answered card should keep a dated history of its level, for Exam readiness: ' + json.dumps(cb[:2]))
                 # a parent can see exactly what each child sees
                 pg.select_option('[data-act="view"]', 'a'); pg.wait_for_timeout(300)
                 t = tabs_shown(pg)
@@ -938,6 +942,89 @@ try:
         pg.click('#t-mcq [data-act="mqans"][data-v="A"]'); pg.wait_for_timeout(250)
         if "A parent's answers are not saved" not in pg.inner_text('#t-mcq .mq-res') or pst['mcq']['s_mk'] or (pst['progress']['s_mk'].get('redo') or {}):
             fails.append('mcq parent: a parent answer should be marked but not saved')
+        ctx.close()
+
+        # ---- Exam readiness: the likely exam mark from papers, practice questions, multiple choice and flash cards ----
+        # Physics in the test data: three papers (40, 45, 37 of 80), the third added on 5 Dec. Evidence on lost marks:
+        # Q15 (6 marks) full marks on a practice question on 14 Dec (90%); Q1 (1 mark, Section A) right on 12 and 15 Dec
+        # (20%, then 50%); Q16(b) (2 marks) has its flash card p20 mastered since 13 Dec (40%); Q18(b) (5 marks) marked
+        # Got it only (0%). So today: 40.67 + (5.4 + 0.5 + 0.8) / 3 = 42.9.
+        RD_ADDED = {'ph21': '2026-11-26 11:32:30', 'ph22': '2026-11-26 11:32:30', 'ph24': '2026-12-05 09:00:00', 'c24': '2026-11-26 11:32:30', 'c25': '2026-11-26 11:32:30', 'st22': '2026-11-26 11:32:30'}
+        def rd_setup(pg, role, sid='s_mk', mcq_fail=False):
+            rst = install_api(pg, role, sid); rst['added'] = RD_ADDED
+            rst['progress']['s_mk'].update({
+                'redo': {'ph21:Q15': 2, 'ph21:Q1': 2, 'ph21:Q18(b)': 2},
+                'spaced': {'ph21:Q15': {'n': 1, 'd': '2026-12-21', 'l': '2026-12-14', 'h': [['2026-12-14', 2, 1, 'p']]},
+                           'ph21:Q1': {'n': 1, 'd': '2026-12-22', 'l': '2026-12-15', 'h': [['2026-12-12', 2, 1, 'm'], ['2026-12-15', 2, 1, 'm']]},
+                           'ph21:Q18(b)': {'n': 1, 'd': '2026-12-17', 'l': '2026-12-10', 'h': [['2026-12-10', 2, 1]]}},
+                'cards': {'p20': {'b': 4, 'n': 4, 'r': 4, 'w': 0, 'l': '2026-12-13', 'd': '2026-12-27'}}})
+            rst['mcq']['s_mk'] = [['wph11-2106:Q1', 'C', 1, '2026-12-12 08:00:00'], ['wph11-2106:Q1', 'C', 1, '2026-12-15 08:00:00']]
+            if mcq_fail: rst['mcq_fail'] = True
+            return rst
+        for vw in (1280, 390):
+            ctx = br.new_context(viewport={'width': vw, 'height': 900}); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+            pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+            rst = rd_setup(pg, 'parent'); tag = 'exam readiness %d: ' % vw
+            pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+            pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(300)
+            if pg.locator('#t-ready').is_hidden() or pg.locator('#subtabs [data-tab]').first.get_attribute('data-tab') != 'ready':
+                fails.append(tag + 'Exam readiness should be the first page of Progress')
+            go(pg, 'ready'); pg.wait_for_timeout(500)
+            txt = pg.inner_text('#t-ready')
+            if any(b in txt for b in BAD): fails.append(tag + 'bad text on the page')
+            kp = [k.inner_text() for k in pg.locator('#t-ready .rd-kpis .pf-kpi').all()]
+            phk = next((k for k in kp if k.startswith('Physics Unit 1')), '')
+            if len(kp) != 3 or not re.search(r'43\s*/ 80 · D', phk) or '▲ 2.2 in 7 days' not in phk or 'A needs 58' not in phk:
+                fails.append(tag + 'the three subject figures, Physics 43 (D), up 2.2 in 7 days: ' + str(kp))
+            card = pg.locator('#t-ready .rd-subj').filter(has_text='Physics Unit 1')
+            ct = card.inner_text()
+            for want in ('Likely in the exam today: 43 / 80 (D)', 'between 39 and 47 on a typical paper', 'Papers average', '40.7', '+1.8', '+0.2', '+0.3', '42.9 / 80',
+                         '2 a paper: full marks on a similar practice question (90%)', '0.3 a paper: multiple choice right on two separate days (50%)', '0.7 a paper: its flash card mastered (40%)',
+                         'Not counted yet: 1.7 marks a paper marked Got it', 'Oct 2024, added 5 Dec: it said 42.5 the day before; the paper scored 37', 'appears on 2 Jan 2027'):
+                if want not in ct: fails.append(tag + 'Physics card should say ' + repr(want) + ': ' + ct[:900].replace('\n', ' | ')); break
+            if card.locator('svg.rd-chart path.rd-band').count() != 3 or card.locator('svg.rd-chart .rd-ring').count() != 1 or card.locator('svg.rd-chart .gp-dot').count() != 3:
+                fails.append(tag + 'the chart should have the three layers, three paper dots and one check ring')
+            # the numbers, day by day: nothing on 11 Dec, multiple choice right once from 12 Dec, everything today
+            card.locator('.fx-table > summary').click(); pg.wait_for_timeout(100)
+            rows = [r.inner_text() for r in card.locator('.fx-table tbody tr').all()]
+            first, today_ = rows[0], rows[-1]
+            if not first.startswith('26 Nov 2026') or '42.5' not in first or not today_.startswith('Today') or '42.9' not in today_ or not any(r.startswith('5 Dec 2026') and 'Oct 2024 paper: 37' in r for r in rows):
+                fails.append(tag + 'the table of numbers: ' + str(rows))
+            # hover: a day's breakdown
+            if vw == 1280:
+                hit = card.locator('svg.rd-chart rect.rd-hit').last; hit.hover(); pg.wait_for_timeout(150)
+                tip = card.locator('.pf-tip').inner_text()
+                if 'Today' not in tip or 'Likely mark' not in tip or '42.9' not in tip or 'Practice questions' not in tip:
+                    fails.append(tag + 'hovering today should show its breakdown: ' + tip)
+            other = pg.locator('#t-ready .rd-subj').filter(has_text='Chemistry Unit 1').inner_text()
+            if 'Likely in the exam today: 47 / 80' not in other: fails.append(tag + 'Chemistry has no evidence, so it stays at its papers average: ' + other[:200])
+            if errs: fails.append(tag + 'errors: ' + '; '.join(errs[:3]))
+            ctx.close()
+        # the forecast, once there are three weeks of evidence: at the pace since the first mark won back (12 Dec)
+        ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        rd_setup(pg, 'parent')
+        pg.goto(f'http://127.0.0.1:{port}/?today=2027-01-08', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        go(pg, 'ready'); pg.wait_for_timeout(500)
+        ct = pg.locator('#t-ready .rd-subj').filter(has_text='Physics Unit 1').inner_text()
+        # pace: (6.7 - 0.2) / 3 papers / 27 days * 7 = 0.562 a week; 17 weeks to 7 May
+        pace = (5.4 + 0.5 + 0.8 - 0.2) / 3 / 27 * 7; hi = 42.9 + pace * 17; lo = 42.9 + pace * 17 / 2
+        if 'By the exam on 7 May 2027, if the pace of the last 4 weeks holds: %d–%d' % (round(lo), round(hi)) not in ct or pg.locator('#t-ready svg.rd-chart .rd-cone').count() != 1:
+            fails.append('exam readiness forecast: should be %d–%d: ' % (round(lo), round(hi)) + ct[:400].replace('\n', ' | '))
+        if errs: fails.append('exam readiness forecast: ' + '; '.join(errs[:3]))
+        ctx.close()
+        # a source that did not load is said plainly, not left out quietly; MK sees the page in My progress; ZK does not have it
+        ctx = br.new_context(viewport={'width': 390, 'height': 900}); pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        rd_setup(pg, 'student', 's_mk', mcq_fail=True)
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(500)
+        if pg.locator('#t-ready').is_hidden() or 'Not up to date' not in pg.inner_text('#t-ready') or 'multiple choice answers did not load' not in pg.inner_text('#t-ready'):
+            fails.append('exam readiness: a source that did not load should be flagged: ' + pg.inner_text('#t-ready')[:200])
+        if '42.7 / 80' not in pg.inner_text('#t-ready'):   # without multiple choice: 40.67 + (5.4 + 0.8) / 3
+            fails.append('exam readiness: without multiple choice the figure leaves it out: ' + pg.inner_text('#t-ready')[:600].replace('\n', ' | '))
+        if errs: fails.append('exam readiness (MK): ' + '; '.join(errs[:3]))
         ctx.close()
 
         # ---- profile and roadmap: built from each child's profile; its dates flow into Key dates ----
@@ -1642,7 +1729,7 @@ try:
                     pg.click('#t-qlog .ql-bar [data-act="qsubj"][data-v="all"]'); pg.wait_for_timeout(200)
                 # My progress and My plan: the pages shown one after another, each under a heading, with links to each part
                 pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(200)
-                want = ['marks', 'badges']   # targets live on the marks page; the study log, reading and SAT scores are for parents
+                want = (['ready'] if who == 'MK' else []) + ['marks', 'badges']   # Exam readiness is MK's (the Pearson exams); targets live on the marks page; the study log, reading and SAT scores are for parents
                 shown = pg.evaluate("Array.from(document.querySelectorAll('.pf-tab:not([hidden])')).map(function (s) { return s.id.slice(2); })")
                 if sorted(shown) != sorted(want) or any(pg.locator('#kh-' + t).is_hidden() for t in want) or pg.locator('#subtabs [data-act="kjump"]').count() != len(want):
                     fails.append(tag + 'My progress should stack ' + str(want) + ', got ' + str(shown))
