@@ -502,7 +502,7 @@ try {
       claudeCalls.slice(g0).filter((c) => c.kind === "review").length === 1 && JSON.stringify(gens[1].body.messages).includes("electron-pair repulsion theory"), JSON.stringify(mp3.body).slice(0, 200));
   }
   // limits
-  d1(["--command", "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20) INSERT INTO practice_questions (id, student_id, source_ref, question, answer) SELECT printf('pq_%016x', i), 's2', 'x', '{}', '{}' FROM n; " +
+  d1(["--command", "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20) INSERT INTO practice_questions (id, student_id, source_ref, question, answer, cost_micros) SELECT printf('pq_%016x', i), 's2', 'x', '{}', '{}', 40000 FROM n; " +
     "INSERT INTO practice_attempts (question_id, student_id, by_role, response, marks, max_marks) SELECT id, 's2', 'student', '{}', 0, 1 FROM practice_questions WHERE source_ref = 'x'"]);
   check("at most 20 new practice questions a day", (await pnew(kid, { studentId: "s2", paper: "zk1", q: zq.q })).body.error === "practice_daily");
   d1(["--command", "DELETE FROM practice_questions WHERE source_ref = 'x'"]);
@@ -798,6 +798,102 @@ try {
       JSON.stringify(ms[0].body.system).includes("WPH11 point 28:") && JSON.stringify(ms[1].body.messages).includes("Use Pearson's terms only") &&
       pa.body.attempt && pa.body.attempt.comment === "The Young modulus is stress ÷ strain.", JSON.stringify([pm.status, pa.body]).slice(0, 300));
   }
+  // ---- the question bank: every question written is saved and given again before a new one is written ----
+  {
+    const q = (sql) => JSON.parse(execFileSync(W, ["d1", "execute", "studycompanion-db", "--local", "--json", "--command", sql]).toString())[0].results;
+    const pnew = (tok, body) => post("/api/practice/new", tok, body), pans = (tok, body) => post("/api/practice/answer", tok, body);
+    const gens = () => claudeCalls.filter((c) => c.kind === "gen").length;
+    await setChat(parent, { studentId: "s1", enabled: true, daily_limit: 100, monthly_cap_cents: 5000 });   // writing questions counts towards her day's messages
+    check("bank: every practice question written so far is in the bank", q("SELECT COUNT(*) AS n FROM practice_questions WHERE bank_id IS NULL")[0].n === 0 &&
+      q("SELECT COUNT(*) AS n FROM practice_questions p LEFT JOIN question_bank b ON b.id = p.bank_id WHERE b.id IS NULL")[0].n === 0);
+    // the same Pearson paper (P99901A) sat by MK, ZK (same family) and XX (another family)
+    const src = q("SELECT r.question, r.prompt FROM question_results r WHERE r.paper_id = 's1:ph22' AND r.marks_max > r.marks_scored AND length(r.prompt) > 80 LIMIT 2");
+    const qa = src[0].question, qb = src[1].question;
+    d1(["--command", [
+      "UPDATE papers SET paper_ref = 'P99901A' WHERE id = 's1:ph22'",
+      "INSERT INTO papers (id, student_id, code, subject, unit, paper_ref, label) VALUES ('s2:phx','s2','phx','Physics','WPH11','P99901A','Physics Unit 1 · June 2022'),('s9:phy','s9','phy','Physics','WPH11','P99901A','Physics Unit 1 · June 2022')",
+      "INSERT INTO question_results (id, paper_id, seq, question, topic, marks_scored, marks_max, prompt, correct) SELECT 's2:phx#' || question, 's2:phx', seq, question, topic, 0, marks_max, prompt, correct FROM question_results WHERE paper_id = 's1:ph22'",
+      "INSERT INTO question_results (id, paper_id, seq, question, topic, marks_scored, marks_max, prompt, correct) SELECT 's9:phy#' || question, 's9:phy', seq, question, topic, 0, marks_max, prompt, correct FROM question_results WHERE paper_id = 's1:ph22'",
+      "INSERT OR REPLACE INTO chat_settings (student_id, enabled, monthly_cap_cents) VALUES ('s9', 1, 500)",
+    ].join("; ")]);
+    let g0 = gens();
+    const b1 = await pnew(parent, { studentId: "s1", paper: "ph22", q: qa });
+    const row1 = q(`SELECT p.bank_id, p.cost_micros, b.source_key, b.shared, b.family_id FROM practice_questions p JOIN question_bank b ON b.id = p.bank_id WHERE p.id = '${b1.body.question.id}'`)[0];
+    check("bank: a new question is written once and saved, keyed by Pearson's paper reference and the question number", b1.status === 200 && gens() === g0 + 1 &&
+      row1.source_key === `ref:P99901A#${qa}` && row1.shared === 1 && row1.family_id === "f1" && row1.cost_micros > 0, JSON.stringify(row1));
+    await pans(parent, { id: b1.body.question.id, value: "5", unit: "m s^-2" });   // a parent's try: not hers, so it never comes back as a retry
+    g0 = gens();
+    const z1 = await pnew(parent, { studentId: "s2", paper: "phx", q: qa });
+    const zrow = q(`SELECT bank_id, cost_micros FROM practice_questions WHERE id = '${z1.body.question.id}'`)[0];
+    check("bank: another child who sat the same paper gets the saved question, at no cost and with no new writing", z1.status === 200 && z1.body.from === "bank" &&
+      gens() === g0 && zrow.bank_id === row1.bank_id && zrow.cost_micros === 0 && z1.body.question.stem === b1.body.question.stem, JSON.stringify(z1.body).slice(0, 200));
+    await pans(parent, { id: z1.body.question.id, value: "0.27", unit: "m s^-2" });
+    g0 = gens();
+    const z2 = await pnew(parent, { studentId: "s2", paper: "phx", q: qa });
+    check("bank: once she has had every saved one, a new question is written (and saved)", z2.status === 200 && gens() === g0 + 1 && !z2.body.from &&
+      q(`SELECT COUNT(*) AS n FROM question_bank WHERE source_key = 'ref:P99901A#${qa}'`)[0].n === 2);
+    // another family: a question saved before the closeness check existed is checked first; one too close to the paper is never shared
+    const prompt = src[0].prompt;
+    d1(["--command", `INSERT INTO question_bank (id, source_key, style, subject, kind, marks, question, answer, family_id, shared, created_at) VALUES
+      ('qb_00000000000000c1', 'ref:P99901A#${qa}', 'pearson', 'Physics', 'text', 2, '${JSON.stringify({ kind: "text", stem: prompt, marks: 2, figure: { type: "none" } }).replace(/'/g, "''")}', '{"points":["a","b"],"solution":"s"}', 'f1', NULL, '2020-01-01 00:00:00')`]);
+    const xx = await token({ email: "other@test.local" });
+    g0 = gens();
+    const o1 = await post("/api/practice/new", xx, { studentId: "s9", paper: "phy", q: qa });
+    const c1 = q("SELECT shared, closeness FROM question_bank WHERE id = 'qb_00000000000000c1'")[0];
+    check("bank: another family gets a saved question only if it passed the closeness check; an older one is checked first, and one too close is never shared",
+      o1.status === 200 && o1.body.from === "bank" && o1.body.question.stem !== prompt && c1.shared === 0 && JSON.parse(c1.closeness).close === true && gens() === g0,
+      JSON.stringify([o1.status, o1.body.from, c1]));
+    d1(["--command", "UPDATE question_bank SET retired = 1 WHERE id = 'qb_00000000000000c1'"]);   // the test entry has no real answer: out of the way
+    // a question too close to the paper is sent back before it is solved or reviewed
+    fake.gen.push({ ...GRAPH_Q, stem: src[1].prompt.slice(0, 400) });
+    g0 = gens();
+    const r0 = claudeCalls.length;
+    const cq = await pnew(parent, { studentId: "s1", paper: "ph22", q: qb });
+    const cg = claudeCalls.slice(r0).filter((c) => c.kind === "gen");
+    check("bank: a question that copies the paper's wording is written again before anything else", cq.status === 200 && cg.length === 2 &&
+      JSON.stringify(cg[1].body.messages).includes("too close to the original question") && claudeCalls.slice(r0).filter((c) => c.kind === "solve").length === 1, JSON.stringify(cq.body).slice(0, 200));
+    // her own missed question comes back a week later, up to three tries
+    const kid1 = await token({ email: "mk@test.local" });
+    const mine1 = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });   // she has not had the second saved one: she gets it
+    check("bank: she gets a saved question she has not had", mine1.status === 200 && mine1.body.from === "bank", JSON.stringify(mine1.body).slice(0, 160));
+    await pans(kid1, { id: mine1.body.question.id, value: "5", unit: "m s^-2" });
+    g0 = gens();
+    const soon = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
+    check("bank: a question she just missed does not come straight back", soon.status === 200 && soon.body.from !== "retry" && soon.body.question.id !== mine1.body.question.id);
+    await pans(kid1, { id: soon.body.question.id, value: "0.27", unit: "m s^-2" });
+    d1(["--command", `UPDATE practice_attempts SET created_at = datetime('now', '-8 days') WHERE question_id = '${mine1.body.question.id}'`]);
+    g0 = gens();
+    const back = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
+    check("bank: a week later, the question she missed comes back for another try, at no cost", back.status === 200 && back.body.from === "retry" && back.body.question.retryOf === mine1.body.question.id &&
+      back.body.question.stem === mine1.body.question.stem && gens() === g0, JSON.stringify(back.body).slice(0, 200));
+    await pans(kid1, { id: back.body.question.id, value: "5", unit: "m s^-2" });
+    d1(["--command", `UPDATE practice_attempts SET created_at = datetime('now', '-8 days') WHERE question_id = '${back.body.question.id}'`]);
+    const back2 = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
+    await pans(kid1, { id: back2.body.question.id, value: "5", unit: "m s^-2" });
+    d1(["--command", `UPDATE practice_attempts SET created_at = datetime('now', '-8 days') WHERE question_id = '${back2.body.question.id}'`]);
+    const back3 = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
+    check("bank: it comes back until she has had three tries, then no more", back2.body.from === "retry" && back2.body.question.retryOf === back.body.question.id && back3.body.from !== "retry",
+      JSON.stringify([back2.body.from, back3.body.from]));
+    // a saved question reported as wrong is never given again
+    await post("/api/reports", kid1, { studentId: "s1", kind: "practice", ref: back3.body.question.id, note: "The answer is wrong." });
+    const bid3 = q(`SELECT bank_id FROM practice_questions WHERE id = '${back3.body.question.id}'`)[0].bank_id;
+    const z3 = await pnew(parent, { studentId: "s2", paper: "phx", q: qa });
+    check("bank: a question reported as wrong on any copy is not given to anyone again", z3.status === 200 && q(`SELECT bank_id FROM practice_questions WHERE id = '${z3.body.question.id}'`)[0].bank_id !== bid3);
+    // flash cards: a similar question written after a missed card is saved, and the next child who misses that card gets it
+    const cv0 = claudeCalls.filter((c) => c.kind === "vcheck").length;
+    fake.card.push({ verdict: "partly", feedback: "Nearly.", similar_question: "Why does a ball bearing reach a terminal velocity in oil?", similar_answer: "Drag rises with speed until weight = upthrust + drag." });
+    const k1 = await post("/api/cards/check", parent, { studentId: "s1", cardId: "p48", answer: "drag" });
+    const kb = q("SELECT id, question FROM card_bank WHERE card_id = 'p48'");
+    check("bank: a new similar question for a card is checked once and saved", k1.status === 200 && k1.body.variant && kb.length === 1 &&
+      claudeCalls.filter((c) => c.kind === "vcheck").length === cv0 + 1 && q(`SELECT bank_id FROM card_variants WHERE id = '${k1.body.variant.id}'`)[0].bank_id === kb[0].id, JSON.stringify(k1.body).slice(0, 200));
+    fake.card.push({ verdict: "wrong", feedback: "Not yet." });
+    const c0 = claudeCalls.length;
+    const k2 = await post("/api/cards/check", parent, { studentId: "s2", cardId: "p48", answer: "no idea really" });
+    const kc = claudeCalls.slice(c0).filter((c) => c.kind === "card")[0];
+    check("bank: the next child who misses that card gets the saved similar question, with nothing new written or checked", k2.status === 200 && k2.body.variant && k2.body.variant.q === kb[0].question &&
+      claudeCalls.slice(c0).filter((c) => c.kind === "vcheck").length === 0 && JSON.stringify(kc.body.messages).includes("already saved") && q("SELECT COUNT(*) AS n FROM card_bank WHERE card_id = 'p48'")[0].n === 1,
+      JSON.stringify(k2.body).slice(0, 200));
+  }
   // ---- concept clinic (clinic.js): a lesson on the misunderstandings behind a topic's lost marks, then questions to secure it ----
   {
     const q = (sql) => JSON.parse(execFileSync(W, ["d1", "execute", "studycompanion-db", "--local", "--json", "--command", sql]).toString())[0].results;
@@ -805,7 +901,7 @@ try {
     const cnew = (tok, body) => post("/api/clinic/new", tok, body), cnext = (tok, id) => post("/api/clinic/next", tok, { clinic: id });
     const pans = (tok, body) => post("/api/practice/answer", tok, body);
     const clist = async (tok) => (await call("/api/clinic?studentId=s1", tok)).body;
-    await setChat(parent, { studentId: "s1", enabled: true, daily_limit: 30 });
+    await setChat(parent, { studentId: "s1", enabled: true, daily_limit: 200 });   // lessons and questions count towards her day's messages; earlier blocks used some
     const lostPh = q("SELECT r.id, r.marks_max - r.marks_scored AS lost FROM question_results r JOIN papers p ON p.id = r.paper_id WHERE p.student_id = 's1' AND p.subject = 'Physics' AND r.topic = 'force' AND r.marks_max > r.marks_scored ORDER BY lost DESC");
     let c0 = claudeCalls.length;
     const a = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "force", name: "Forces and Newton's laws" });
@@ -897,7 +993,8 @@ try {
     const t1 = await ask(mk, { studentId: "s1", clinic: cl.id + "#1", message: "Why do I resolve first?" });
     const tsys = JSON.stringify((claudeCalls.slice(c0).find((c) => c.kind === "tutor") || { body: {} }).body.system);
     check("clinic: the tutor talks about one misunderstanding with its lesson and her questions", t1.status === 200 && tsys.includes("clear up one misunderstanding") && tsys.includes("Components of a force") && tsys.includes("Resolve before you add") &&
-      ((await call("/api/chat/threads?studentId=s1", parent)).body.threads || []).some((t) => t.id === t1.body.threadId && t.context_kind === "clinic" && /^Concept clinic · /.test(t.title)));
+      ((await call("/api/chat/threads?studentId=s1", parent)).body.threads || []).some((t) => t.id === t1.body.threadId && t.context_kind === "clinic" && /^Concept clinic · /.test(t.title)),
+      JSON.stringify([t1.status, t1.body.error, String(tsys).slice(0, 120)]));
     check("clinic: a chat on another child's clinic or a bad reference is refused", (await ask(kid, { studentId: "s2", clinic: cl.id + "#0", message: "hi" })).status === 404 && (await ask(mk, { studentId: "s1", clinic: "cl_x#0", message: "hi" })).status === 404);
     // limits: lessons a day; a secured topic can start again with a new lesson
     const again2 = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "force", name: "Forces" });

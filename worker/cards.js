@@ -6,6 +6,7 @@
 // against the card's answer, and says in a line what was missing. When it isn't right, it also writes a similar
 // question on the same fact for when the card comes back. A second call checks that similar question against the card
 // and the specification before it is kept (if in any doubt, the card itself is asked again); its answer stays here.
+// Similar questions are saved in card_bank and given to any child who misses the same card before a new one is written.
 // When each card comes back is kept with the rest of the child's progress on the page. Checks cost a fraction of a cent and count
 // towards the tutor's monthly allowance (not towards the daily chat messages); with the tutor off or the allowance
 // used up, the page falls back to the child marking the card themselves.
@@ -127,9 +128,19 @@ async function check(env, who, request, now) {
       return json({ verdict: "flag", feedback: NOTICE.safety, question: asked.q, answer: asked.a, variant: null });
     }
     const m = models(env).tutor;
+    // A similar question saved for this card that she has not had (card_bank): if there is one, the checker is not
+    // asked for a new one, and nothing new needs checking. One made before the card was last corrected, or reported
+    // as wrong on any copy, is never given again.
+    const banked = await env.DB.prepare(
+      `SELECT b.* FROM card_bank b WHERE b.card_id = ? AND b.retired = 0 AND b.created_at >= ?
+          AND NOT EXISTS (SELECT 1 FROM card_variants v WHERE v.student_id = ? AND v.bank_id = b.id)
+          AND NOT EXISTS (SELECT 1 FROM card_variants v2 JOIN reports r ON r.kind = 'card_variant' AND r.ref = v2.id AND r.status != 'dismissed' WHERE v2.bank_id = b.id)
+        ORDER BY b.created_at LIMIT 1`).bind(card.id, card.fixed ? card.fixed + " 00:00:00" : "0", s.id).first();
     const content = `Card question: ${asked.q}\nCard answer: ${asked.a}\n` +
       (v ? `(This is a similar question made from the card "${card.q}", whose answer is: ${card.a})\n` : "") +
-      `\nThe student's answer:\n<<<\n${text}\n>>>\nRecord the result with the card_check tool.`;
+      `\nThe student's answer:\n<<<\n${text}\n>>>\n` +
+      (banked ? "A similar question for this card is already saved, so leave similar_question and similar_answer out.\n" : "") +
+      `Record the result with the card_check tool.`;
     let r = await withTool(env, { model: m, ...OPTS, system: system(card), messages: [{ role: "user", content }], tools: [TOOL] }, "card_check");
     micros += r.micros;
     // Feedback or a similar question that uses another syllabus's word is written again in Pearson's terms; if it
@@ -154,16 +165,22 @@ async function check(env, who, request, now) {
       await env.DB.prepare("INSERT INTO reports (student_id, by_user, by_role, source, kind, ref, note) VALUES (?, ?, ?, 'checker', 'card', ?, ?)")
         .bind(s.id, who.user.id, role, card.id, issue).run().catch(() => {});
     }
-    let vq = clip(out.similar_question, 400).trim(), va = clip(out.similar_answer, 800).trim();
-    if (out.verdict !== "right" && vq && va) {
+    let vq = clip(out.similar_question, 400).trim(), va = clip(out.similar_answer, 800).trim(), bid = null;
+    if (out.verdict !== "right" && banked) { vq = banked.question; va = banked.answer; bid = banked.id; }   // saved: free, and already checked
+    else if (out.verdict !== "right" && vq && va) {
       const vc = await checkVariant(env, card, vq, va, m);
       micros += vc.micros;
       if (!vc.ok) { vq = ""; va = ""; }
+      else {   // a new one that passed: saved for any child who misses this card
+        bid = "cb_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+        await env.DB.prepare("INSERT INTO card_bank (id, card_id, question, answer, family_id, cost_micros) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(bid, card.id, vq, va, s.family_id || null, vc.micros).run();
+      }
     }
     if (out.verdict !== "right" && vq && va) {
       const id = newId();
-      await env.DB.prepare("INSERT INTO card_variants (id, student_id, card_id, question, answer) VALUES (?, ?, ?, ?, ?)")
-        .bind(id, s.id, card.id, vq, va).run();
+      await env.DB.prepare("INSERT INTO card_variants (id, student_id, card_id, question, answer, bank_id) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(id, s.id, card.id, vq, va, bid).run();
       variant = { id, q: vq };
     }
     await addUsage(env, s.id, micros, now, 0);

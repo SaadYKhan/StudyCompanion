@@ -143,7 +143,13 @@ def install_api(pg, role='parent', student='s_zk'):
             else:
                 src = (sid + ':' + b['paper'] + '#' + b['q']) if b.get('paper') else 'mine:' + str(b.get('mine'))
                 waiting = [q for q in st['practice'] if q['source'] == src and not q.get('attempt')]
+                done_ = [q for q in st['practice'] if q['source'] == src and q.get('attempt')]
                 if waiting: out = {'question': waiting[0]['pub'], 'reused': True}
+                elif st.get('prac_retry') and done_:   # the question bank gives back one she missed, a week on
+                    st['prac_retry'] = False; n = len(st['practice']); pid = 'pq_%016x' % (n + 1)
+                    pub = dict(done_[-1]['pub'], id=pid, retryOf=done_[-1]['id'])
+                    st['practice'].insert(0, {'id': pid, 'sid': sid, 'source': src, 'pub': pub, 'attempt': None})
+                    out = {'question': pub, 'from': 'retry'}
                 else:
                     n = len(st['practice']); pid = 'pq_%016x' % (n + 1)
                     pub = [PRAC_GRAPH, PRAC_CHOICE, PRAC_TEXT][n % 3]
@@ -2071,6 +2077,13 @@ try:
             cq = pg.locator('#q-' + re.sub(r'[^A-Za-z0-9]', '-', qk))
             if '2 similar questions tried, 2 fully right' not in cq.inner_text() or 'Solved a similar one' not in cq.inner_text():
                 fails.append(tag + 'the original question should show its practice: ' + cq.inner_text()[-200:])
+            # a question she tried before, back from the question bank for another go, says so
+            st['prac_retry'] = True
+            cq.locator('[data-act="pracnew"]').click(); pg.wait_for_selector('#prac .pr-again', timeout=5000); pg.wait_for_timeout(120)
+            ag = pg.inner_text('#prac .pr-again')
+            if 'Another try.' not in ag or 'on this question on 26 Nov' not in ag or pg.locator('#prac input[name="value"]').is_disabled():
+                fails.append(tag + 'a question back for another try should say when she tried it and what she scored: ' + ag)
+            pg.click('#prac [data-act="pracclose"]'); pg.wait_for_timeout(150)
             if shots:
                 cq.locator('[data-act="pracnew"]').click(); pg.wait_for_selector('#prac .sc-graph, #prac .sc-diagram, #prac .sc-pqwork', timeout=5000); pg.wait_for_timeout(200)
                 pg.screenshot(path=os.path.join(shots, 'practice-%d.png' % vw))
