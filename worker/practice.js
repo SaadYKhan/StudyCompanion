@@ -16,9 +16,12 @@
 //
 // The question bank (question_bank): every question written is kept and given again before a new one is written.
 // A child asking to practise a question gets, in order: an unanswered one already waiting; one she missed at least
-// a week ago, to try again (up to three tries); a saved one she has not seen, written for any child who sat the same
-// paper (matched by Pearson's paper reference and the question number; one written in another family only if it
-// passed the closeness check); and only then a new one, which goes into the bank. Saved questions cost nothing.
+// a week ago, to try again (three tries in all: the first time the same question, to see whether the worked answer
+// stuck; after that a different question on the same idea, so she has to use the method rather than remember the
+// answer); a saved one she has not seen, written for any child who sat the same paper and made the same kind of
+// mistake on that question (matched by Pearson's paper reference, the question number and aimOf(); one written in
+// another family only if it passed the closeness check); and only then a new one, aimed at her mistake, which goes
+// into the bank. Saved questions cost nothing.
 // The closeness check (closeness()) keeps a question from copying the paper's wording, numbers or mark scheme.
 
 import { claude, cost, models, classify, SCREEN, NOTICE, settingsFor, usageFor, addUsage, dubaiNow, loadMine } from "./chat.js";
@@ -58,8 +61,12 @@ export async function route(env, who, request, path, url, now = Date.now()) {
 export function publicQ(row) {
   const q = JSON.parse(row.question);
   return { id: row.id, source: row.source_ref, subject: row.subject, topic: row.topic, at: row.created_at, ...q, retryOf: row.retry_of || undefined,
+    retrySame: row.retry_of ? !!row.retry_same : undefined,
     clinic: row.clinic_id ? { id: row.clinic_id, item: row.clinic_item, phase: row.clinic_phase, level: row.clinic_level } : undefined };
 }
+// A practice question as publicQ needs it: retry_same says whether a retry is the same question as the try before it.
+const SAME = "(SELECT p.bank_id FROM practice_questions p WHERE p.id = q.retry_of) IS q.bank_id AS retry_same";
+const rowOf = (env, id) => env.DB.prepare(`SELECT q.*, ${SAME} FROM practice_questions q WHERE q.id = ?`).bind(id).first();
 function attemptOut(a) {
   if (!a) return null;
   let fb = {}; try { fb = JSON.parse(a.feedback || "{}") || {}; } catch { fb = {}; }
@@ -76,7 +83,7 @@ async function list(env, who, url) {
   const s = who.byId[url.searchParams.get("studentId")];
   if (!s) return json({ error: "not_found" }, 404);
   const rows = (await env.DB.prepare(
-    `SELECT q.id, q.source_ref, q.subject, q.topic, q.question, q.created_at, q.retry_of, a.marks, a.max_marks, a.by_role, a.created_at AS answered_at
+    `SELECT q.id, q.source_ref, q.subject, q.topic, q.question, q.created_at, q.retry_of, ${SAME}, a.marks, a.max_marks, a.by_role, a.created_at AS answered_at
        FROM practice_questions q LEFT JOIN practice_attempts a ON a.question_id = q.id
       WHERE q.student_id = ? AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.kind = 'practice' AND r.ref = q.id AND r.status != 'dismissed')
       ORDER BY q.created_at DESC, q.id DESC LIMIT 400`).bind(s.id).all()).results;
@@ -85,12 +92,12 @@ async function list(env, who, url) {
     questions: rows.map((r) => {
       let q = {}; try { q = JSON.parse(r.question) || {}; } catch { q = {}; }
       return { id: r.id, source: r.source_ref, subject: r.subject, topic: r.topic, at: r.created_at, kind: q.kind, marks: q.marks, retryOf: r.retry_of || undefined,
-        stem: clip(q.stem, 160), attempt: r.marks == null ? null : { marks: r.marks, max: r.max_marks, by: r.by_role, at: r.answered_at } };
+        retrySame: r.retry_of ? !!r.retry_same : undefined, stem: clip(q.stem, 160), attempt: r.marks == null ? null : { marks: r.marks, max: r.max_marks, by: r.by_role, at: r.answered_at } };
     }),
   });
 }
 async function one(env, who, id) {
-  const row = await env.DB.prepare("SELECT * FROM practice_questions WHERE id = ?").bind(id).first();
+  const row = await rowOf(env, id);
   if (!row || !who.byId[row.student_id]) return json({ error: "not_found" }, 404);
   const a = await env.DB.prepare("SELECT * FROM practice_attempts WHERE question_id = ?").bind(id).first();
   return json({ question: publicQ(row), attempt: attemptOut(a), answer: a ? answerOut(row) : null });
@@ -102,23 +109,37 @@ export async function sourceFor(env, s, body) {
     const m = await loadMine(env, s.id, body.mine);
     if (!m) return null;
     return { ref: "mine:" + m.key, subject: m.subj, unit: null, topicKey: clip(body.topicKey, 20), label: m.paperLabel || "a paper she added", img: m.img,
-      paperRef: null, q: m.q, prompt: m.pr || "", correct: m.c || "",
+      paperRef: null, q: m.q, prompt: m.pr || "", correct: m.c || "", aim: aimOf(m.w),
       text: `Question ${m.q} (${m.m ?? "?"} out of ${m.x ?? "?"} marks)\nQuestion: ${m.pr || "(in the photo)"}\nHer answer: ${m.a || "(not recorded)"}\n` +
-        `Correct answer: ${m.c || "(not recorded)"}\nWhat went wrong: ${m.f || "(not recorded)"}` };
+        `Correct answer: ${m.c || "(not recorded)"}\nWhat went wrong: ${m.f || "(not recorded)"}${kindLine(aimOf(m.w))}` };
   }
   const row = await env.DB.prepare(
     `SELECT r.*, p.subject, p.unit, p.label, p.paper_ref FROM question_results r JOIN papers p ON p.id = r.paper_id WHERE p.student_id = ? AND p.code = ? AND r.question = ?`)
     .bind(s.id, clip(body.paper, 40), clip(body.q, 40)).first();
   if (!row) return null;
   let img = null; try { img = (JSON.parse(row.extra || "{}") || {}).img || null; } catch { img = null; }
+  let tags = []; try { tags = JSON.parse(row.why || "[]"); } catch { tags = []; }
   return { ref: row.id, subject: row.subject, unit: row.unit, topicKey: row.topic, label: row.label, img,
-    paperRef: row.paper_ref || null, q: row.question, prompt: row.prompt || "", correct: row.correct || "",
+    paperRef: row.paper_ref || null, q: row.question, prompt: row.prompt || "", correct: row.correct || "", aim: aimOf(tags),
     text: `Question ${row.question} (${row.marks_scored ?? "?"} out of ${row.marks_max ?? "?"} marks)\nQuestion: ${row.prompt || "(not recorded)"}\n` +
       `Her answer: ${row.answer || "(not recorded)"}\nCorrect answer / mark scheme: ${row.correct || "(not recorded)"}\n` +
-      `What went wrong: ${row.mistake || "(none)"}\nAdvice: ${row.fix || "(none)"}` };
+      `What went wrong: ${row.mistake || "(none)"}\nAdvice: ${row.fix || "(none)"}${kindLine(aimOf(tags))}` };
 }
 
 /* ---------- the question bank ---------- */
+// The kind of mistake a question is written for, from the mistake tags on the question she lost marks on: the first of
+// these she has (a gap in the idea before a slip, a misread before a units or arithmetic slip). 'idea' when there is no
+// particular mistake to aim at (left blank, not taught yet, not tagged): then any question on the idea helps.
+export const AIMS = ["concept", "wording", "read", "units", "count", "arith", "incomplete"];
+export function aimOf(tags) {
+  const t = new Set(Array.isArray(tags) ? tags.map((x) => String(x).trim()) : []);
+  return AIMS.find((a) => t.has(a)) || "idea";
+}
+// Told to the writer, so the question saved under that kind of mistake is aimed at it.
+const AIM_TEXT = { concept: "a gap in the idea itself", wording: "not using the mark scheme's wording", read: "misreading the question",
+  units: "units or orders of magnitude", count: "multipliers and counting (e.g. how many of something)", arith: "an arithmetic slip",
+  incomplete: "an incomplete answer (marking points missed)" };
+const kindLine = (aim) => AIM_TEXT[aim] ? `\nThe kind of mistake: ${AIM_TEXT[aim]}` : "";
 // Which saved questions a source can use: a question on a Pearson paper (its P-number) or a competition paper is
 // keyed by that paper and question, for any child who sat it; anything else only by the child it was written for.
 export function bankKey(src, s) {
@@ -401,7 +422,7 @@ async function create(env, who, request, now) {
 
   // An unanswered question on this idea is waiting: give that one back rather than writing another.
   const waiting = await env.DB.prepare(
-    `SELECT q.* FROM practice_questions q LEFT JOIN practice_attempts a ON a.question_id = q.id
+    `SELECT q.*, ${SAME} FROM practice_questions q LEFT JOIN practice_attempts a ON a.question_id = q.id
       WHERE q.student_id = ? AND q.source_ref = ? AND a.question_id IS NULL
         AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.kind = 'practice' AND r.ref = q.id AND r.status != 'dismissed') ORDER BY q.created_at DESC LIMIT 1`).bind(s.id, src.ref).first();
   if (waiting) return json({ question: publicQ(waiting), reused: true });
@@ -409,29 +430,44 @@ async function create(env, who, request, now) {
   // Saved questions are free, but practice is still part of the tutor, so it must be switched on for her.
   const set = await settingsFor(env, s.id);
   if (s.role !== "parent" && !set.enabled) return json({ error: "chat_off" }, 403);
-  const st = styleFor(src, s), key = bankKey(src, s), family = s.family_id || null;
+  const st = styleFor(src, s);
   const at = new Date(now).toISOString().slice(0, 19).replace("T", " ");
-  const reported = `EXISTS (SELECT 1 FROM practice_questions q9 JOIN reports r9 ON r9.kind = 'practice' AND r9.ref = q9.id AND r9.status != 'dismissed' WHERE q9.bank_id = %s)`;
-  // A question she missed at least a week ago comes back, once a week, until she has had three tries at it.
+  // A question she missed at least a week ago comes back, once a week, until she has had three tries in all. The first
+  // time it is the same question (did the worked answer stick?); after that it is a different question on the same idea
+  // (so she has to use the method, not remember the answer): a saved one she has not had, or else a new one.
   const again = await env.DB.prepare(
-    `SELECT q.*, a.marks AS got, a.max_marks AS of, a.created_at AS answered_at FROM practice_questions q JOIN practice_attempts a ON a.question_id = q.id
-      JOIN question_bank b ON b.id = q.bank_id
+    `SELECT q.*, b.retired AS b_retired, ${REPORTED("q.bank_id")} AS b_reported FROM practice_questions q JOIN practice_attempts a ON a.question_id = q.id
+       LEFT JOIN question_bank b ON b.id = q.bank_id
       WHERE q.student_id = ? AND q.source_ref = ? AND q.clinic_id IS NULL AND a.by_role = 'student' AND a.marks < a.max_marks
-        AND a.created_at <= datetime(?, '-${RETRY_DAYS} days') AND b.retired = 0
-        AND NOT EXISTS (SELECT 1 FROM practice_questions q2 WHERE q2.student_id = q.student_id AND q2.bank_id = q.bank_id AND q2.created_at > q.created_at)
-        AND (SELECT COUNT(*) FROM practice_questions q3 WHERE q3.student_id = q.student_id AND q3.bank_id = q.bank_id) < ${RETRY_MAX}
-        AND NOT ${reported.replace("%s", "q.bank_id")}
+        AND a.created_at <= datetime(?, '-${RETRY_DAYS} days') AND q.try_no < ${RETRY_MAX}
+        AND NOT EXISTS (SELECT 1 FROM practice_questions q2 WHERE q2.retry_of = q.id)
       ORDER BY a.created_at LIMIT 1`).bind(s.id, src.ref, at).first();
-  if (again) return json({ question: publicQ(await copyOut(env, who, s, src, { id: again.bank_id, question: again.question, answer: again.answer }, again.id)), from: "retry" });
-  // A saved question on this paper question she has not had: written for her, for her family, or (if it passed the
-  // closeness check) for another family. A clinic question counts only at exam standard (level 2).
+  if (again) {
+    if (again.try_no === 1 && again.bank_id && again.b_retired === 0 && !again.b_reported)
+      return json({ question: publicQ(await copyOut(env, who, s, src, { id: again.bank_id, question: again.question, answer: again.answer }, again)), from: "retry" });
+    const other = await savedFor(env, s, src, st);
+    if (other) return json({ question: publicQ(await copyOut(env, who, s, src, other, again)), from: "retry" });
+    return makeQuestion(env, who, s, src, null, now, again);
+  }
+  const b = await savedFor(env, s, src, st);
+  if (b) return json({ question: publicQ(await copyOut(env, who, s, src, b, null)), from: "bank" });
+  return makeQuestion(env, who, s, src, null, now);
+}
+// Any copy of a saved question reported as wrong (and not dismissed) keeps it from being given again.
+const REPORTED = (col) => `EXISTS (SELECT 1 FROM practice_questions q9 JOIN reports r9 ON r9.kind = 'practice' AND r9.ref = q9.id AND r9.status != 'dismissed' WHERE q9.bank_id = ${col})`;
+// A saved question on this paper question that she has not had, written for the same kind of mistake as hers (any, when
+// she has no particular mistake to aim at): written for her, for her family, or (if it passed the closeness check) for
+// another family. A concept clinic question counts only at exam standard (level 2).
+async function savedFor(env, s, src, st) {
+  const family = s.family_id || null, aim = src.aim || "idea";
   const saved = (await env.DB.prepare(
     `SELECT b.* FROM question_bank b
       WHERE b.source_key = ? AND b.style = ? AND b.retired = 0 AND (b.clinic_level IS NULL OR b.clinic_level = 2)
+        AND (? = 'idea' OR b.aim = ?)
         AND (b.family_id IS ? OR b.shared = 1 OR b.shared IS NULL)
         AND NOT EXISTS (SELECT 1 FROM practice_questions q WHERE q.student_id = ? AND q.bank_id = b.id)
-        AND NOT ${reported.replace("%s", "b.id")}
-      ORDER BY b.created_at LIMIT 5`).bind(key, st.kind, family, s.id).all()).results;
+        AND NOT ${REPORTED("b.id")}
+      ORDER BY b.created_at LIMIT 5`).bind(bankKey(src, s), st.kind, aim, aim, family, s.id).all()).results;
   for (const b of saved) {
     if (b.family_id !== family && b.shared !== 1) {
       // written in another family and not checked yet: check it against this child's copy of the paper first
@@ -440,22 +476,24 @@ async function create(env, who, request, now) {
       await env.DB.prepare("UPDATE question_bank SET shared = ?, closeness = ? WHERE id = ?").bind(c.close ? 0 : 1, JSON.stringify(c), b.id).run();
       if (c.close) continue;
     }
-    return json({ question: publicQ(await copyOut(env, who, s, src, b, null)), from: "bank" });
+    return b;
   }
-  return makeQuestion(env, who, s, src, null, now);
+  return null;
 }
 // Give her a saved question: a new practice question (one try of its own) that is a copy of it, at no cost.
-async function copyOut(env, who, s, src, b, retryOf) {
+// prev: on a retry, the try it follows.
+async function copyOut(env, who, s, src, b, prev) {
   const id = newId();
-  await env.DB.prepare(`INSERT INTO practice_questions (id, student_id, source_ref, subject, topic, created_by, question, answer, cost_micros, bank_id, retry_of)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`)
-    .bind(id, s.id, src.ref, clip(src.subject, 30), clip(src.topicKey, 20), who.user.id, b.question, b.answer, b.id, retryOf).run();
-  return env.DB.prepare("SELECT * FROM practice_questions WHERE id = ?").bind(id).first();
+  await env.DB.prepare(`INSERT INTO practice_questions (id, student_id, source_ref, subject, topic, created_by, question, answer, cost_micros, bank_id, retry_of, try_no)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`)
+    .bind(id, s.id, src.ref, clip(src.subject, 30), clip(src.topicKey, 20), who.user.id, b.question, b.answer, b.id, prev ? prev.id : null, prev ? prev.try_no + 1 : 1).run();
+  return rowOf(env, id);
 }
 
 // Write, check and save one practice question on src (limits first). cl: a concept clinic question
 // ({ id, item, phase, level, title, pattern, idea, avoid }), which targets one misunderstanding at a set level.
-export async function makeQuestion(env, who, s, src, cl, now) {
+// lastTry: on a retry, the try it follows (no saved question on the idea was left for her).
+export async function makeQuestion(env, who, s, src, cl, now, lastTry = null) {
   const set = await settingsFor(env, s.id);
   if (s.role !== "parent" && !set.enabled) return json({ error: "chat_off" }, 403);
   const use = await usageFor(env, s.id, now);
@@ -523,18 +561,18 @@ export async function makeQuestion(env, who, s, src, cl, now) {
     points, solution: clip(t.solution, 3000), style: st.kind, year: clip(st.year, 40),
     display: t.kind === "number" ? `${exact ? String(Number(t.answer.value)) : sig3(t.answer.value)}${unitGiven || units[0] ? " " + prettyUnit(unitGiven || units[0]) : ""}` : t.kind === "choice" ? t.answer.letter : "",
   };
-  // Saved in the bank first (for her, her family, and any child who sat the same paper), then given to her.
+  // Saved in the bank first (for her, her family, and any child who sat the same paper and made the same kind of
+  // mistake), then given to her. A clinic question is written for a misunderstanding, so it counts as a concept gap.
   const id = newId(), bid = bankId();
-  await env.DB.prepare(`INSERT INTO question_bank (id, source_key, style, subject, unit, topic, kind, marks, question, answer, family_id, shared, closeness, clinic_level, cost_micros)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  await env.DB.prepare(`INSERT INTO question_bank (id, source_key, style, subject, unit, topic, kind, marks, question, answer, family_id, shared, closeness, clinic_level, aim, cost_micros)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(bid, key, st.kind, clip(src.subject, 30), clip(src.unit, 20) || null, clip(src.topicKey, 20), t.kind, marks, JSON.stringify(question), JSON.stringify(answerJ),
-      s.family_id || null, key.startsWith("ref:") ? 1 : 0, JSON.stringify(t.closeness || {}), cl ? cl.level : null, micros).run();
-  await env.DB.prepare(`INSERT INTO practice_questions (id, student_id, source_ref, subject, topic, created_by, question, answer, cost_micros, clinic_id, clinic_item, clinic_phase, clinic_level, bank_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      s.family_id || null, key.startsWith("ref:") ? 1 : 0, JSON.stringify(t.closeness || {}), cl ? cl.level : null, cl ? "concept" : (src.aim || "idea"), micros).run();
+  await env.DB.prepare(`INSERT INTO practice_questions (id, student_id, source_ref, subject, topic, created_by, question, answer, cost_micros, clinic_id, clinic_item, clinic_phase, clinic_level, bank_id, retry_of, try_no)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(id, s.id, src.ref, clip(src.subject, 30), clip(src.topicKey, 20), who.user.id, JSON.stringify(question), JSON.stringify(answerJ), micros,
-      cl ? cl.id : null, cl ? cl.item : null, cl ? cl.phase : null, cl ? cl.level : null, bid).run();
-  const row = await env.DB.prepare("SELECT * FROM practice_questions WHERE id = ?").bind(id).first();
-  return json({ question: publicQ(row) });
+      cl ? cl.id : null, cl ? cl.item : null, cl ? cl.phase : null, cl ? cl.level : null, bid, lastTry ? lastTry.id : null, lastTry ? lastTry.try_no + 1 : 1).run();
+  return json({ question: publicQ(await rowOf(env, id)), ...(lastTry ? { from: "retry" } : {}) });
 }
 
 /* ---------- marking ---------- */

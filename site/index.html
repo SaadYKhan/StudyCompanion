@@ -4077,10 +4077,14 @@ function renderPractice() {
     '<div class="ch-sub">Written by the AI tutor, then solved again and reviewed against the specification before you see it. One try, then the worked answer.</div></div><div class="ch-body sc-pq">';
   if (c.busy && !pq) h += '<div class="ch-typing">Writing a question for you and checking its answer. This takes about half a minute…</div>';
   if (cl && ci && !done && pq && pq.clinic.phase !== 'c') h += '<p class="cl-pqhint"><b>The idea:</b> ' + esc(ci.rule) + '</p>';
-  // A question she missed a week or more ago, back for another try (the question bank gives it again before writing a new one).
+  // A question she missed a week or more ago, back for another try: the first time the same question, after that a
+  // different one on the same idea (the question bank gives a saved one before writing a new one).
   if (pq && pq.retryOf && !done) {
     var was = ((PRACL[c.sid] || {}).rows || []).filter(function (x) { return x.id === pq.retryOf; })[0], wa = was && was.attempt;
-    h += '<p class="cl-pqhint pr-again"><b>Another try.</b> ' + (wa ? 'You scored ' + wa.marks + ' of ' + wa.max + ' on this question on ' + esc(fmtS(utcToDubaiDay(wa.at) || TODAY)) + '. ' : 'You missed this question before. ') + 'Have another go before you look at the worked answer.</p>';
+    var wdate = wa ? esc(fmtS(utcToDubaiDay(wa.at) || TODAY)) : '';
+    h += pq.retrySame
+      ? '<p class="cl-pqhint pr-again"><b>Another try.</b> ' + (wa ? 'You scored ' + wa.marks + ' of ' + wa.max + ' on this question on ' + wdate + '. ' : 'You missed this question before. ') + 'Have another go before you look at the worked answer.</p>'
+      : '<p class="cl-pqhint pr-again"><b>Another try, with a different question.</b> ' + (wa ? 'You scored ' + wa.marks + ' of ' + wa.max + ' on a question on this idea on ' + wdate + '. ' : 'You missed a question on this idea before. ') + 'This one is new to you, so work it through using the method.</p>';
   }
   if (pq) {
     h += '<div class="sc-pqq"><div class="sc-pqmk">' + pq.marks + (pq.marks === 1 ? ' mark' : ' marks') + '</div>' + stemHtml(pq.stem) + figureHtml(pq.figure) + '</div>';

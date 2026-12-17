@@ -816,22 +816,34 @@ try {
       "INSERT INTO question_results (id, paper_id, seq, question, topic, marks_scored, marks_max, prompt, correct) SELECT 's9:phy#' || question, 's9:phy', seq, question, topic, 0, marks_max, prompt, correct FROM question_results WHERE paper_id = 's1:ph22'",
       "INSERT OR REPLACE INTO chat_settings (student_id, enabled, monthly_cap_cents) VALUES ('s9', 1, 500)",
     ].join("; ")]);
+    // the kind of mistake each child made on qa: MK a gap in the idea; ZK the same (tagged in another order, with more);
+    // the child in the other family left it blank (no particular mistake: any saved question on it helps)
+    const sq = (v) => v.replace(/'/g, "''");
+    d1(["--command", [
+      `UPDATE question_results SET why = '["concept"]' WHERE id = 's1:ph22#${sq(qa)}'`,
+      `UPDATE question_results SET why = '["incomplete", "concept"]' WHERE id = 's2:phx#${sq(qa)}'`,
+      `UPDATE question_results SET why = '["blank"]' WHERE id = 's9:phy#${sq(qa)}'`,
+    ].join("; ")]);
+    const lastGen = () => claudeCalls.filter((c) => c.kind === "gen").pop();
     let g0 = gens();
     const b1 = await pnew(parent, { studentId: "s1", paper: "ph22", q: qa });
-    const row1 = q(`SELECT p.bank_id, p.cost_micros, b.source_key, b.shared, b.family_id FROM practice_questions p JOIN question_bank b ON b.id = p.bank_id WHERE p.id = '${b1.body.question.id}'`)[0];
+    const row1 = q(`SELECT p.bank_id, p.cost_micros, p.try_no, b.source_key, b.shared, b.family_id, b.aim FROM practice_questions p JOIN question_bank b ON b.id = p.bank_id WHERE p.id = '${b1.body.question.id}'`)[0];
     check("bank: a new question is written once and saved, keyed by Pearson's paper reference and the question number", b1.status === 200 && gens() === g0 + 1 &&
-      row1.source_key === `ref:P99901A#${qa}` && row1.shared === 1 && row1.family_id === "f1" && row1.cost_micros > 0, JSON.stringify(row1));
+      row1.source_key === `ref:P99901A#${qa}` && row1.shared === 1 && row1.family_id === "f1" && row1.cost_micros > 0 && row1.try_no === 1, JSON.stringify(row1));
+    check("bank: it is saved with the kind of mistake it was written for, and the writer is told that kind", row1.aim === "concept" &&
+      lastGen().body.system.includes("The kind of mistake: a gap in the idea itself"), row1.aim);
     await pans(parent, { id: b1.body.question.id, value: "5", unit: "m s^-2" });   // a parent's try: not hers, so it never comes back as a retry
     g0 = gens();
     const z1 = await pnew(parent, { studentId: "s2", paper: "phx", q: qa });
     const zrow = q(`SELECT bank_id, cost_micros FROM practice_questions WHERE id = '${z1.body.question.id}'`)[0];
-    check("bank: another child who sat the same paper gets the saved question, at no cost and with no new writing", z1.status === 200 && z1.body.from === "bank" &&
+    check("bank: another child who sat the same paper and made the same kind of mistake gets the saved question, at no cost and with no new writing", z1.status === 200 && z1.body.from === "bank" &&
       gens() === g0 && zrow.bank_id === row1.bank_id && zrow.cost_micros === 0 && z1.body.question.stem === b1.body.question.stem, JSON.stringify(z1.body).slice(0, 200));
     await pans(parent, { id: z1.body.question.id, value: "0.27", unit: "m s^-2" });
     g0 = gens();
     const z2 = await pnew(parent, { studentId: "s2", paper: "phx", q: qa });
     check("bank: once she has had every saved one, a new question is written (and saved)", z2.status === 200 && gens() === g0 + 1 && !z2.body.from &&
       q(`SELECT COUNT(*) AS n FROM question_bank WHERE source_key = 'ref:P99901A#${qa}'`)[0].n === 2);
+    await pans(parent, { id: z2.body.question.id, value: "0.27", unit: "m s^-2" });
     // another family: a question saved before the closeness check existed is checked first; one too close to the paper is never shared
     const prompt = src[0].prompt;
     d1(["--command", `INSERT INTO question_bank (id, source_key, style, subject, kind, marks, question, answer, family_id, shared, created_at) VALUES
@@ -843,7 +855,24 @@ try {
     check("bank: another family gets a saved question only if it passed the closeness check; an older one is checked first, and one too close is never shared",
       o1.status === 200 && o1.body.from === "bank" && o1.body.question.stem !== prompt && c1.shared === 0 && JSON.parse(c1.closeness).close === true && gens() === g0,
       JSON.stringify([o1.status, o1.body.from, c1]));
+    check("bank: a child who left the question blank gets a saved question written for another kind of mistake (any question on the idea helps)",
+      o1.status === 200 && q(`SELECT b.aim FROM practice_questions p JOIN question_bank b ON b.id = p.bank_id WHERE p.id = '${o1.body.question.id}'`)[0].aim === "concept");
     d1(["--command", "UPDATE question_bank SET retired = 1 WHERE id = 'qb_00000000000000c1'"]);   // the test entry has no real answer: out of the way
+    await post("/api/practice/answer", xx, { id: o1.body.question.id, value: "0.27", unit: "m s^-2" });
+    // a different kind of mistake on the same question: a saved question aimed at another kind is not given; a new one is written for hers
+    d1(["--command", `UPDATE question_results SET why = '["arith"]' WHERE id = 's9:phy#${sq(qa)}'`]);
+    g0 = gens();
+    const o2 = await post("/api/practice/new", xx, { studentId: "s9", paper: "phy", q: qa });
+    const o2b = q(`SELECT b.aim, b.source_key FROM practice_questions p JOIN question_bank b ON b.id = p.bank_id WHERE p.id = '${o2.body.question.id}'`)[0];
+    check("bank: a child whose mistake was a different kind does not get a saved question aimed at another kind: a new one is written for hers and saved",
+      o2.status === 200 && !o2.body.from && gens() === g0 + 1 && o2b.aim === "arith" && o2b.source_key === `ref:P99901A#${qa}` &&
+      lastGen().body.system.includes("The kind of mistake: an arithmetic slip"), JSON.stringify([o2.status, o2.body.from, o2b]));
+    await post("/api/practice/answer", xx, { id: o2.body.question.id, value: "0.27", unit: "m s^-2" });
+    g0 = gens();
+    const z4 = await pnew(parent, { studentId: "s2", paper: "phx", q: qa });   // ZK (a gap in the idea): the arithmetic one is not for her
+    check("bank: and a question saved for that other kind is not given to a child with a gap in the idea", z4.status === 200 && !z4.body.from && gens() === g0 + 1 &&
+      q(`SELECT b.aim FROM practice_questions p JOIN question_bank b ON b.id = p.bank_id WHERE p.id = '${z4.body.question.id}'`)[0].aim === "concept");
+    await pans(parent, { id: z4.body.question.id, value: "0.27", unit: "m s^-2" });
     // a question too close to the paper is sent back before it is solved or reviewed
     fake.gen.push({ ...GRAPH_Q, stem: src[1].prompt.slice(0, 400) });
     g0 = gens();
@@ -852,28 +881,52 @@ try {
     const cg = claudeCalls.slice(r0).filter((c) => c.kind === "gen");
     check("bank: a question that copies the paper's wording is written again before anything else", cq.status === 200 && cg.length === 2 &&
       JSON.stringify(cg[1].body.messages).includes("too close to the original question") && claudeCalls.slice(r0).filter((c) => c.kind === "solve").length === 1, JSON.stringify(cq.body).slice(0, 200));
-    // her own missed question comes back a week later, up to three tries
+    // her own missed question comes back a week later: first the same question, then a different one on the same idea; three tries in all
     const kid1 = await token({ email: "mk@test.local" });
-    const mine1 = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });   // she has not had the second saved one: she gets it
+    const bankOf = (id) => q(`SELECT bank_id, try_no, cost_micros FROM practice_questions WHERE id = '${id}'`)[0];
+    const age = (id) => d1(["--command", `UPDATE practice_attempts SET created_at = datetime('now', '-8 days') WHERE question_id = '${id}'`]);
+    const mine1 = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });   // she has not had ZK's saved ones: she gets one
     check("bank: she gets a saved question she has not had", mine1.status === 200 && mine1.body.from === "bank", JSON.stringify(mine1.body).slice(0, 160));
     await pans(kid1, { id: mine1.body.question.id, value: "5", unit: "m s^-2" });
     g0 = gens();
     const soon = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
     check("bank: a question she just missed does not come straight back", soon.status === 200 && soon.body.from !== "retry" && soon.body.question.id !== mine1.body.question.id);
     await pans(kid1, { id: soon.body.question.id, value: "0.27", unit: "m s^-2" });
-    d1(["--command", `UPDATE practice_attempts SET created_at = datetime('now', '-8 days') WHERE question_id = '${mine1.body.question.id}'`]);
+    age(mine1.body.question.id);
     g0 = gens();
     const back = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
-    check("bank: a week later, the question she missed comes back for another try, at no cost", back.status === 200 && back.body.from === "retry" && back.body.question.retryOf === mine1.body.question.id &&
-      back.body.question.stem === mine1.body.question.stem && gens() === g0, JSON.stringify(back.body).slice(0, 200));
+    check("bank: a week later, the question she missed comes back for another try, the same question, at no cost", back.status === 200 && back.body.from === "retry" &&
+      back.body.question.retryOf === mine1.body.question.id && back.body.question.retrySame === true && bankOf(back.body.question.id).bank_id === bankOf(mine1.body.question.id).bank_id &&
+      bankOf(back.body.question.id).try_no === 2 && gens() === g0, JSON.stringify(back.body).slice(0, 200));
     await pans(kid1, { id: back.body.question.id, value: "5", unit: "m s^-2" });
-    d1(["--command", `UPDATE practice_attempts SET created_at = datetime('now', '-8 days') WHERE question_id = '${back.body.question.id}'`]);
+    // a saved question on the idea she has not had (ZK's next one), for her third try
+    fake.gen.push({ ...GRAPH_Q, stem: "The velocity-time graph for a trolley rolling down a ramp is shown. Determine the greatest acceleration of the trolley." });
+    const z5 = await pnew(parent, { studentId: "s2", paper: "phx", q: qa });
+    await pans(parent, { id: z5.body.question.id, value: "0.27", unit: "m s^-2" });
+    age(back.body.question.id);
+    g0 = gens();
     const back2 = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
+    check("bank: missed again, it comes back a week later as a different saved question on the same idea, at no cost", back2.status === 200 && back2.body.from === "retry" &&
+      back2.body.question.retryOf === back.body.question.id && back2.body.question.retrySame === false && /trolley rolling down a ramp/.test(back2.body.question.stem) &&
+      bankOf(back2.body.question.id).bank_id === bankOf(z5.body.question.id).bank_id && bankOf(back2.body.question.id).try_no === 3 && gens() === g0,
+      JSON.stringify(back2.body).slice(0, 200));
     await pans(kid1, { id: back2.body.question.id, value: "5", unit: "m s^-2" });
-    d1(["--command", `UPDATE practice_attempts SET created_at = datetime('now', '-8 days') WHERE question_id = '${back2.body.question.id}'`]);
+    age(back2.body.question.id);
     const back3 = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
-    check("bank: it comes back until she has had three tries, then no more", back2.body.from === "retry" && back2.body.question.retryOf === back.body.question.id && back3.body.from !== "retry",
-      JSON.stringify([back2.body.from, back3.body.from]));
+    check("bank: after three tries it does not come back again", back3.status === 200 && back3.body.from !== "retry" && !back3.body.question.retryOf, JSON.stringify([back3.body.from]));
+    // with no saved question on the idea left for her, the different question for a third try is written (and saved)
+    await pans(kid1, { id: back3.body.question.id, value: "5", unit: "m s^-2" });
+    age(back3.body.question.id);
+    const back4 = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
+    await pans(kid1, { id: back4.body.question.id, value: "5", unit: "m s^-2" });
+    age(back4.body.question.id);
+    g0 = gens();
+    const back5 = await pnew(kid1, { studentId: "s1", paper: "ph22", q: qa });
+    check("bank: when no saved question on the idea is left for her, the different question is written for her third try", back4.body.from === "retry" && back4.body.question.retrySame === true &&
+      back5.status === 200 && back5.body.from === "retry" && back5.body.question.retryOf === back4.body.question.id && back5.body.question.retrySame === false &&
+      gens() === g0 + 1 && bankOf(back5.body.question.id).try_no === 3 && bankOf(back5.body.question.id).cost_micros > 0, JSON.stringify([back4.body.from, back5.status, back5.body.from]));
+    const listed = (await call(`/api/practice?studentId=s1`, kid1)).body.questions.find((x) => x.id === back5.body.question.id);
+    check("bank: the list says whether a retry is the same question", listed && listed.retryOf === back4.body.question.id && listed.retrySame === false);
     // a saved question reported as wrong is never given again
     await post("/api/reports", kid1, { studentId: "s1", kind: "practice", ref: back3.body.question.id, note: "The answer is wrong." });
     const bid3 = q(`SELECT bank_id FROM practice_questions WHERE id = '${back3.body.question.id}'`)[0].bank_id;

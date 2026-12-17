@@ -145,9 +145,11 @@ def install_api(pg, role='parent', student='s_zk'):
                 waiting = [q for q in st['practice'] if q['source'] == src and not q.get('attempt')]
                 done_ = [q for q in st['practice'] if q['source'] == src and q.get('attempt')]
                 if waiting: out = {'question': waiting[0]['pub'], 'reused': True}
-                elif st.get('prac_retry') and done_:   # the question bank gives back one she missed, a week on
+                elif st.get('prac_retry') and done_:   # the question bank gives back one she missed, a week on: the same question, or a different one
+                    same = st['prac_retry'] == 'same'
                     st['prac_retry'] = False; n = len(st['practice']); pid = 'pq_%016x' % (n + 1)
-                    pub = dict(done_[-1]['pub'], id=pid, retryOf=done_[-1]['id'])
+                    pub = dict(done_[-1]['pub'] if same else dict(PRAC_GRAPH, stem='A runner speeds up steadily. Use the graph to find her acceleration.', source=src, topic='kin', subject='Physics', at='2026-12-03 10:00:00'),
+                               id=pid, retryOf=done_[-1]['id'], retrySame=same)
                     st['practice'].insert(0, {'id': pid, 'sid': sid, 'source': src, 'pub': pub, 'attempt': None})
                     out = {'question': pub, 'from': 'retry'}
                 else:
@@ -2078,11 +2080,20 @@ try:
             if '2 similar questions tried, 2 fully right' not in cq.inner_text() or 'Solved a similar one' not in cq.inner_text():
                 fails.append(tag + 'the original question should show its practice: ' + cq.inner_text()[-200:])
             # a question she tried before, back from the question bank for another go, says so
-            st['prac_retry'] = True
+            st['prac_retry'] = 'same'
             cq.locator('[data-act="pracnew"]').click(); pg.wait_for_selector('#prac .pr-again', timeout=5000); pg.wait_for_timeout(120)
             ag = pg.inner_text('#prac .pr-again')
             if 'Another try.' not in ag or 'on this question on 26 Nov' not in ag or pg.locator('#prac input[name="value"]').is_disabled():
                 fails.append(tag + 'a question back for another try should say when she tried it and what she scored: ' + ag)
+            pg.click('#prac [data-act="pracclose"]'); pg.wait_for_timeout(150)
+            # a later try is a different question on the same idea, and says so
+            st['practice'] = [x for x in st['practice'] if not (x['pub'].get('retryOf') and not x.get('attempt'))]
+            st['prac_retry'] = 'different'
+            cq.locator('[data-act="pracnew"]').click(); pg.wait_for_selector('#prac .pr-again', timeout=5000); pg.wait_for_timeout(120)
+            ag = pg.inner_text('#prac .pr-again')
+            if 'Another try, with a different question.' not in ag or 'on a question on this idea on 26 Nov' not in ag or 'A runner speeds up' not in pg.inner_text('#prac'):
+                fails.append(tag + 'a different question on the same idea should say so: ' + ag)
+            st['practice'] = [x for x in st['practice'] if not (x['pub'].get('retryOf') and not x.get('attempt'))]
             pg.click('#prac [data-act="pracclose"]'); pg.wait_for_timeout(150)
             if shots:
                 cq.locator('[data-act="pracnew"]').click(); pg.wait_for_selector('#prac .sc-graph, #prac .sc-diagram, #prac .sc-pqwork', timeout=5000); pg.wait_for_timeout(200)

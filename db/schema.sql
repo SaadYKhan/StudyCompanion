@@ -223,7 +223,8 @@ CREATE TABLE IF NOT EXISTS practice_questions (
   clinic_phase TEXT,                          -- 'p' practise, 'c' the check a week later
   clinic_level INTEGER,                       -- 1 short and direct, 2 exam standard, 3 harder
   bank_id     TEXT,                           -- v14: the question_bank question this is a copy of
-  retry_of    TEXT                            -- v14: on a second or third try, the earlier copy (practice_questions.id)
+  retry_of    TEXT,                           -- v14: on a second or third try, the earlier copy (practice_questions.id)
+  try_no      INTEGER NOT NULL DEFAULT 1      -- v15: 1 for a first try; 2 the same question again; 3 a different one on the same idea
 );
 CREATE INDEX IF NOT EXISTS idx_pq_student ON practice_questions(student_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_pq_source ON practice_questions(student_id, source_ref);
@@ -347,12 +348,15 @@ CREATE TABLE IF NOT EXISTS question_bank (
   shared       INTEGER,                        -- 1: may go to other families (passed the closeness check); 0: never; NULL: not checked yet
   closeness    TEXT,                           -- JSON: what the closeness check found
   clinic_level INTEGER,                        -- set when written for a concept clinic (1 short and direct, 2 exam standard, 3 harder)
+  aim          TEXT NOT NULL DEFAULT 'idea',   -- v15: the kind of mistake it was written for (concept, wording, read, units, count, arith,
+                                               -- incomplete), or 'idea' when there was none in particular (left blank, not taught yet)
   retired      INTEGER NOT NULL DEFAULT 0,     -- 1: never given again
   cost_micros  INTEGER NOT NULL DEFAULT 0,     -- what writing it cost
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_qb_source ON question_bank(source_key, style, created_at);
 CREATE INDEX IF NOT EXISTS idx_pq_bank ON practice_questions(bank_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_pq_retry ON practice_questions(retry_of);
 
 CREATE TABLE IF NOT EXISTS card_bank (
   id           TEXT PRIMARY KEY,               -- cb_<16 hex>
@@ -367,3 +371,4 @@ CREATE TABLE IF NOT EXISTS card_bank (
 CREATE INDEX IF NOT EXISTS idx_cb_card ON card_bank(card_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_cv_bank ON card_variants(bank_id, student_id);
 INSERT INTO schema_version (version) SELECT 14 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 14);
+INSERT INTO schema_version (version) SELECT 15 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 15);
