@@ -21,6 +21,7 @@
 //   POST /api/photos?studentId=…      a photo of one question (the cropped part only);  GET | DELETE /api/photos/:id  (see photos.js)
 //   GET  /api/push/key, POST /api/push/subscribe | unsubscribe | test   reminders on a device (see push.js)
 //   GET  /api/mcq?studentId=, POST /api/mcq/answer, GET /mcq/<image>   multiple choice practice (see mcq.js)
+//   GET  /api/clinic?studentId=, POST /api/clinic/new | /next   the concept clinic: a lesson per topic, then questions (see clinic.js)
 
 import legacy from "./legacy.json";
 import * as chat from "./chat.js";
@@ -31,6 +32,7 @@ import * as cards from "./cards.js";
 import * as usage from "./usage.js";
 import * as reports from "./reports.js";
 import * as mcq from "./mcq.js";
+import * as clinic from "./clinic.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
@@ -86,6 +88,7 @@ export default {
       if (path.startsWith("/api/cards/")) { const r = await cards.route(env, who, request, path); if (r) return r; }
       if (path === "/api/usage") { const r = await usage.route(env, who, request, url); if (r) return r; }
       if (path === "/api/mcq" || path === "/api/mcq/answer") { const r = await mcq.route(env, who, request, path, url); if (r) return r; }
+      if (path === "/api/clinic" || path.startsWith("/api/clinic/")) { const r = await clinic.route(env, who, request, path, url); if (r) return r; }
       if (path === "/api/photos" || path.startsWith("/api/photos/")) { const r = await photos.route(env, who, request, path, url); if (r) return r; }
 
       if (path === "/api/chat" && method === "POST") return chat.send(env, who, request);

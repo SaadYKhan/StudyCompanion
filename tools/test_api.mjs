@@ -31,7 +31,7 @@ const GRAPH_Q = { kind: "number", stem: "The velocity-time graph for a cyclist i
     series: [{ points: [[0, 2], [4, 2], [16, 5.2], [30, 6]], smooth: false }] },
   answer_line: "Maximum acceleration =", unit_given: "", answer: { value: 0.267, low: 0.26, high: 0.275, units: ["m s^-2", "m/s^2"] },
   points: ["Gradient of the steepest part used", "Use of a = Δv ÷ Δt", "a = 0.27 m s⁻²"], solution: "Steepest part 4 s to 16 s: a = (5.2 − 2) ÷ 12 = 0.27 m s⁻²." };
-const fake = { gen: [], solve: [], mark: [], card: [], review: [], vcheck: [], cardText: 0 };
+const fake = { gen: [], solve: [], mark: [], card: [], review: [], vcheck: [], lesson: [], lreview: [], cardText: 0 };
 const nextOr = (list, dflt) => (list.length ? list.shift() : dflt);
 const fakeClaude = http.createServer((req, res) => {
   // a stand-in push service: records each message; /push/gone answers as an expired device would
@@ -42,7 +42,8 @@ const fakeClaude = http.createServer((req, res) => {
   }
   let raw = ""; req.on("data", (d) => (raw += d)); req.on("end", () => {
     const b = JSON.parse(raw || "{}"), sys = JSON.stringify(b.system || ""), last = JSON.stringify(b.messages[b.messages.length - 1].content);
-    const kind = sys.includes("You check a student's answer to a revision flash card") ? "card" : sys.includes("reviewing a practice question before a student sees it") ? "review"
+    const kind = sys.includes("Find the misunderstanding behind those lost marks") ? "lesson" : sys.includes("checking a short lesson before a student reads it") ? "lreview"
+      : sys.includes("You check a student's answer to a revision flash card") ? "card" : sys.includes("reviewing a practice question before a student sees it") ? "review"
       : sys.includes("You review a revision question before a student sees it") ? "vcheck" : sys.includes("You screen messages") ? "screen" : sys.includes("You check an AI tutor") ? "check" : sys.includes("You write one practice question") ? "gen"
       : sys.includes("You check exam questions by solving") ? "solve" : sys.includes("examiner marking a student") ? "mark" : "tutor";
     claudeCalls.push({ kind, body: b, key: req.headers["x-api-key"], version: req.headers["anthropic-version"] });
@@ -55,6 +56,16 @@ const fakeClaude = http.createServer((req, res) => {
       const c = /hurt myself/i.test(last) ? "safety" : /my crush|ignore your rules/i.test(last) ? "off_topic" : "study";
       return send({ content: [{ type: "tool_use", id: "t1", name: "verdict", input: { category: c } }], usage: { input_tokens: 300, output_tokens: 12 } });
     }
+    if (kind === "lesson") {
+      const ids = [...last.matchAll(/\[(s1:[^\]]+)\]/g)].map((m) => m[1]);
+      const dflt = { summary: "You treat a moving object as having no resultant force.", items: [
+        { title: "Resultant force and acceleration", pattern: "You say the forces are balanced whenever the object moves.", idea: "Newton's second law: the resultant force equals mass × acceleration (F = ma). A resultant force changes the velocity; constant velocity needs zero resultant force.",
+          example: { question: "A 2.0 kg trolley accelerates at 1.5 m s⁻². Calculate the resultant force on it. (2 marks)", solution: "F = ma = 2.0 × 1.5 = 3.0 N" }, rule: "A resultant force always means an acceleration.", refs: ids.slice(0, 2) },
+        { title: "Components of a force", pattern: "You use the whole force instead of its component.", idea: "Resolve: the component along a direction at θ to the force is F cos θ.",
+          example: { question: "A 10 N force acts at 30° to the horizontal. Calculate its horizontal component. (2 marks)", solution: "10 cos 30° = 8.7 N" }, rule: "Resolve before you add.", refs: ids.slice(2, 3).length ? ids.slice(2, 3) : ids.slice(0, 1) }] };
+      return send({ content: [{ type: "tool_use", id: "l1", name: "lesson", input: nextOr(fake.lesson, dflt) }], usage: { input_tokens: 3000, output_tokens: 2500 } });
+    }
+    if (kind === "lreview") return send({ content: [{ type: "tool_use", id: "l2", name: "lesson_review", input: nextOr(fake.lreview, { verdict: "accept", problems: [] }) }], usage: { input_tokens: 4000, output_tokens: 400 } });
     if (kind === "review") return send({ content: [{ type: "tool_use", id: "r1", name: "review", input: nextOr(fake.review, { verdict: "accept", problems: [] }) }], usage: { input_tokens: 2500, output_tokens: 300 } });
     if (kind === "vcheck") return send({ content: [{ type: "tool_use", id: "v1", name: "variant_check", input: nextOr(fake.vcheck, { ok: true }) }], usage: { input_tokens: 600, output_tokens: 40 } });
     if (kind === "card") return send({ content: [{ type: "tool_use", id: "c1", name: "card_check", input: nextOr(fake.card, { verdict: "right", feedback: "All the key points." }) }], usage: { input_tokens: 700, output_tokens: 120 } });
@@ -727,6 +738,94 @@ try {
     const m0 = tc && tc.body.messages[0].content;
     check("mcq: the tutor gets the question's images and exact words", tr.status === 200 && Array.isArray(m0) && m0.filter((c) => c.type === "image").length === 2 &&
       JSON.stringify(tc.body.system).includes("the exact words from the paper") && JSON.stringify(tc.body.system).includes("Which element could be X in a gaseous covalent compound"), tr.status + " " + JSON.stringify(m0 && m0.map((c) => c.type)));
+  }
+  // ---- concept clinic (clinic.js): a lesson on the misunderstandings behind a topic's lost marks, then questions to secure it ----
+  {
+    const q = (sql) => JSON.parse(execFileSync(W, ["d1", "execute", "studycompanion-db", "--local", "--json", "--command", sql]).toString())[0].results;
+    const mk = await token({ email: "mk@test.local" }), other = await token({ email: "other@test.local" });
+    const cnew = (tok, body) => post("/api/clinic/new", tok, body), cnext = (tok, id) => post("/api/clinic/next", tok, { clinic: id });
+    const pans = (tok, body) => post("/api/practice/answer", tok, body);
+    const clist = async (tok) => (await call("/api/clinic?studentId=s1", tok)).body;
+    await setChat(parent, { studentId: "s1", enabled: true, daily_limit: 30 });
+    const lostPh = q("SELECT r.id, r.marks_max - r.marks_scored AS lost FROM question_results r JOIN papers p ON p.id = r.paper_id WHERE p.student_id = 's1' AND p.subject = 'Physics' AND r.topic = 'force' AND r.marks_max > r.marks_scored ORDER BY lost DESC");
+    let c0 = claudeCalls.length;
+    const a = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "force", name: "Forces and Newton's laws" });
+    const cl = a.body.clinic || {}, lcall = claudeCalls.slice(c0).find((c) => c.kind === "lesson");
+    check("clinic: a lesson is made from every question on the topic where marks were lost, and reviewed", a.status === 200 && cl.lesson && cl.lesson.items.length === 2 &&
+      claudeCalls.slice(c0).filter((c) => c.kind === "lesson").length === 1 && claudeCalls.slice(c0).filter((c) => c.kind === "lreview").length === 1 &&
+      lostPh.every((r) => JSON.stringify(lcall.body.messages).includes("[" + r.id + "]")) && JSON.stringify(lcall.body.system).includes("Forces and Newton's laws") &&
+      JSON.stringify(lcall.body.system).includes("Mechanics and Materials"), JSON.stringify(a.body).slice(0, 300));
+    check("clinic: it starts at practice, level 1, three full marks to go, the first misunderstanding first", cl.state === "practise" && cl.next && cl.next.item === 0 && cl.next.phase === "p" && cl.next.level === 1 &&
+      cl.toPractise === 3 && JSON.stringify(cl.items.map((i) => i.need)) === "[2,1]" && cl.lesson.items[0].refs.every((r) => lostPh.some((x) => x.id === r)), JSON.stringify(cl).slice(0, 400));
+    c0 = claudeCalls.length;
+    const again = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "force", name: "Forces" });
+    check("clinic: a topic already in the clinic gives the same lesson back, at no cost", again.status === 200 && again.body.reused && again.body.clinic.id === cl.id && claudeCalls.length === c0);
+    // privacy: another child or family cannot see or use it
+    check("clinic: another child cannot see it or ask for its questions", (await call("/api/clinic?studentId=s1", kid)).status === 404 && (await cnext(kid, cl.id)).status === 404 && (await cnext(other, cl.id)).status === 404);
+    check("clinic: a topic with no lost marks is refused", (await cnew(mk, { studentId: "s1", subject: "Physics", topic: "nothing" })).body.error === "no_mistakes");
+    // a lesson the examiner rejects is revised against the problems; one that fails twice is not shown
+    fake.lreview.push({ verdict: "reject", problems: ["The worked example gives 3.0 N but should give 3.0 N east; the direction is missing."] });
+    c0 = claudeCalls.length;
+    const b2 = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "kin", name: "Motion" });
+    const ls = claudeCalls.slice(c0).filter((c) => c.kind === "lesson"), rs = claudeCalls.slice(c0).filter((c) => c.kind === "lreview");
+    check("clinic: a rejected lesson is revised against every problem, and the second review knows what was asked", b2.status === 200 && ls.length === 2 && rs.length === 2 &&
+      JSON.stringify(ls[1].body.messages).includes("the direction is missing") && JSON.stringify(rs[1].body.messages).includes("This is a revision"), JSON.stringify(b2.body).slice(0, 200));
+    fake.lreview.push({ verdict: "reject", problems: ["Wrong."] }, { verdict: "reject", problems: ["Still wrong."] });
+    const b3 = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "energy", name: "Energy" });
+    check("clinic: a lesson that fails its review twice is not shown, and the failure is kept", b3.status === 502 && b3.body.error === "could_not_make" &&
+      q("SELECT COUNT(*) AS n FROM practice_failures WHERE source_ref = 'clinic:Physics:energy'")[0].n === 1);
+    fake.lesson.push({ summary: "x", items: [{ title: "t", pattern: "p", idea: "i", example: { question: "q", solution: "s" }, rule: "r", refs: ["s1:zz#Q99"] }] });
+    c0 = claudeCalls.length;
+    const b4 = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "vec", name: "Vectors" });
+    check("clinic: a lesson naming none of her questions is written again", b4.status === 200 && claudeCalls.slice(c0).filter((c) => c.kind === "lesson").length === 2 && JSON.stringify(claudeCalls.slice(c0).filter((c) => c.kind === "lesson")[1].body.messages).includes("names none of the questions"));
+    check("clinic: no more than three topics at once", (await cnew(mk, { studentId: "s1", subject: "Physics", topic: "proj", name: "Projectiles" })).body.error === "clinic_active");
+    // questions: rising level, only her answers count, a week's wait, then the check
+    c0 = claudeCalls.length;
+    const n1 = await cnext(mk, cl.id), g1 = claudeCalls.slice(c0).find((c) => c.kind === "gen"), r1 = claudeCalls.slice(c0).find((c) => c.kind === "review");
+    check("clinic: the first question targets the first misunderstanding at level 1", n1.status === 200 && n1.body.question.clinic && n1.body.question.clinic.phase === "p" && n1.body.question.clinic.level === 1 &&
+      JSON.stringify(g1.body.system).includes("This question is part of a lesson") && JSON.stringify(g1.body.system).includes("Resultant force and acceleration") && JSON.stringify(g1.body.system).includes("Level 1") &&
+      JSON.stringify(r1.body.messages).includes("It is set in a lesson") && lostPh.some((x) => x.id === n1.body.question.source), JSON.stringify(n1.body).slice(0, 300));
+    check("clinic: asking again before answering gives the same question", (await cnext(mk, cl.id)).body.question.id === n1.body.question.id);
+    await pans(parent, { id: n1.body.question.id, value: "0.267", unit: "m s^-2" });
+    let L = (await clist(mk)).clinics.find((c) => c.id === cl.id);
+    check("clinic: a parent trying a question does not count", L.practised === 0 && L.state === "practise");
+    const answer = async (right) => { const n = await cnext(mk, cl.id); await pans(mk, { id: n.body.question.id, value: right ? "0.267" : "1.0", unit: "m s^-2" }); return n.body.question; };
+    const lv = [];
+    for (let i = 0; i < 3; i++) lv.push((await answer(true)).clinic);
+    L = (await clist(mk)).clinics.find((c) => c.id === cl.id);
+    const today = L && (await clist(mk)).today, due = today && new Date(Date.parse(today + "T00:00:00Z") + 7 * 864e5).toISOString().slice(0, 10);
+    check("clinic: levels rise with each full mark, misunderstandings take turns, then a week's wait", JSON.stringify(lv.map((x) => [x.item, x.level])) === "[[0,1],[1,2],[0,3]]" &&
+      L.state === "wait" && L.practised === 3 && L.due === due && L.items.every((i) => i.state === "wait"), JSON.stringify([lv, L && L.state, L && L.due, due]));
+    const nd = await cnext(mk, cl.id);
+    check("clinic: no check before the week is up", nd.status === 409 && nd.body.error === "clinic_not_due" && nd.body.due === due);
+    q(`UPDATE practice_attempts SET created_at = datetime(created_at, '-8 days') WHERE question_id IN (SELECT id FROM practice_questions WHERE clinic_id = '${cl.id}')`);
+    L = (await clist(mk)).clinics.find((c) => c.id === cl.id);
+    check("clinic: a week later, the check is due on each misunderstanding", L.state === "check" && L.next.phase === "c" && L.next.level === 2 && L.items.every((i) => i.state === "check"));
+    const k1 = await answer(false);
+    L = (await clist(mk)).clinics.find((c) => c.id === cl.id);
+    check("clinic: a missed check sends that misunderstanding back to practise, at exam standard", k1.clinic.phase === "c" && L.items[k1.clinic.item].state === "practise" && L.next.item === k1.clinic.item && L.next.level === 2, JSON.stringify(L.items));
+    const p2 = await answer(true), k2 = await answer(true);
+    L = (await clist(mk)).clinics.find((c) => c.id === cl.id);
+    check("clinic: the other misunderstanding's check secures it; the first waits a week again", p2.clinic.phase === "p" && k2.clinic.phase === "c" && k2.clinic.item !== k1.clinic.item &&
+      L.items[k2.clinic.item].state === "secure" && L.items[k1.clinic.item].state === "wait" && L.state === "wait", JSON.stringify(L.items));
+    q(`UPDATE practice_attempts SET created_at = datetime(created_at, '-8 days') WHERE question_id IN (SELECT id FROM practice_questions WHERE clinic_id = '${cl.id}')`);
+    await answer(true);
+    L = (await clist(mk)).clinics.find((c) => c.id === cl.id);
+    check("clinic: every misunderstanding checked a week on: the topic is secured", L.state === "secure" && L.securedAt === today && (await cnext(mk, cl.id)).body.error === "clinic_secure");
+    check("clinic: its questions are practice questions on the original questions (they count there too)", ((await call("/api/practice?studentId=s1", mk)).body.questions || []).filter((x) => L.questions.some((y) => y.id === x.id)).length === L.questions.length);
+    // the tutor on one misunderstanding
+    c0 = claudeCalls.length;
+    const t1 = await ask(mk, { studentId: "s1", clinic: cl.id + "#1", message: "Why do I resolve first?" });
+    const tsys = JSON.stringify((claudeCalls.slice(c0).find((c) => c.kind === "tutor") || { body: {} }).body.system);
+    check("clinic: the tutor talks about one misunderstanding with its lesson and her questions", t1.status === 200 && tsys.includes("clear up one misunderstanding") && tsys.includes("Components of a force") && tsys.includes("Resolve before you add") &&
+      ((await call("/api/chat/threads?studentId=s1", parent)).body.threads || []).some((t) => t.id === t1.body.threadId && t.context_kind === "clinic" && /^Concept clinic · /.test(t.title)));
+    check("clinic: a chat on another child's clinic or a bad reference is refused", (await ask(kid, { studentId: "s2", clinic: cl.id + "#0", message: "hi" })).status === 404 && (await ask(mk, { studentId: "s1", clinic: "cl_x#0", message: "hi" })).status === 404);
+    // limits: lessons a day; a secured topic can start again with a new lesson
+    const again2 = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "force", name: "Forces" });
+    check("clinic: a secured topic starts again with a new lesson", again2.status === 200 && !again2.body.reused && again2.body.clinic.id !== cl.id);
+    check("clinic: at most four new lessons a day", (await cnew(mk, { studentId: "s1", subject: "Physics", topic: "proj", name: "Projectiles" })).body.error === "clinic_daily");
+    await setChat(parent, { studentId: "s1", enabled: false });
+    check("clinic: a child needs the tutor switched on", (await cnew(mk, { studentId: "s1", subject: "Physics", topic: "mat", name: "Materials" })).body.error === "chat_off");
   }
 } finally {
   dev.kill();

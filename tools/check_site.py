@@ -9,7 +9,7 @@ fills in each form once, and fails (exit 1) when
   - a form entry does not show up where it should.
 Exit 3 means the browser could not be started, so nothing was tested.
 """
-import functools, http.server, json, os, re, socketserver, sys, threading
+import datetime, functools, http.server, json, os, re, socketserver, sys, threading
 
 args = sys.argv[1:]
 shots = None
@@ -59,6 +59,10 @@ PRAC_CHOICE = {'kind': 'choice', 'stem': 'A box rests on a ramp at angle θ. Whi
 PRAC_TEXT = {'kind': 'text', 'stem': 'State what is meant by the principle of moments.', 'marks': 2, 'figure': {'type': 'none'}}
 
 
+def cl_days(d, n):
+    return (datetime.date.fromisoformat(d) + datetime.timedelta(days=n)).isoformat()
+
+
 def install_api(pg, role='parent', student='s_zk'):
     """role 'parent' sees both children; role 'student' sees only `student`. Returns the shared state."""
     st = {'progress': {'s_mk': {'goals': {'a:Physics': {'kind': 'grade', 'target': 'A'}, 'a:Chemistry': {'kind': 'grade', 'target': 'A'}, 'a:Maths': {'kind': 'grade', 'target': 'A'}},
@@ -66,8 +70,41 @@ def install_api(pg, role='parent', student='s_zk'):
                        's_zk': {'profile': {'b': json.loads(json.dumps(PROFILES['b']))}}}, 'puts': [], 'forbidden': [], 'logins': {'s_mk': [], 's_zk': []}, 'n': 0,
           'chat': {'s_mk': {'enabled': False, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500},
                    's_zk': {'enabled': True, 'puzzle_help': True, 'daily_limit': 30, 'monthly_cap_cents': 500}},
-          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': [], 'practice': [], 'prac_new': [], 'prac_ans': [], 'card_checks': [], 'reports': [], 'closed': [], 'mcq': {'s_mk': [], 's_zk': []}, 'mcq_posts': []}
+          'threads': {}, 'sent': 0, 'photos': {}, 'photo_posts': [], 'photo_dels': [], 'practice': [], 'prac_new': [], 'prac_ans': [], 'card_checks': [], 'reports': [], 'closed': [], 'mcq': {'s_mk': [], 's_zk': []}, 'mcq_posts': [], 'clinics': [], 'clinic_posts': [], 'day': '2026-12-16'}
     visible = list(KIDS) if role == 'parent' else [student]
+
+    # the stand-in's copy of the server's progress (worker/clinic.js progressOf, checked there by the API tests)
+    def cl_out(c):
+        n = len(c['lesson']['items']); need0 = {1: [3], 2: [2, 1], 3: [1, 1, 1]}[min(n, 3)]
+        items = [{'state': 'practise', 'fulls': 0, 'need': need0[i], 'readyAt': None, 'securedAt': None, 'again': False, 'tried': 0} for i in range(n)]
+        rows = [x for x in reversed(st['practice']) if (x['pub'].get('clinic') or {}).get('id') == c['id']]
+        pending, total, today = None, 0, st['day']
+        for r in rows:
+            cc, a = r['pub']['clinic'], r.get('attempt'); it = items[cc['item']]
+            if not a: pending = pending or r['id']; continue
+            if a['by'] != 'student': continue
+            full = a['marks'] >= a['max']; day = a.get('day') or today; it['tried'] += 1
+            if cc['phase'] == 'c':
+                if it['state'] == 'secure': continue
+                if full: it['state'], it['securedAt'] = 'secure', day
+                else: it.update(state='practise', need=it['fulls'] + 1, readyAt=None, again=True)
+                continue
+            if full: it['fulls'] += 1; total += 1
+            if it['state'] == 'practise' and it['fulls'] >= it['need']: it['state'], it['readyAt'] = 'wait', cl_days(day, 7)
+        for it in items:
+            if it['state'] == 'wait' and it['readyAt'] <= today: it['state'] = 'check'
+        secure = all(it['state'] == 'secure' for it in items)
+        prac = sorted([(it['fulls'], i) for i, it in enumerate(items) if it['state'] == 'practise'])
+        chk = [i for i, it in enumerate(items) if it['state'] == 'check']
+        nx = {'item': prac[0][1], 'phase': 'p', 'level': 2 if items[prac[0][1]]['again'] else min(3, 1 + total)} if prac else {'item': chk[0], 'phase': 'c', 'level': 2} if chk else None
+        waits = sorted(it['readyAt'] for it in items if it['state'] == 'wait')
+        return {'id': c['id'], 'subject': c['subject'], 'unit': 'WPH11', 'topic': c['topic'], 'name': c['name'], 'at': c['at'], 'lesson': c['lesson'], 'sources': c['sources'],
+                'items': [{k: it[k] for k in ('state', 'fulls', 'need', 'readyAt', 'securedAt', 'tried')} for it in items],
+                'state': 'secure' if secure else 'question' if pending else ('check' if nx['phase'] == 'c' else 'practise') if nx else 'wait',
+                'next': None if secure else nx, 'due': waits[0] if not secure and not nx and waits else None, 'pending': pending, 'practised': total, 'toPractise': sum(need0[:n]),
+                'securedAt': max(it['securedAt'] for it in items) if secure else None,
+                'questions': [{'id': r['id'], 'item': r['pub']['clinic']['item'], 'phase': r['pub']['clinic']['phase'], 'level': r['pub']['clinic']['level'], 'source': r['source'], 'at': r['pub']['at'],
+                               'kind': r['pub']['kind'], 'marks': r['pub']['marks'], 'stem': r['pub']['stem'][:140], 'attempt': {k: r['attempt'][k] for k in ('marks', 'max', 'by', 'at')} if r.get('attempt') else None} for r in rows]}
 
     def me():
         return {'signedIn': True, 'linked': True, 'isParent': role == 'parent', 'user': {'name': 'SYK' if role == 'parent' else None, 'email': 'x@test.local'},
@@ -113,6 +150,45 @@ def install_api(pg, role='parent', student='s_zk'):
                     pub = dict(pub, id=pid, source=src, topic=b.get('topicKey') or 'kin', subject='Physics', at='2026-11-26 10:00:00')
                     st['practice'].insert(0, {'id': pid, 'sid': sid, 'source': src, 'pub': pub, 'attempt': None})
                     out = {'question': pub}
+        elif path == 'api/clinic' and req.method == 'GET':
+            sid = re.search(r'studentId=([\w-]+)', req.url).group(1)
+            if sid not in visible: out, code = {'error': 'not_found'}, 404
+            elif st.get('clinic_fail_load'): out, code = {'error': 'down'}, 500
+            else: out = {'today': st['day'], 'waitDays': 7, 'clinics': [cl_out(c) for c in reversed(st['clinics']) if c['sid'] == sid]}
+        elif path == 'api/clinic/new' and req.method == 'POST':
+            b = json.loads(req.post_data or '{}'); st['clinic_posts'].append(b); sid = b.get('studentId')
+            same = [c for c in st['clinics'] if c['sid'] == sid and c['subject'] == b.get('subject') and c['topic'] == b.get('topic') and cl_out(c)['state'] != 'secure']
+            lost = [q for q in LEGACY['q'] if LEGACY['papers'][q['p']]['who'] == 'a' and LEGACY['papers'][q['p']]['subj'] == b.get('subject') and q.get('t') == b.get('topic')
+                    and q.get('x') is not None and q.get('m') is not None and q['x'] > q['m']]
+            if sid not in visible: out, code = {'error': 'not_found'}, 404
+            elif same: out = {'clinic': cl_out(same[0]), 'reused': True}
+            elif st.get('clinic_error'): out, code = {'error': st['clinic_error']}, 502 if st['clinic_error'] == 'could_not_make' else 429
+            elif not lost: out, code = {'error': 'no_mistakes'}, 404
+            else:
+                refs = [sid + ':' + q['p'] + '#' + q['q'] for q in sorted(lost, key=lambda q: q['m'] - q['x'])]
+                c = {'id': 'cl_%016x' % (len(st['clinics']) + 1), 'sid': sid, 'subject': b['subject'], 'topic': b['topic'], 'name': b.get('name') or b['topic'], 'at': st['day'] + ' 09:00:00',
+                     'lesson': {'summary': 'You treat a moving object as if the forces on it were balanced.', 'items': [
+                         {'title': 'Resultant force and acceleration', 'pattern': 'You say the forces balance whenever the object moves.', 'idea': 'Newton\'s second law: **resultant force = mass × acceleration**.\nA resultant force changes the velocity.',
+                          'example': {'question': 'A 2.0 kg trolley accelerates at 1.5 m s⁻². Calculate the resultant force. (2 marks)', 'solution': '1. F = ma\n2. F = 2.0 × 1.5 = 3.0 N'}, 'rule': 'A resultant force always means an acceleration.', 'refs': refs[:2]},
+                         {'title': 'Components of a force', 'pattern': 'You use the whole force, not its component.', 'idea': 'Resolve first: the component at θ to the force is F cos θ.',
+                          'example': {'question': 'A 10 N force acts at 30° to the horizontal. Calculate its horizontal component. (2 marks)', 'solution': '10 cos 30° = 8.7 N'}, 'rule': 'Resolve before you add.', 'refs': refs[2:3] or refs[:1]}]},
+                     'sources': [{'id': r, 'lost': 1} for r in refs]}
+                st['clinics'].append(c); out = {'clinic': cl_out(c)}
+        elif path == 'api/clinic/next' and req.method == 'POST':
+            b = json.loads(req.post_data or '{}'); st['clinic_posts'].append(b)
+            c = next((x for x in st['clinics'] if x['id'] == b.get('clinic')), None)
+            if not c or c['sid'] not in visible: out, code = {'error': 'not_found'}, 404
+            else:
+                o = cl_out(c)
+                if o['pending']: out = {'question': next(x for x in st['practice'] if x['id'] == o['pending'])['pub'], 'reused': True}
+                elif o['state'] == 'secure': out, code = {'error': 'clinic_secure'}, 409
+                elif not o['next']: out, code = {'error': 'clinic_not_due', 'due': o['due']}, 409
+                else:
+                    nx = o['next']; it = c['lesson']['items'][nx['item']]; src = it['refs'][0]
+                    n = len(st['practice']); pid = 'pq_%016x' % (n + 1)
+                    pub = dict(PRAC_GRAPH, id=pid, source=src, topic=c['topic'], subject=c['subject'], at=st['day'] + ' 10:00:00', clinic={'id': c['id'], 'item': nx['item'], 'phase': nx['phase'], 'level': nx['level']})
+                    st['practice'].insert(0, {'id': pid, 'sid': c['sid'], 'source': src, 'pub': pub, 'attempt': None})
+                    out = {'question': pub}
         elif path == 'api/practice/answer' and req.method == 'POST':
             b = json.loads(req.post_data or '{}'); st['prac_ans'].append(b)
             q = next((x for x in st['practice'] if x['id'] == b.get('id')), None)
@@ -120,7 +196,7 @@ def install_api(pg, role='parent', student='s_zk'):
             else:
                 pub = q['pub']; mx = pub['marks']
                 mk = (mx if str(b.get('value', '')).strip() == '0.27' and 's' in str(b.get('unit', '')) else 1) if pub['kind'] == 'number' else (1 if b.get('letter') == 'C' else 0) if pub['kind'] == 'choice' else mx
-                q['attempt'] = {'marks': mk, 'max': mx, 'by': 'parent' if role == 'parent' else 'student', 'at': '2026-11-26 10:01:00', 'response': b,
+                q['attempt'] = {'marks': mk, 'max': mx, 'by': 'parent' if role == 'parent' else 'student', 'at': '2026-11-26 10:01:00', 'day': st['day'], 'response': b,
                                 'points': [{'text': 'Point %d' % (i + 1), 'earned': i < mk, 'why': ''} for i in range(mx)], 'comment': 'Marked.', 'flag': None}
                 out = {'attempt': q['attempt'], 'answer': {'display': {'number': '0.267 m s⁻²', 'choice': 'C', 'text': ''}[pub['kind']], 'points': ['Point 1'], 'solution': '1. Use the steepest part.\n2. a = 0.27 m s⁻²'}}
         elif path == 'api/usage':
@@ -221,6 +297,7 @@ def install_api(pg, role='parent', student='s_zk'):
                 if b.get('essay'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'essay', 'ref': b['essay'], 'title': 'Essay · draft', 'msgs': [], 'flagged': 0}
                 elif b.get('general'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'general', 'ref': None, 'title': 'Ask · ' + b['message'][:60], 'msgs': [], 'flagged': 0}
                 elif b.get('puzzle'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'puzzle', 'ref': b['puzzle']['ref'], 'title': 'Puzzle · ' + b['puzzle']['title'], 'msgs': [], 'flagged': 0, 'ctx': b['puzzle']}
+                elif b.get('clinic'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'clinic', 'ref': b['clinic'], 'title': 'Concept clinic · ' + b['clinic'], 'msgs': [], 'flagged': 0, 'body': b}
                 elif b.get('practice'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'practice', 'ref': b['practice'], 'title': 'Practice', 'msgs': [], 'flagged': 0, 'body': b}
                 elif b.get('mine'): t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'mine', 'ref': 'mine:' + b['mine'], 'title': 'Added · ' + b['mine'], 'msgs': [], 'flagged': 0, 'body': b}
                 else: t = st['threads'][tid] = {'id': tid, 'sid': sid, 'kind': 'question', 'ref': '%s:%s#%s' % (sid, b['paper'], b['q']), 'title': b['paper'] + ' · ' + b['q'], 'msgs': [], 'flagged': 0}
@@ -1665,7 +1742,7 @@ try:
                 tiles = [t.get_attribute('data-tab') for t in pg.locator('#t-phub .kd-tile').all()]
                 mine, other = ('psatm', 'satm') if who == 'ZK' else ('satm', 'psatm')
                 main = [t.get_attribute('data-tab') for t in pg.locator('#t-phub .kd-tile').all() if t.is_visible()]
-                if main != (['puzzles', 'potd', 'psatm', 'kfix'] if who == 'ZK' else ['kfix', 'mcq', 'notes', 'satm']) or pg.locator('#t-phub details.kd-more').evaluate('d => d.open') or 'mock' in tiles:
+                if main != (['puzzles', 'potd', 'psatm', 'kfix'] if who == 'ZK' else ['kfix', 'clinic', 'mcq', 'notes', 'satm']) or pg.locator('#t-phub details.kd-more').evaluate('d => d.open') or 'mock' in tiles:
                     fails.append(tag + 'Practice should lead with the few things this child uses, the rest folded under More: ' + str(main))
                 if mine not in tiles or other in tiles or 'kfix' not in tiles or not pg.locator('#t-phub').is_visible() or not pg.locator('#subtabs').is_hidden():
                     fails.append(tag + 'Practice should open as tiles: ' + str(tiles))
@@ -1995,6 +2072,155 @@ try:
                 pg.screenshot(path=os.path.join(shots, 'practice-%d.png' % vw))
             fails.extend(tag + e for e in errs)
             ctx.close()
+        # ---- Concept clinic: the lesson on a topic's misunderstandings, practice that gets harder, a check a week on, secured ----
+        def cl_answer(pg, right):
+            pg.wait_for_selector('#prac input[name="value"]:not([disabled])', timeout=5000)
+            pg.fill('#prac input[name="value"]', '0.27' if right else '5'); pg.fill('#prac input[name="unit"]', 'm s^-2' if right else 'N')
+            pg.click('#prac button[type="submit"]'); pg.wait_for_selector('#prac .sc-pqres', timeout=4000)
+            pg.wait_for_function("() => !/Updating your progress/.test(document.getElementById('prac').innerText)", timeout=5000); pg.wait_for_timeout(120)
+            return pg.inner_text('#prac')
+        for vw in (1280, 390):
+            ctx = br.new_context(viewport={'width': vw, 'height': 860}); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+            pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+            st = install_api(pg, 'student', 's_mk'); tag = f'clinic {vw}px: '
+            # the tutor off: the clinic explains why, and nothing can be started
+            pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+            go(pg, 'clinic'); pg.wait_for_selector('#t-clinic .cl-topics', timeout=5000)
+            if 'not switched on for you yet' not in pg.inner_text('#t-clinic') or pg.locator('#t-clinic [data-act="clnew"]').count():
+                fails.append(tag + 'with the tutor off, the clinic should say so and offer no Start: ' + pg.inner_text('#t-clinic')[:200])
+            st['chat']['s_mk']['enabled'] = True
+            pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+            go(pg, 'today'); pg.wait_for_timeout(200); tt = today_text(pg)
+            if 'Concept clinic: S1: probability' not in tt or 'Where most marks are lost (11 a paper)' not in tt:
+                fails.append(tag + 'Today should suggest the topic with the most marks lost a paper: ' + tt[:300])
+            go(pg, 'clinic'); pg.wait_for_selector('#t-clinic .cl-topics [data-act="clnew"]', timeout=5000)
+            subs = pg.locator('#t-clinic .cl-sub h3').all_inner_texts(); rows = pg.locator('#t-clinic .cl-sub').nth(1).locator('li').all_inner_texts()
+            if len(subs) != 3 or not rows or 'marks lost a paper' not in rows[0] or '13 questions' not in rows[0]:
+                fails.append(tag + 'the topics should be listed per subject, most marks lost a paper first: %s %s' % (subs, rows[:2]))
+            st['clinic_error'] = 'could_not_make'
+            pg.click('#t-clinic [data-act="clnew"][data-v="Physics|force"]'); pg.wait_for_selector('#t-clinic .cl-topics .ch-err', timeout=4000)
+            if 'could not write a lesson' not in pg.inner_text('#t-clinic .cl-topics .ch-err') or pg.locator('#t-clinic [data-act="clnew"]:disabled').count():
+                fails.append(tag + 'a lesson that could not be written should say so and let her try again')
+            del st['clinic_error']; errs[:] = [e for e in errs if 'status of 502' not in e]   # the browser logs the failed request; expected here
+            pg.click('#t-clinic [data-act="clnew"][data-v="Physics|force"]'); pg.wait_for_selector('#t-clinic .cl-card', timeout=4000); pg.wait_for_timeout(150)
+            cp = st['clinic_posts'][-1]
+            if cp.get('studentId') != 's_mk' or cp.get('subject') != 'Physics' or cp.get('topic') != 'force' or not cp.get('name'):
+                fails.append(tag + 'Start should ask for a lesson on that topic: %s' % cp)
+            card = pg.locator('#t-clinic .cl-card').first; ct = card.inner_text()
+            if (card.locator('details.cl-lesson[open]').count() != 1 or 'Read the lesson first' not in ct or ct.count('What your answers show') != 2 or 'Resultant force and acceleration' not in ct
+                    or 'Components of a force' not in ct or 'resultant force = mass × acceleration' not in ct or 'From ' not in ct or 'A resultant force always means an acceleration.' not in ct
+                    or card.locator('.cl-ex details[open]').count() or card.locator('[data-act="clask"]').count() != 2 or 'Lesson ready' not in ct or 'start the questions' not in ct):
+                fails.append(tag + 'the lesson should show each misunderstanding, the idea, a worked example with its solution folded, the rule and the tutor: ' + ct[:500])
+            if card.locator('.cl-steps li.now').all_inner_texts() != ['Understand (now)'] and card.locator('.cl-steps li.now').count() != 1:
+                fails.append(tag + 'the first step should be "Understand": %s' % card.locator('.cl-steps li').all_inner_texts())
+            frow = pg.locator('#t-clinic .cl-tl li', has_text=cp['name']).first
+            if frow.locator('[data-act="clnew"]').count() or 'Lesson ready' not in frow.inner_text():
+                fails.append(tag + 'the topic started should show where it stands, not Start: ' + frow.inner_text())
+            if pg.evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth + 1'):
+                fails.append(tag + 'the clinic should fit the screen')
+            if shots: card.screenshot(path=os.path.join(shots, 'clinic-lesson-%d.png' % vw))
+            # the tutor on one misunderstanding
+            card.locator('[data-act="clask"]').first.click(); pg.wait_for_selector('#chatIn'); pg.wait_for_timeout(150)
+            if 'Concept clinic' not in pg.inner_text('#chat .ch-hd') or 'Resultant force and acceleration' not in pg.inner_text('#chat .ch-hd') or pg.locator('#chat .ch-chips button').count() != 3:
+                fails.append(tag + 'Ask the tutor should open a chat on that misunderstanding: ' + pg.inner_text('#chat')[:200])
+            pg.fill('#chatIn', 'Why does it accelerate?'); pg.click('form[data-form="chat"] button[type="submit"]'); pg.wait_for_timeout(400)
+            th = [t for t in st['threads'].values() if t['kind'] == 'clinic']
+            cid = st['clinics'][-1]['id']
+            if len(th) != 1 or th[0]['body'].get('clinic') != cid + '#0' or th[0]['body'].get('studentId') != 's_mk':
+                fails.append(tag + 'the chat should be sent as a clinic chat: %s' % [t.get('body') for t in th])
+            pg.click('[data-act="chatclose"]'); pg.wait_for_timeout(150)
+            # practice: level 1, then harder with each full mark; a miss stays on the same idea
+            pg.click('#t-clinic .cl-card [data-act="clq"]'); pg.wait_for_selector('#prac .sc-graph', timeout=5000); pg.wait_for_timeout(120)
+            hd = pg.inner_text('#prac .ch-hd')
+            if 'Concept clinic question' not in hd or 'Resultant force and acceleration · level 1 of 3' not in hd or 'A resultant force always means an acceleration.' not in pg.inner_text('#prac .cl-pqhint'):
+                fails.append(tag + 'the first question should be on the first idea, level 1, with its rule: ' + hd[:200])
+            src0 = st['practice'][0]['source']; qk0 = src0.split(':', 1)[1].replace('#', ':')
+            rt = cl_answer(pg, True)
+            if shots: pg.screenshot(path=os.path.join(shots, 'clinic-question-%d.png' % vw))
+            if '1 of 3 questions. The next one is a little harder.' not in rt or pg.locator('#prac [data-act="pracmore"]').inner_text() != 'Next question':
+                fails.append(tag + 'after full marks: 1 of 3 and a harder one next: ' + rt[-300:])
+            for _ in range(30):
+                if (st['progress']['s_mk'].get('redo') or {}).get(qk0) == 2: break
+                pg.wait_for_timeout(200)
+            if (st['progress']['s_mk'].get('redo') or {}).get(qk0) != 2:
+                fails.append(tag + 'full marks on a clinic question should count on the question it came from: %s %s' % (qk0, (st['progress']['s_mk'].get('redo') or {}).get(qk0)))
+            pg.click('#prac [data-act="pracmore"]'); pg.wait_for_selector('#prac .sc-graph', timeout=5000); pg.wait_for_timeout(120)
+            if 'Components of a force · level 2 of 3' not in pg.inner_text('#prac .ch-hd'):
+                fails.append(tag + 'the second question should be on the other idea, a level up: ' + pg.inner_text('#prac .ch-hd')[:200])
+            rt = cl_answer(pg, False)
+            if '1 of 3 questions. The next one is on the same idea.' not in rt:
+                fails.append(tag + 'after a miss: still 1 of 3, the same idea next: ' + rt[-300:])
+            if vw == 1280:
+                for right in (True, True):
+                    pg.click('#prac [data-act="pracmore"]'); pg.wait_for_selector('#prac .sc-graph', timeout=5000); rt = cl_answer(pg, right)
+                if 'practice done for now' not in rt or '23 Dec' not in rt or pg.locator('#prac [data-act="clback"]').count() != 1 or pg.locator('#prac [data-act="pracmore"]').count():
+                    fails.append(tag + 'after the practice: the check opens a week on, and the way back: ' + rt[-300:])
+                lv = [x['pub']['clinic']['level'] for x in reversed(st['practice'])]
+                if lv != [1, 2, 2, 3]:
+                    fails.append(tag + 'the levels should rise with each full mark: %s' % lv)
+                pg.click('#prac [data-act="clback"]'); pg.wait_for_selector('#t-clinic .cl-card', timeout=4000); pg.wait_for_timeout(150)
+                ct = pg.inner_text('#t-clinic .cl-card')
+                if pg.locator('#t-clinic .cl-card details.cl-lesson[open]').count():
+                    fails.append(tag + 'once the questions have started, the lesson should fold away')
+                if shots: pg.locator('#t-clinic .cl-card').screenshot(path=os.path.join(shots, 'clinic-wait-%d.png' % vw))
+                if 'Check opens' not in ct or '✓ Practised' not in ct or pg.locator('#t-clinic .cl-card .cl-qs i.ok').count() != 3 or pg.locator('#t-clinic .cl-card .cl-qs i.part').count() != 1 or pg.locator('#t-clinic .cl-card [data-act="clq"]').count():
+                    fails.append(tag + 'the card should show the practice done and when the check opens: ' + ct[:300])
+                # a week on: the check, without the rule shown; a missed check goes back to practice
+                st['day'] = '2026-12-23'
+                pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-23', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]'); pg.wait_for_timeout(200)
+                go(pg, 'today'); pg.wait_for_timeout(200); tt = today_text(pg); open_fold(pg, 'extras')
+                if 'The check is due' not in tt or pg.locator('#t-today [data-act="tgo"][data-v="clinic"]').count() != 1:
+                    fails.append(tag + 'Today should say the check is due: ' + tt[:300])
+                pg.click('#t-today [data-act="tgo"][data-v="clinic"]'); pg.wait_for_selector('#t-clinic .cl-card [data-act="clq"]', timeout=4000)
+                if pg.inner_text('#t-clinic .cl-card [data-act="clq"]') != 'Take the check':
+                    fails.append(tag + 'the card should offer the check')
+                pg.click('#t-clinic .cl-card [data-act="clq"]'); pg.wait_for_selector('#prac .sc-graph', timeout=5000); pg.wait_for_timeout(120)
+                if 'the check, a week on' not in pg.inner_text('#prac .ch-hd') or pg.locator('#prac .cl-pqhint').count():
+                    fails.append(tag + 'the check should be marked as the check, with no hint: ' + pg.inner_text('#prac .ch-hd')[:200])
+                rt = cl_answer(pg, True)
+                if 'The check is next' not in rt or pg.inner_text('#prac [data-act="pracmore"]') != 'Take the check':
+                    fails.append(tag + 'one idea secured, the other\'s check next: ' + rt[-300:])
+                pg.click('#prac [data-act="pracmore"]'); pg.wait_for_selector('#prac .sc-graph', timeout=5000); rt = cl_answer(pg, False)
+                if '3 of 4 questions. The next one is on the same idea.' not in rt:
+                    fails.append(tag + 'a missed check should add one more question on that idea: ' + rt[-300:])
+                pg.click('#prac [data-act="pracmore"]'); pg.wait_for_selector('#prac .sc-graph', timeout=5000)
+                if 'Components of a force · level 2 of 3' not in pg.inner_text('#prac .ch-hd'):
+                    fails.append(tag + 'after a missed check, practice is at level 2: ' + pg.inner_text('#prac .ch-hd')[:200])
+                rt = cl_answer(pg, True)
+                if '30 Dec' not in rt:
+                    fails.append(tag + 'the new check should open a week after this practice: ' + rt[-200:])
+                st['day'] = '2026-12-30'
+                pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-30', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+                go(pg, 'clinic'); pg.wait_for_selector('#t-clinic .cl-card [data-act="clq"]', timeout=5000)
+                pg.click('#t-clinic .cl-card [data-act="clq"]'); pg.wait_for_selector('#prac .sc-graph', timeout=5000); rt = cl_answer(pg, True)
+                if 'is secured. Well done.' not in rt:
+                    fails.append(tag + 'both checks passed: the topic is secured: ' + rt[-200:])
+                pg.click('#prac [data-act="clback"]'); pg.wait_for_selector('#t-clinic .cl-topics', timeout=4000); pg.wait_for_timeout(150)
+                frow = pg.locator('#t-clinic .cl-tl li', has_text=cp['name']).first
+                if pg.locator('#t-clinic .cl-card').count() or 'Secured 30 Dec' not in frow.inner_text() or frow.locator('[data-act="clnew"]').count():
+                    fails.append(tag + 'a secured topic leaves the cards and shows as secured: ' + frow.inner_text())
+            elif shots:
+                pg.click('#prac [data-act="pracclose"]'); pg.wait_for_timeout(100)
+            if shots:
+                if vw == 390: go(pg, 'clinic'); pg.wait_for_timeout(200)
+                pg.screenshot(path=os.path.join(shots, 'clinic-%d.png' % vw), full_page=True)
+            fails.extend(tag + e for e in errs)
+            ctx.close()
+        # the clinic not loading is flagged; ZK has no clinic
+        ctx = br.new_context(viewport={'width': 1280, 'height': 860}); pg = ctx.new_page()
+        st = install_api(pg, 'student', 's_mk'); st['chat']['s_mk']['enabled'] = True; st['clinic_fail_load'] = True
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        go(pg, 'clinic'); pg.wait_for_selector('#t-clinic .cl-topics', timeout=5000)
+        if 'Not up to date.' not in pg.inner_text('#t-clinic'):
+            fails.append('clinic: a clinic that could not load should be flagged as not up to date')
+        ctx.close()
+        ctx = br.new_context(viewport={'width': 1280, 'height': 860}); pg = ctx.new_page()
+        st = install_api(pg, 'student', 's_zk')
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]'); pg.wait_for_timeout(200)
+        if pg.locator('[data-tab="clinic"]:visible').count() or 'Concept clinic' in pg.inner_text('body') or any('clinic' in u for u in st.get('urls', [])):
+            fails.append('clinic: ZK should not see the concept clinic')
+        ctx.close()
         # ---- Where marks are lost: lost marks per subject, how each was won back, the chart and the path to the target ----
         for vw in (1280, 390):
             ctx = br.new_context(viewport={'width': vw, 'height': 900}); pg = ctx.new_page(); errs = []

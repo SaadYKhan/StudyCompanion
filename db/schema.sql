@@ -217,7 +217,11 @@ CREATE TABLE IF NOT EXISTS practice_questions (
   question    TEXT NOT NULL,                  -- JSON shown to the child: kind, stem, marks, figure, options, answer line
   answer      TEXT NOT NULL,                  -- JSON kept back until answered: value and range or letter, units, points, solution
   cost_micros INTEGER NOT NULL DEFAULT 0,
-  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  clinic_id    TEXT,                          -- v13: a question set by the concept clinic (clinics.id), else NULL
+  clinic_item  INTEGER,                       -- which of the lesson's misunderstandings it targets (0, 1, 2)
+  clinic_phase TEXT,                          -- 'p' practise, 'c' the check a week later
+  clinic_level INTEGER                        -- 1 short and direct, 2 exam standard, 3 harder
 );
 CREATE INDEX IF NOT EXISTS idx_pq_student ON practice_questions(student_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_pq_source ON practice_questions(student_id, source_ref);
@@ -304,3 +308,21 @@ CREATE TABLE IF NOT EXISTS mcq_attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_mcq_student ON mcq_attempts(student_id, id);
 INSERT INTO schema_version (version) SELECT 12 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 12);
+
+-- v13: the concept clinic (see migrations/0013_clinic.sql and worker/clinic.js)
+CREATE TABLE IF NOT EXISTS clinics (
+  id          TEXT PRIMARY KEY,               -- cl_<16 hex>
+  student_id  TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  subject     TEXT NOT NULL,
+  unit        TEXT,
+  topic       TEXT NOT NULL,                  -- topic key, e.g. 'force'
+  topic_name  TEXT,
+  lesson      TEXT NOT NULL,                  -- JSON: { summary, items: [{ title, pattern, idea, example: { question, solution }, rule, refs }] }
+  sources     TEXT NOT NULL,                  -- JSON: the question_results ids it was made from
+  cost_micros INTEGER NOT NULL DEFAULT 0,
+  created_by  TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_clinics_student ON clinics(student_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_pq_clinic ON practice_questions(clinic_id);
+INSERT INTO schema_version (version) SELECT 13 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 13);

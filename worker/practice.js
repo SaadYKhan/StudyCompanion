@@ -44,9 +44,10 @@ export async function route(env, who, request, path, url, now = Date.now()) {
 }
 
 /* ---------- what the child sees (the answer is kept back until they answer) ---------- */
-function publicQ(row) {
+export function publicQ(row) {
   const q = JSON.parse(row.question);
-  return { id: row.id, source: row.source_ref, subject: row.subject, topic: row.topic, at: row.created_at, ...q };
+  return { id: row.id, source: row.source_ref, subject: row.subject, topic: row.topic, at: row.created_at, ...q,
+    clinic: row.clinic_id ? { id: row.clinic_id, item: row.clinic_item, phase: row.clinic_phase, level: row.clinic_level } : undefined };
 }
 function attemptOut(a) {
   if (!a) return null;
@@ -85,7 +86,7 @@ async function one(env, who, id) {
 }
 
 /* ---------- the question it is based on ---------- */
-async function sourceFor(env, s, body) {
+export async function sourceFor(env, s, body) {
   if (body.mine) {
     const m = await loadMine(env, s.id, body.mine);
     if (!m) return null;
@@ -157,7 +158,21 @@ export function styleFor(src, s) {
   if (UNITS[src.unit] || (!src.unit && /edexcel/i.test(curriculum))) return { kind: "pearson", year, curriculum };
   return { kind: "school", year, curriculum };
 }
-function genSystem(src, avoid, st = { kind: "pearson" }) {
+// A question for the concept clinic (clinic.js) targets one misunderstanding at a set level.
+export const CLINIC_LEVELS = {
+  1: "Level 1: a short, direct question on the idea itself (1 to 3 marks), easier than the original.",
+  2: "Level 2: exam standard, like a real question on this idea.",
+  3: "Level 3: harder: the idea in a less familiar situation, or with one more step, like the later questions on a paper (3 to 5 marks)." };
+function clinicText(cl) {
+  return cl ? `
+
+This question is part of a lesson that clears up one misunderstanding. This overrides "Same level as the original" above.
+The misunderstanding: ${cl.title}. ${cl.pattern}
+The right idea: ${cl.idea}
+- Test this idea directly: someone who still has the misunderstanding must get it wrong, and someone who has the right idea must be able to get full marks.
+- ${CLINIC_LEVELS[cl.level] || CLINIC_LEVELS[2]}` : "";
+}
+function genSystem(src, avoid, st = { kind: "pearson" }, cl = null) {
   const unitName = src.unit ? `${src.unit} ${UNITS[src.unit] || ""}`.trim() : "";
   const pearson = st.kind === "pearson";
   const head = pearson
@@ -197,7 +212,7 @@ ${pearson ? `- One marking point per mark, Pearson style ("Use of v² = u² + 2a
 ${pearson ? `- number: answer.value to 3 significant figures in the first unit listed; low and high bound the accepted answers (about ±2%, wider when values are read from a graph); answer.units lists the accepted ways to write the unit (ASCII, like "m s^-2", "m/s^2"); unit_given is the unit printed on the answer line, or "" if they must write it (usually "").`
     : `- number: answer.value exactly (3 significant figures only for a long decimal); low and high equal to the value for an exact answer, about ±1% around a rounded one; answer.units lists the accepted ways to write the unit, [] when there is none; unit_given is the unit printed on the answer line, or "".`}
 - choice: four options; answer.letter is the right one; make the wrong options the answers that common mistakes give.
-- solution: short, step by step, as the mark scheme awards the marks.${avoid.length ? `\n- They have already had these practice questions on this idea; make this one different:\n${avoid.map((a) => "  • " + a).join("\n")}` : ""}`;
+- solution: short, step by step, as the mark scheme awards the marks.${avoid.length ? `\n- They have already had these practice questions on this idea; make this one different:\n${avoid.map((a) => "  • " + a).join("\n")}` : ""}${clinicText(cl)}`;
 }
 // The figure, written out for the checker and the tutor (they read the graph data, not a picture).
 export function figureText(f) {
@@ -284,8 +299,9 @@ ${COMMAND_WORDS}` : st.kind === "sat" ? `- It does not read like a real digital 
 ${SAT_STYLE}` : `- It is beyond what a ${st.year} student is taught, or is not the same kind of question as the original.`}
 Accept only if you would be happy to see it in a real paper. When in doubt, reject. Record your review with the review tool.`;
 }
-async function review(env, src, st, t, model, indep, earlier) {
-  const text = `The original question it is based on:\n${src.text}\n\nThe practice question (${t.kind}, ${t.marks || (t.points || []).length} marks):\n${t.stem}\n${figureText(t.figure)}` +
+async function review(env, src, st, t, model, indep, earlier, cl) {
+  const text = `The original question it is based on:\n${src.text}\n\n` +
+    (cl ? `It is set in a lesson on one misunderstanding (${cl.title}), at this level: ${CLINIC_LEVELS[cl.level] || CLINIC_LEVELS[2]} So it need not be at the original's level; judge it at the level set.\n\n` : "") + `The practice question (${t.kind}, ${t.marks || (t.points || []).length} marks):\n${t.stem}\n${figureText(t.figure)}` +
     (t.kind === "choice" ? "\n" + t.options.map((o, i) => `${"ABCD"[i]}. ${o}`).join("\n") + `\nAnswer: ${t.answer.letter}` : "") +
     (t.kind === "number" ? `\nAnswer: ${t.answer.value} ${(t.answer.units || [])[0] || ""} (accepted from ${t.answer.low} to ${t.answer.high})` : "") +
     `\nMarking points:\n${(t.points || []).map((p, i) => `${i + 1}. ${p}`).join("\n")}\nWorked solution:\n${t.solution || ""}` +
@@ -339,7 +355,12 @@ async function create(env, who, request, now) {
       WHERE q.student_id = ? AND q.source_ref = ? AND a.question_id IS NULL
         AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.kind = 'practice' AND r.ref = q.id AND r.status != 'dismissed') ORDER BY q.created_at DESC LIMIT 1`).bind(s.id, src.ref).first();
   if (waiting) return json({ question: publicQ(waiting), reused: true });
+  return makeQuestion(env, who, s, src, null, now);
+}
 
+// Write, check and save one practice question on src (limits first). cl: a concept clinic question
+// ({ id, item, phase, level, title, pattern, idea, avoid }), which targets one misunderstanding at a set level.
+export async function makeQuestion(env, who, s, src, cl, now) {
   const set = await settingsFor(env, s.id);
   if (s.role !== "parent" && !set.enabled) return json({ error: "chat_off" }, 403);
   const use = await usageFor(env, s.id, now);
@@ -349,7 +370,7 @@ async function create(env, who, request, now) {
     `SELECT COUNT(*) AS n FROM practice_questions WHERE student_id = ? AND created_at >= datetime(?, '-4 hours')`).bind(s.id, day + " 00:00:00").first();
   if (made.n >= DAILY) return json({ error: "practice_daily", limit: DAILY }, 429);
 
-  const avoid = (await env.DB.prepare(
+  const avoid = (cl && cl.avoid) || (await env.DB.prepare(
     "SELECT question FROM practice_questions WHERE student_id = ? AND source_ref = ? ORDER BY created_at DESC LIMIT 5").bind(s.id, src.ref).all()).results
     .map((r) => { try { return clip(JSON.parse(r.question).stem, 160).replace(/\s+/g, " "); } catch { return ""; } }).filter(Boolean);
   const photo = src.img ? await photoForTutor(env, s.id, src.img) : null;
@@ -360,7 +381,7 @@ async function create(env, who, request, now) {
     try {
       const content = [{ type: "text", text: retryText(prev) }];
       if (photo) content.unshift({ type: "image", source: { type: "base64", media_type: photo.mime, data: photo.data } });
-      const res = await claude(env, { model: m.tutor, ...GEN_OPTS, system: genSystem(src, avoid, st), messages: [{ role: "user", content }],
+      const res = await claude(env, { model: m.tutor, ...GEN_OPTS, system: genSystem(src, avoid, st, cl), messages: [{ role: "user", content }],
         tools: [QUESTION_TOOL], tool_choice: { type: "auto" } });
       micros += cost(m.tutor, res.usage);
       const t = ((res.content || []).find((c) => c.type === "tool_use") || {}).input;
@@ -371,15 +392,15 @@ async function create(env, who, request, now) {
       micros += sv.micros;
       if (!agrees(t, sv.got)) { lastErr = "disagree";
         prev = { check: sv.got.sure === false ? "a second examiner found a problem with it" + (sv.got.problem ? ": " + clip(sv.got.problem, 300) : "") : "a second examiner, solving it independently, got a different answer" }; why.push("disagree/" + t.kind + ":" + (t.kind === "choice" ? t.answer.letter + " vs " + sv.got.letter : t.kind === "number" ? t.answer.value + " vs " + sv.got.value : "") + (sv.got.sure === false ? " unsure" + (sv.got.problem ? ": " + clip(sv.got.problem, 160) : "") : "")); continue; }
-      const rv = await review(env, src, st, t, m.tutor, sv.got.answer_text, prev && prev.problems);
+      const rv = await review(env, src, st, t, m.tutor, sv.got.answer_text, prev && prev.problems, cl);
       micros += rv.micros;
       if (!rv.ok) { lastErr = "review"; why.push("review: " + clip(rv.problems[0] || "", 160)); console.log("practice question rejected in review", JSON.stringify(rv.problems)); prev = { t, problems: rv.problems.length ? rv.problems : ["The reviewer did not accept it."] }; continue; }
       made_ = t;
     } catch (e) { lastErr = e.message; why.push("error:" + String(e.message).slice(0, 60)); console.error("practice generation failed", e.message); break; }
   }
   if (!made_) {
-    console.log("practice question not made", JSON.stringify({ ref: src.ref, style: st.kind, why }));
-    try { await env.DB.prepare("INSERT INTO practice_failures (student_id, source_ref, style, reasons, cost_micros) VALUES (?, ?, ?, ?, ?)").bind(s.id, src.ref, st.kind, JSON.stringify(why).slice(0, 2000), micros).run(); }
+    console.log("practice question not made", JSON.stringify({ ref: src.ref, style: st.kind, clinic: cl ? cl.id : undefined, why }));
+    try { await env.DB.prepare("INSERT INTO practice_failures (student_id, source_ref, style, reasons, cost_micros) VALUES (?, ?, ?, ?, ?)").bind(s.id, src.ref, cl ? st.kind + "/clinic" : st.kind, JSON.stringify(why).slice(0, 2000), micros).run(); }
     catch (e) { console.error("could not record the failed practice question", e.message); }
   }
   if (micros) await addUsage(env, s.id, micros, now);
@@ -401,8 +422,10 @@ async function create(env, who, request, now) {
     display: t.kind === "number" ? `${exact ? String(Number(t.answer.value)) : sig3(t.answer.value)}${unitGiven || units[0] ? " " + prettyUnit(unitGiven || units[0]) : ""}` : t.kind === "choice" ? t.answer.letter : "",
   };
   const id = newId();
-  await env.DB.prepare(`INSERT INTO practice_questions (id, student_id, source_ref, subject, topic, created_by, question, answer, cost_micros) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(id, s.id, src.ref, clip(src.subject, 30), clip(src.topicKey, 20), who.user.id, JSON.stringify(question), JSON.stringify(answerJ), micros).run();
+  await env.DB.prepare(`INSERT INTO practice_questions (id, student_id, source_ref, subject, topic, created_by, question, answer, cost_micros, clinic_id, clinic_item, clinic_phase, clinic_level)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(id, s.id, src.ref, clip(src.subject, 30), clip(src.topicKey, 20), who.user.id, JSON.stringify(question), JSON.stringify(answerJ), micros,
+      cl ? cl.id : null, cl ? cl.item : null, cl ? cl.phase : null, cl ? cl.level : null).run();
   const row = await env.DB.prepare("SELECT * FROM practice_questions WHERE id = ?").bind(id).first();
   return json({ question: publicQ(row) });
 }

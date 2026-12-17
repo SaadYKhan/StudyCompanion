@@ -501,6 +501,41 @@ a:hover { color: var(--pf-ivory); }
 .rd-stale { border-left: 3px solid var(--pf-gold-hi); color: var(--pf-ivory); margin-bottom: var(--cds-gap-md); }
 .rd-how p, .rd-how li { color: var(--pf-steel-2); font-size: 14px; max-width: 62rem; } .rd-how summary { cursor: pointer; color: var(--pf-ivory); }
 .rd-evl { margin: 6px 0 10px; padding-left: 1.2rem; } .rd-evl b { color: var(--pf-ivory); font-weight: 500; display: inline-block; min-width: 2.8rem; }
+/* Concept clinic */
+.cl-intro p { color: var(--pf-steel-2); max-width: 62rem; margin: 0; } .cl-intro p + p { margin-top: 6px; }
+.cl-card .pf-ch { align-items: flex-start; }
+.cl-card h2 { margin: 0 0 2px; }
+.cl-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; padding: 0; counter-reset: cl; }
+.cl-steps li { border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-pill); padding: 4px 12px; color: var(--pf-steel); font-size: 13.5px; }
+.cl-steps li.done { color: var(--pf-ok); border-color: rgba(70,195,145,.45); }
+.cl-steps li.now { color: var(--pf-ink); background: var(--pf-gold-hi); border-color: var(--pf-gold-hi); font-weight: 500; }
+.cl-after { border-top: 1px solid var(--pf-line); padding-top: 14px; margin-top: 4px; }
+.cl-act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 6px; }
+.cl-next { margin: 0; color: var(--pf-ivory); } .cl-next.ok { color: var(--pf-ok); }
+.cl-qs { display: inline-flex; gap: 5px; align-items: center; }
+.cl-qs i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; background: var(--pf-bad); }
+.cl-qs i.ok { background: var(--pf-ok); } .cl-qs i.part { background: var(--pf-warn); } .cl-qs i.chk { outline: 2px solid var(--pf-gold-hi); outline-offset: 1px; }
+.cl-lesson { margin-top: 10px; } .cl-lesson > summary { cursor: pointer; color: var(--pf-gold-hi); font-weight: 500; padding: 4px 0; }
+.cl-sum { color: var(--pf-ivory); max-width: 62rem; } .cl-sum p { margin: 6px 0; }
+.cl-item { border-top: 1px solid var(--pf-line); padding: 14px 0 6px; max-width: 62rem; }
+.cl-item h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 16.5px; font-weight: 500; color: var(--pf-ivory); }
+.cl-item h3 .pf-badge { margin-left: auto; font-style: normal; }
+.cl-n { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--pf-gold); color: var(--pf-gold-hi); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
+.cl-lab { color: var(--pf-table-head); font-size: 13px; font-weight: 500; margin: 10px 0 2px; }
+.cl-txt { color: var(--pf-steel-2); } .cl-txt p { margin: 4px 0; } .cl-txt ul, .cl-txt ol { margin: 4px 0; padding-left: 1.3rem; }
+.cl-src { margin: 4px 0 0; color: var(--pf-steel); font-size: 13px; }
+.cl-ex { background: var(--pf-card-2); border-radius: var(--pf-radius); padding: 4px 14px 10px; margin: 12px 0; }
+.cl-ex details summary { cursor: pointer; color: var(--pf-gold-hi); margin-top: 6px; }
+.cl-rule { border-left: 3px solid var(--pf-gold); padding: 4px 0 4px 12px; margin: 10px 0; color: var(--pf-ivory); }
+.cl-rule b { display: block; color: var(--pf-gold-hi); font-weight: 500; font-size: 13px; }
+.cl-sub h3 { margin: 14px 0 4px; font-size: 15px; font-weight: 500; color: var(--pf-table-head); }
+.cl-tl { list-style: none; margin: 0; padding: 0; }
+.cl-tl li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--pf-line); }
+.cl-tl li > div { display: flex; flex-direction: column; min-width: 0; } .cl-tl li > div span { color: var(--pf-steel); font-size: 13px; }
+.cl-tl li > :last-child { flex: none; }
+.cl-making { color: var(--pf-gold-hi); font-size: 13.5px; max-width: 18rem; text-align: right; }
+.cl-pqhint { margin: 0 0 10px; color: var(--pf-steel-2); font-size: 13.5px; border-left: 3px solid var(--pf-gold); padding-left: 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .gp-ex { fill: var(--pf-gold-hi); font-weight: 600; }
 .gp-l2 { fill: var(--pf-steel); opacity: .8; }
 .gp-axis { margin: 2px 0 4px; font-size: 13px; }
@@ -1268,6 +1303,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-sources" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-family" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-ready" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-clinic" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-marks" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-profile" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-roadmap" role="tabpanel" hidden></section>
@@ -1548,18 +1584,18 @@ function rHead() {
 }
 
 /* ---------- tabs ---------- */
-var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['mcq', 'Multiple choice'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
+var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['mcq', 'Multiple choice'], ['clinic', 'Concept clinic'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
   ['ready', 'Exam readiness'], ['marks', 'Where marks are lost'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
   ['report', 'Weekly report'], ['family', 'Family'], ['phub', 'Practice'], ['kset', 'Reminders'], ['topics', 'Topics']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
-var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'mcq', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'topics', 'formulas']],
+var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'mcq', 'clinic', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'topics', 'formulas']],
   ['progress', 'Progress', ['ready', 'marks', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
 /* The children's layout (a child signed in, or a parent viewing "exactly what X sees"): four places instead of five
    sections and twenty pages. Practice opens as a set of tiles; pages that belong together are shown one after
    another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
-var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'mcq', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'maths', 'ks3', 'alevel', 'formulas']],
+var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'clinic', 'mcq', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
 var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['ready', 'marks', 'badges'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
 var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
@@ -3466,7 +3502,7 @@ function famReportsHtml() {
           '<button class="sc-qlink" data-act="rpclose" data-v="' + esc(r.id) + '" data-s="fixed">Fixed</button> <button class="sc-qlink" data-act="rpclose" data-v="' + esc(r.id) + '" data-s="dismissed">Not a mistake</button></span></div></li>';
       }).join('') + '</ul>') + '</div>';
 }
-var TAB_WHO = { ready: 'a', alevel: 'a', topics: 'a', notes: 'a', sat: 'a', satm: 'a', psatm: 'b', formulas: 'a', maths: 'b', potd: 'b', ks3: 'b' };
+var TAB_WHO = { ready: 'a', clinic: 'a', alevel: 'a', topics: 'a', notes: 'a', sat: 'a', satm: 'a', psatm: 'b', formulas: 'a', maths: 'b', potd: 'b', ks3: 'b' };
 
 function kids() { if (VIEW) return [VIEW]; return ['a', 'b'].filter(function (w) { return !ACCT || STU[w]; }); }
 function canSee(w) { return kids().indexOf(w) >= 0; }
@@ -3787,6 +3823,7 @@ function renderChat() {
   var el = document.getElementById('chat'); if (!CHAT) { el.hidden = true; return; }
   if (PRAC) { PRAC = null; var pe = document.getElementById('prac'); pe.hidden = true; pe.innerHTML = ''; }
   if (CHAT.kind === 'practice') return renderPracticeChat();
+  if (CHAT.kind === 'clinic') return renderClinicChat();
   if (CHAT.kind === 'general') return renderAskChat();
   if (CHAT.kind === 'essay') return renderEssayChat();
   if (CHAT.kind === 'puzzle') return renderPuzzleChat();
@@ -3816,6 +3853,7 @@ function sendChat(text) {
   c.msgs.push({ role: 'student', content: text, mine: true, pending: true }); renderChat();
   var body = c.kind === 'puzzle' ? (c.threadId ? { threadId: c.threadId, message: text, puzzleDone: pzDoneNow(c) } : { studentId: c.sid, puzzle: { ref: c.p.id, title: PZ_AREA[c.p.ar].n + ' · ' + c.p.t, text: c.p.tx, done: pzDoneNow(c) }, message: text })
     : c.threadId ? { threadId: c.threadId, message: text } : c.kind === 'general' ? { studentId: c.sid, general: true, message: text } : c.kind === 'essay' ? { studentId: c.sid, essay: c.essay.id, message: text }
+    : c.kind === 'clinic' ? { studentId: c.sid, clinic: c.ref, message: text }
     : c.kind === 'practice' ? { studentId: c.sid, practice: c.pq.id, message: text, topic: qTopic(c.src.t).n }
     : c.q.p === 'mine' ? { studentId: c.sid, mine: mineKey(c.q), message: text, topic: qTopic(c.q.t).n } : { studentId: c.sid, paper: c.q.p, q: c.q.q, message: text, topic: qTopic(c.q.t).n };
   api('POST', '/api/chat', body).then(function (r) {
@@ -4006,7 +4044,12 @@ function openPractice(id) {
   renderPractice(); pracMake(c);
 }
 function pracMake(c) {
-  c.busy = true; c.err = ''; c.pq = null; c.attempt = null; c.answer = null; c.draft = {}; renderPractice();
+  c.busy = true; c.err = ''; c.pq = null; c.attempt = null; c.answer = null; c.draft = {}; c.reported = false; c.rep = false; renderPractice();
+  if (c.clinic) return api('POST', '/api/clinic/next', { clinic: c.clinic.id }).then(function (r) {
+    if (PRAC !== c) return;
+    var q = clQ(r.question.source);
+    c.pq = r.question; c.src = q; c.srcId = q ? qid(q) : null; c.busy = false; pracUpsert(c.sid, r.question, null); renderPractice(); pracFocus();
+  }, function (e) { if (PRAC !== c) return; c.busy = false; c.err = clErr(e); renderPractice(); });
   var q = c.src, body = q.p === 'mine' ? { studentId: c.sid, mine: mineKey(q), topicKey: q.t } : { studentId: c.sid, paper: q.p, q: q.q };
   api('POST', '/api/practice/new', body).then(function (r) {
     if (PRAC !== c) return;
@@ -4023,11 +4066,13 @@ function closePractice() { PRAC = null; var el = document.getElementById('prac')
 function pracFocus() { var t = document.querySelector('#prac [data-first]'); if (t && window.innerWidth > 600) t.focus(); }
 function renderPractice() {
   var el = document.getElementById('prac'); if (!PRAC) { el.hidden = true; return; }
-  var c = PRAC, q = c.src, P = qPaper(q), pq = c.pq, done = !!c.attempt, d = c.draft;
-  var h = '<div class="ch-hd"><h2><span>Practice question</span><button type="button" class="ch-x" data-act="pracclose" aria-label="Close the practice question">✕</button></h2>' +
-    '<div class="ch-sub">Similar to <b>' + esc(q.q) + '</b> · ' + esc(P.label) + ' · ' + esc(qTopic(q.t).n) + '</div>' +
+  var c = PRAC, q = c.src, P = q ? qPaper(q) : null, pq = c.pq, done = !!c.attempt, d = c.draft, cl = c.clinic, ci = cl && pq && pq.clinic ? (cl.lesson.items || [])[pq.clinic.item] : null;
+  var h = '<div class="ch-hd"><h2><span>' + (cl ? 'Concept clinic question' : 'Practice question') + '</span><button type="button" class="ch-x" data-act="pracclose" aria-label="Close the practice question">✕</button></h2>' +
+    (cl ? '<div class="ch-sub"><b>' + esc(cl.name) + '</b>' + (ci ? ' · ' + esc(ci.title) + ' · ' + (pq.clinic.phase === 'c' ? 'the check, a week on' : 'level ' + pq.clinic.level + ' of 3') : '') + '</div>'
+      : '<div class="ch-sub">Similar to <b>' + esc(q.q) + '</b> · ' + esc(P.label) + ' · ' + esc(qTopic(q.t).n) + '</div>') +
     '<div class="ch-sub">Written by the AI tutor, then solved again and reviewed against the specification before you see it. One try, then the worked answer.</div></div><div class="ch-body sc-pq">';
   if (c.busy && !pq) h += '<div class="ch-typing">Writing a question for you and checking its answer. This takes about half a minute…</div>';
+  if (cl && ci && !done && pq && pq.clinic.phase !== 'c') h += '<p class="cl-pqhint"><b>The idea:</b> ' + esc(ci.rule) + '</p>';
   if (pq) {
     h += '<div class="sc-pqq"><div class="sc-pqmk">' + pq.marks + (pq.marks === 1 ? ' mark' : ' marks') + '</div>' + stemHtml(pq.stem) + figureHtml(pq.figure) + '</div>';
     var r = (c.attempt && c.attempt.response) || {};
@@ -4048,9 +4093,12 @@ function renderPractice() {
       if (a.points && a.points.length && !a.flag) h += '<ul class="sc-pqpts">' + a.points.map(function (p) { return '<li class="' + (p.earned ? 'ok' : 'no') + '"><span aria-hidden="true">' + (p.earned ? '✓' : '✗') + '</span> ' + esc(p.text) + (p.why ? ' <em>(' + esc(p.why) + ')</em>' : '') + '</li>'; }).join('') + '</ul>';
       if (c.answer) h += (c.answer.display ? '<p class="sc-pqans"><span class="sc-lab ok">Answer</span>' + esc(c.answer.display) + '</p>' : '') +
         '<div class="sc-pqsol"><span class="sc-lab gold">Worked solution</span>' + tutorText(c.answer.solution || '') + '</div>';
-      h += '<div class="sc-form sc-pqnext"><button class="pf-btn" data-act="pracmore"' + (c.busy ? ' disabled' : '') + '>' + (c.busy ? 'Writing…' : 'Another similar question') + '</button>' +
-        '<button class="sc-tutor" data-act="pracask">' + TUTOR_ICON + 'Ask the tutor about this</button></div>';
-      if (c.busy) h += '<div class="ch-typing">Writing another question and checking its answer…</div>';
+      if (cl) h += clinicNextHtml(c);
+      else {
+        h += '<div class="sc-form sc-pqnext"><button class="pf-btn" data-act="pracmore"' + (c.busy ? ' disabled' : '') + '>' + (c.busy ? 'Writing…' : 'Another similar question') + '</button>' +
+          '<button class="sc-tutor" data-act="pracask">' + TUTOR_ICON + 'Ask the tutor about this</button></div>';
+        if (c.busy) h += '<div class="ch-typing">Writing another question and checking its answer…</div>';
+      }
     }
   }
   if (pq) h += c.reported ? '<p class="sc-repd" role="status">Thanks. This question is reported: it is out of your tracking and won\'t be given again until it has been checked.</p>'
@@ -4077,18 +4125,18 @@ function pracSubmit(g) {
   api('POST', '/api/practice/answer', body).then(function (r) {
     if (PRAC !== c) return;
     c.attempt = r.attempt; c.answer = r.answer; c.busy = false;
-    pracUpsert(c.sid, c.pq, r.attempt); pracCredit(c, r.attempt); renderPractice(); pracRerender();
+    pracUpsert(c.sid, c.pq, r.attempt); pracCredit(c, r.attempt); if (c.clinic) clinicReload(c.w); renderPractice(); pracRerender();
     var res = document.querySelector('#prac .sc-pqres'); if (res && res.scrollIntoView) res.scrollIntoView({ block: 'nearest' });
   }, function (e) { if (PRAC !== c) return; c.busy = false; c.err = pracErr(e); renderPractice(); });
 }
 // The child's own result counts on the original question: full marks = "Got it", some = "Shaky", none = "Not yet".
 function pracCredit(c, a) {
-  if (IS_PARENT || !a || a.by !== 'student' || a.flag) return;
+  if (IS_PARENT || !a || a.by !== 'student' || a.flag || !c.srcId) return;
   var id = c.srcId, v = a.marks >= a.max ? 2 : a.marks > 0 ? 1 : 0, rr = {}, cur = redoState();
   Object.keys(cur).forEach(function (k) { rr[k] = cur[k]; }); rr[id] = v; sset('redo', rr); spacedAfter(id, v, 'p'); dayBump(c.w, 'r'); checkBadges();
 }
 function openPracticeChat() {
-  var p = PRAC; if (!p || !p.pq) return;
+  var p = PRAC; if (!p || !p.pq || !p.src) return;
   var c = CHAT = { kind: 'practice', id: 'prac', pq: p.pq, attempt: p.attempt, src: p.src, w: p.w, sid: p.sid, threadId: null, msgs: [], busy: true, err: '', usage: null, draft: '' };
   closePractice(); renderChat();
   api('GET', '/api/chat/threads?studentId=' + encodeURIComponent(c.sid)).then(function (r) {
@@ -4706,6 +4754,14 @@ function todayTasks(w) {
 }
 function todayExtras(w) {
   var ex = [], dow0 = new Date(utc(TODAY)).getUTCDay(), P = pathFor(w);
+  if (w === 'a' && tutorOn(w)) {
+    var CLx = clinicLoad(w);
+    if (CLx && !CLx.loading && !CLx.err) {
+      var cac = CLx.rows.filter(function (c) { return c.state !== 'secure'; }), cpk = cac.filter(function (c) { return c.state === 'check'; })[0] || cac.filter(function (c) { return c.state === 'practise' || c.state === 'question'; })[0];
+      if (cpk) ex.push({ k: 'clinic', t: 'Concept clinic: ' + cpk.name, s: cpk.state === 'check' ? 'The check is due: one question to see whether it has stuck' : clStateText(cpk) + ': the next question is waiting', go: cpk.state === 'check' ? 'Take the check' : 'Carry on' });
+      else if (!cac.length) { var ctop = clinicTopics(w).filter(function (t) { var c = clinicFor(w, t.subj, t.t); return !c; })[0]; if (ctop) ex.push({ k: 'clinic', t: 'Concept clinic: ' + ctop.name, s: 'Where most marks are lost (' + rdNum(ctop.per) + ' a paper): clear up the idea behind them', go: 'Open' }); }
+    }
+  }
   if (w === 'a' && dow0 === 5) ex.push({ k: 'sat', t: 'Friday: 45 minutes of SAT practice', s: 'One Reading and Writing set and one Math set in Bluebook.', go: '' });
   if (PZ) { var wp = wuPlan(w), wn = wuCount(w); ex.push({ k: 'brain', t: 'Brain warm-up: 3 puzzles', s: (wn ? wn + ' of 3 done: ' : 'About 5 minutes: ') + listAnd(wp.k.map(function (k) { return PZ_AREA[PZ.KINDS[k].ar].n; })), done: wuDoneOn(w), go: wn ? 'Continue' : 'Start' }); }
   if (SM && SMC[w]) { var sn = smToday(w); ex.push({ k: SMC[w].tab, t: SMC[w].title + ': 5 questions', s: (sn ? Math.min(sn, 5) + ' of 5 done: ' : 'About 8 minutes: ') + (w === 'b' ? 'your learning path, at your level' : 'mixed, at your level in each skill') + (smSkipWaiting(w).length ? ' · ' + smSkipWaiting(w).length + ' skipped to try again' : ''), done: sn >= 5, go: sn ? 'Continue' : 'Start' }); }
@@ -4990,6 +5046,7 @@ R.today = function () {
 /* ---------- Practice (children's layout): a tile per activity, what it is for, and where it stands today ---------- */
 var PHUB = [
   ['kfix', 'Fix my mistakes', 'Redo the questions you lost marks on until they stick.'],
+  ['clinic', 'Concept clinic', 'Clear up the idea behind the marks you lose on a topic, then secure it with questions.'],
   ['mcq', 'Multiple choice', 'Section A from your marked papers, exactly as printed, marked straight away.'],
   ['topics', 'AS and A level topics', 'Every Physics, Chemistry and Maths topic: rate each one Not yet, Shaky or Secure.'],
   ['notes', 'Flashcards', 'Key facts to learn, with reviews spaced out so they stay.'],
@@ -5004,6 +5061,13 @@ var PHUB = [
 function phubStatus(w, k) {
   var n, x;
   if (k === 'kfix') { n = redoQueue(w).length; return n ? [n + ' question' + (n === 1 ? '' : 's') + ' to redo', 'due'] : ['Nothing to redo right now', 'ok']; }
+  if (k === 'clinic') {
+    if (!tutorOn(w)) return null;
+    x = clinicLoad(w); if (!x || x.loading || x.err) return null;
+    var ac = x.rows.filter(function (c) { return c.state !== 'secure'; }), ch = ac.filter(function (c) { return c.state === 'check'; })[0], go = ac.filter(function (c) { return c.state === 'practise' || c.state === 'question'; })[0];
+    return ch ? [ch.name + ': the check is due', 'due'] : go ? [go.name + ': ' + clStateText(go), 'due'] : ac.length ? [ac[0].name + ': ' + clStateText(ac[0]), '']
+      : [x.rows.length ? x.rows.length + ' secured · pick the next topic' : 'Pick a topic to clear up', ''];
+  }
   if (k === 'mcq') { x = mcqSummary(w); return !x ? null : !x.n ? ['None from your papers yet', ''] : x.ready ? [x.ready + ' ready to practise · ' + x.now + ' of ' + x.n + ' right now', 'due'] : ['All caught up · ' + x.now + ' of ' + x.n + ' right now', 'ok']; }
   if (k === 'notes') { x = cardsTask(); return x.due ? [x.due + ' card' + (x.due === 1 ? '' : 's') + ' due today', 'due'] : x.fresh ? [x.fresh + ' new cards to learn', ''] : ['All caught up', 'ok']; }
   if (k === 'topics') { x = topicTotals(asUnits()); return [x.secure + ' of ' + x.n + ' AS topics secure' + (x.notyet ? ', ' + x.notyet + ' not started' : ''), ''];  }
@@ -5018,7 +5082,7 @@ function phubStatus(w, k) {
   return null;
 }
 // The tiles each child uses most come first (from what they have actually used); the rest wait under "More".
-var PHUB_MAIN = { a: ['kfix', 'mcq', 'notes', 'satm'], b: ['puzzles', 'potd', 'psatm', 'kfix'] };
+var PHUB_MAIN = { a: ['kfix', 'clinic', 'mcq', 'notes', 'satm'], b: ['puzzles', 'potd', 'psatm', 'kfix'] };
 R.phub = function () {
   var w = kids()[0], tiles = PHUB.filter(function (p) { return R[p[0]] && tabAllowed(p[0]); });
   var main = PHUB_MAIN[w] ? PHUB_MAIN[w].map(function (k) { return tiles.filter(function (p) { return p[0] === k; })[0]; }).filter(Boolean) : tiles.slice(0, 4);
@@ -5219,6 +5283,196 @@ function mcqAnswer(k) {
     }
     R.mcq();
   }, function (e) { S.busy = false; S.pick = null; S.err = 'Could not check that answer (' + e.message + '). Try again.'; R.mcq(); });
+}
+
+/* ---------- Concept clinic: clear up the idea behind a topic's lost marks, then secure it with questions ----------
+   The lesson and the progress come from the server (worker/clinic.js). It reads every question on the topic where
+   marks were lost, names the misunderstandings behind them (checked by a second, examiner's review), and works out where
+   each one stands from the questions answered: practise (three full marks in all, harder with each one), a week's wait,
+   then a check; a missed check goes back to practise. Its questions open in the practice panel, so full marks counts
+   on the original question too (Fix my mistakes, Where marks are lost, Exam readiness). */
+var CLINL = {}, CLMAKE = null;
+var CL_CHIPS = ['Explain it another way', 'Give me an example to try', 'Why is my way wrong?'];
+var CL_ERR = {
+  clinic_active: function (e) { return 'There are already ' + (e.limit || 3) + ' topics in the clinic' + (e.open && e.open.length ? ' (' + listAnd(e.open) + ')' : '') + '. Secure one of them first.'; },
+  clinic_daily: function (e) { return 'That\'s ' + (e.limit || 4) + ' new lessons today, the most in a day. More tomorrow.'; },
+  no_mistakes: 'No lost marks on this topic, so there is nothing to clear up.',
+  monthly_cap: 'This month\'s tutor allowance is used up, so no new lessons or questions until next month. Ask a parent.',
+  could_not_make: 'The tutor could not write a lesson it was sure of this time. Try again.',
+  clinic_not_due: function (e) { return 'The check opens on ' + (e.due ? fmt(e.due) : 'a week after the practice') + '.'; },
+  clinic_secure: 'This topic is secured.'
+};
+function clErr(e) { var f = CL_ERR[e.message] || PRAC_ERR[e.message]; return typeof f === 'function' ? f(e.body || {}) : (f || 'Something went wrong (' + e.message + '). Try again.'); }
+function clinicLoad(w) {
+  var s = STU[w]; if (!s) return null;
+  var L = CLINL[s.id];
+  if (!L) {
+    L = CLINL[s.id] = { loading: true, rows: [] };
+    api('GET', '/api/clinic?studentId=' + encodeURIComponent(s.id)).then(function (r) { L.rows = r.clinics || []; L.loading = false; clinicRerender(); },
+      function () { L.loading = false; L.err = true; clinicRerender(); });
+  }
+  return L;
+}
+function clinicReload(w) { var s = STU[w]; if (s) delete CLINL[s.id]; return clinicLoad(w); }
+function clinicRerender() {
+  ['clinic', 'phub', 'today'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); });
+  if (PRAC && PRAC.clinic) renderPractice();
+}
+function clinicById(w, id) { var L = STU[w] && CLINL[STU[w].id]; return L ? L.rows.filter(function (c) { return c.id === id; })[0] || null : null; }
+// The latest lesson on a topic (a secured topic can be started again).
+function clinicFor(w, subj, t) { var L = STU[w] && CLINL[STU[w].id]; return L ? L.rows.filter(function (c) { return c.subject === subj && c.topic === t; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0] || null : null; }
+// A question from its server reference (student:paper#question).
+function clQ(ref) { var m = /^[^:]+:([^#]+)#(.+)$/.exec(ref || ''); return m ? findQ(m[1] + ':' + m[2]) : null; }
+function clQName(q) { var P = qPaper(q), s = paperSeries(P.label || ''); return (s.text || shortPaper(P.label) || P.label) + ' ' + q.q; }
+// The topics with lost marks on the Pearson papers, most marks lost a paper first (the papers marked question by question).
+function clinicTopics(w) {
+  var by = {}, papers = {};
+  stuQs(w).forEach(function (q) {
+    if (q.p === 'mine' || q.x == null || q.m == null) return;
+    var sj = qPaper(q).subj; if (!sj || !gradeable(w, sj)) return;
+    (papers[sj] = papers[sj] || {})[q.p] = 1;
+    if (q.x <= q.m || !q.t) return;
+    var k = sj + '|' + q.t, t = by[k] || (by[k] = { k: k, subj: sj, t: q.t, name: qTopic(q.t).n, lost: 0, n: 0, concept: 0, last: '' });
+    t.lost += q.x - q.m; t.n++; if ((q.w || []).indexOf('concept') >= 0) t.concept += q.x - q.m;
+    var pa = QL.papers[q.p], d = pa && pa.added ? utcToDubaiDay(pa.added) : ''; if (d > t.last) t.last = d;
+  });
+  return Object.keys(by).map(function (k) { var t = by[k]; t.per = t.lost / Math.max(1, Object.keys(papers[t.subj] || {}).length); return t; })
+    .sort(function (a, b) { return b.per - a.per || b.lost - a.lost; });
+}
+// Practice so far, and in all: full marks to go on the ideas still being practised. A missed check adds one more.
+function clPlan(c) {
+  var left = (c.items || []).reduce(function (s, i) { return s + (i.state === 'practise' ? Math.max(0, i.need - i.fulls) : 0); }, 0);
+  return { done: c.practised || 0, of: (c.practised || 0) + left };
+}
+function clStateText(c) {
+  if (c.state === 'secure') return 'Secured ' + fmtS(c.securedAt);
+  if (c.state === 'wait') return 'Check opens ' + fmtS(c.due);
+  if (c.state === 'check') return 'Check due';
+  if (c.state === 'question') return 'A question is waiting';
+  var pl = clPlan(c);
+  return pl.done ? pl.done + ' of ' + pl.of + ' questions' : 'Lesson ready';
+}
+function clinicLessonHtml(w, c) {
+  var L = c.lesson || { items: [] }, tut = tutorOn(w);
+  return (L.summary ? '<div class="cl-sum">' + tutorText(L.summary) + '</div>' : '') + (L.items || []).map(function (it, i) {
+    var st = (c.items[i] || {}).state, badge = st === 'secure' ? ['Secured', 'ok'] : st === 'check' ? ['Check due', 'warn'] : st === 'wait' ? ['Practised', ''] : ['To practise', ''];
+    var src = (it.refs || []).map(function (r) { var q = clQ(r); return q ? clQName(q) : ''; }).filter(Boolean);
+    return '<section class="cl-item"><h3><span class="cl-n">' + (i + 1) + '</span><span>' + esc(it.title) + '</span><em class="pf-badge ' + badge[1] + '">' + badge[0] + '</em></h3>' +
+      '<div class="cl-lab">What your answers show</div><div class="cl-txt">' + tutorText(it.pattern) + '</div>' + (src.length ? '<p class="cl-src">From ' + esc(listAnd(src)) + '</p>' : '') +
+      '<div class="cl-lab">The idea</div><div class="cl-txt">' + tutorText(it.idea) + '</div>' +
+      '<div class="cl-ex"><div class="cl-lab">Worked example: try it first</div><div class="cl-txt">' + tutorText(it.example && it.example.question) + '</div>' +
+      '<details><summary>Show the solution</summary><div class="cl-txt">' + tutorText(it.example && it.example.solution) + '</div></details></div>' +
+      '<p class="cl-rule"><b>Remember</b>' + esc(it.rule) + '</p>' +
+      (tut ? '<button class="sc-tutor" data-act="clask" data-k="' + esc(c.id + '#' + i) + '">' + TUTOR_ICON + 'Ask the tutor about this</button>' : '') + '</section>';
+  }).join('');
+}
+function clinicCardHtml(w, c) {
+  var mine = (c.questions || []).filter(function (q) { return q.attempt && q.attempt.by === 'student'; }), started = mine.length > 0 || (c.questions || []).length > 0;
+  var practised = (c.items || []).every(function (i) { return i.state !== 'practise'; });
+  var pl = clPlan(c), steps = [['Understand', started ? 'done' : 'now'], [practised ? 'Practised' : 'Practise ' + pl.done + ' of ' + pl.of, practised ? 'done' : started ? 'now' : ''],
+    [c.state === 'wait' ? 'Check on ' + fmtS(c.due) : 'Check a week later', c.state === 'secure' ? 'done' : c.state === 'check' ? 'now' : ''], ['Secured', c.state === 'secure' ? 'done' : '']];
+  var act = c.state === 'secure' ? '<p class="cl-next ok">Secured on ' + esc(fmt(c.securedAt)) + ': the check a week on showed it has stuck.</p>'
+    : c.state === 'wait' ? '<p class="cl-next">Practice done. The check opens on <b>' + esc(fmt(c.due)) + '</b>: one question a week later shows whether it has stuck.</p>'
+    : '<button class="pf-btn" data-act="clq" data-k="' + esc(c.id) + '">' + (c.state === 'check' ? 'Take the check' : c.state === 'question' ? 'Carry on with your question' : started ? 'Next question' : 'I\'ve read it: start the questions') + '</button>';
+  var kk = 'cl:' + c.id + (started ? ':q' : ''), open = KEEP[kk] != null ? KEEP[kk] : !started;
+  var actHtml = '<div class="cl-act">' + act + (mine.length ? '<span class="cl-qs" aria-label="Your answers so far">' + mine.map(function (q) {
+      var a = q.attempt, cls = a.marks >= a.max ? 'ok' : a.marks > 0 ? 'part' : 'no';
+      return '<i class="' + cls + (q.phase === 'c' ? ' chk' : '') + '" title="' + esc((q.phase === 'c' ? 'Check' : 'Level ' + q.level) + ': ' + a.marks + ' / ' + a.max) + '"></i>'; }).join('') + '</span>' : '') + '</div>';
+  var lesson = '<details class="cl-lesson" data-keep="' + esc(kk) + '"' + (open ? ' open' : '') + '><summary>' + (started ? 'The lesson' : 'Read the lesson first') + '</summary>' + clinicLessonHtml(w, c) + '</details>';
+  // before the questions: the lesson, then the button to start; after: where it stands first, the lesson folded below
+  return '<div class="pf-card cl-card" data-id="' + esc(c.id) + '"><div class="pf-ch"><div><h2>' + esc(c.name) + '</h2><span class="pf-note">' + esc(mkName(w, c.subject)) + ' · started ' + esc(fmtS(utcToDubaiDay(c.at) || TODAY)) + '</span></div>' +
+    '<span class="pf-badge' + (c.state === 'check' || (started && (c.state === 'practise' || c.state === 'question')) ? ' warn' : c.state === 'secure' ? ' ok' : '') + '">' + esc(clStateText(c)) + '</span></div>' +
+    '<ol class="cl-steps">' + steps.map(function (s) { return '<li class="' + s[1] + '">' + (s[1] === 'done' ? '<span aria-hidden="true">✓</span> ' : '') + esc(s[0]) + (s[1] === 'now' ? '<span class="sr-only"> (now)</span>' : '') + '</li>'; }).join('') + '</ol>' +
+    (started ? actHtml + lesson : lesson + '<div class="cl-after">' + actHtml + '</div>') + '</div>';
+}
+function clTopicRow(w, t, tut) {
+  var c = clinicFor(w, t.subj, t.t), busy = CLMAKE && CLMAKE.busy, mk = busy && CLMAKE.k === t.k;
+  var again = c && c.state === 'secure' && t.last && t.last > c.securedAt;   // marks lost on a paper added since it was secured
+  var sub = rdNum(t.per) + ' marks lost a paper · ' + t.n + ' question' + (t.n === 1 ? '' : 's') + (t.concept ? ' · ' + Math.round(t.concept / t.lost * 100) + '% on ideas' : '');
+  var right = c && c.state !== 'secure' ? '<span class="pf-badge warn">' + esc(clStateText(c)) + '</span>'
+    : mk ? '<span class="cl-making">Reading your answers and writing the lesson. This takes up to a minute…</span>'
+    : c && !again ? '<span class="pf-badge ok">' + esc(clStateText(c)) + '</span>'
+    : tut ? '<button class="pf-btn ghost" data-act="clnew" data-v="' + esc(t.k) + '"' + (busy ? ' disabled' : '') + '>' + (c ? 'Start again' : 'Start') + '</button>' : '';
+  return '<li><div><b>' + esc(t.name) + '</b><span>' + esc(sub) + '</span></div>' + right + '</li>';
+}
+R.clinic = function () {
+  var el = document.getElementById('t-clinic'); if (!el) return;
+  var w = 'a'; if (!STU[w]) { el.innerHTML = ''; return; }
+  var L = clinicLoad(w), tut = tutorOn(w), h = '';
+  h += '<div class="pf-card cl-intro"><p>Most lost marks come from ideas, not slips. Pick a topic: the tutor reads every question where marks were lost on it, shows what has been going wrong and the idea that fixes it, with a worked example. Then secure it: questions that get harder with each one you get fully right, and a check a week later to make sure it has stuck.</p>' +
+    (tut ? '' : '<p class="pf-note">The concept clinic uses the AI tutor, which is not switched on' + (IS_PARENT ? ' for ' + esc(STU[w].name) + '. Switch it on on the Family page.' : ' for you yet. Ask a parent.') + '</p>') + '</div>';
+  if (L.loading) { el.innerHTML = h + '<p class="pf-note">Loading the clinic…</p>'; return; }
+  if (L.err) h += '<div class="pf-card rd-stale" role="alert"><b>Not up to date.</b> The clinic could not load, so the topics below may not show what has been started. Reload the page to try again.</div>';
+  L.rows.filter(function (c) { return c.state !== 'secure'; }).forEach(function (c) { h += clinicCardHtml(w, c); });
+  var tops = clinicTopics(w), subs = [];
+  tops.forEach(function (t) { if (subs.indexOf(t.subj) < 0) subs.push(t.subj); });
+  h += '<div class="pf-card cl-topics"><div class="pf-ch"><h2>Choose a topic</h2><span class="pf-note">Most marks lost a paper first</span></div>' +
+    (CLMAKE && CLMAKE.err ? '<div class="ch-err" role="alert">' + esc(CLMAKE.err) + '</div>' : '') +
+    (subs.length ? subs.map(function (sj) {
+      var ts = tops.filter(function (t) { return t.subj === sj; }), all = KEEP['cltop:' + sj];
+      return '<div class="cl-sub"><h3>' + esc(mkName(w, sj)) + '</h3><ul class="cl-tl">' + ts.slice(0, all ? 99 : 5).map(function (t) { return clTopicRow(w, t, tut); }).join('') + '</ul>' +
+        (ts.length > 5 ? '<button class="sc-qlink" data-act="clall" data-v="' + esc(sj) + '">' + (all ? 'Show fewer' : 'All ' + ts.length + ' topics') + '</button>' : '') + '</div>';
+    }).join('') : '<p class="pf-note">Topics appear here once a paper is marked question by question.</p>') + '</div>';
+  el.innerHTML = h;
+};
+function clinicNew(w, key) {
+  if (CLMAKE && CLMAKE.busy) return;
+  var t = clinicTopics(w).filter(function (x) { return x.k === key; })[0]; if (!t || !STU[w]) return;
+  CLMAKE = { k: key, busy: true, err: '' }; R.clinic();
+  api('POST', '/api/clinic/new', { studentId: STU[w].id, subject: t.subj, topic: t.t, name: t.name }).then(function (r) {
+    var L = clinicLoad(w); L.rows = [r.clinic].concat(L.rows.filter(function (c) { return c.id !== r.clinic.id; })); CLMAKE = null; R.clinic();
+    var el = document.querySelector('.cl-card[data-id="' + r.clinic.id + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, function (e) { CLMAKE = { k: key, busy: false, err: clErr(e) }; R.clinic(); });
+}
+function openClinicQuestion(w, id) {
+  var cl = clinicById(w, id); if (!cl || !STU[w]) return;
+  closeChat();
+  var c = PRAC = { src: null, srcId: null, w: w, sid: STU[w].id, clinic: cl, pq: null, attempt: null, answer: null, busy: true, err: '', draft: {} };
+  renderPractice(); pracMake(c);
+}
+function openClinicChat(w, ref) {
+  var m = /^(cl_[a-f0-9]+)#(\d)$/.exec(ref || ''), cl = m && clinicById(w, m[1]), it = cl && cl.lesson && cl.lesson.items[+m[2]];
+  if (!it) return;
+  closePractice();
+  var c = CHAT = { kind: 'clinic', id: 'clinic', ref: ref, cl: cl, it: it, w: w, sid: STU[w].id, threadId: null, msgs: [], busy: true, err: '', usage: null, draft: '' };
+  renderChat();
+  api('GET', '/api/chat/threads?studentId=' + encodeURIComponent(c.sid)).then(function (r) {
+    var t = (r.threads || []).filter(function (x) { return x.context_kind === 'clinic' && x.context_ref === ref; })[0];
+    if (!t) return null;
+    c.threadId = t.id;
+    return api('GET', '/api/chat/thread/' + encodeURIComponent(t.id)).then(function (tr) { c.msgs = tr.messages || []; });
+  }).then(function () { if (CHAT === c) { c.busy = false; renderChat(); focusChat(); } },
+    function (e) { if (CHAT === c) { c.busy = false; c.err = 'Could not load earlier chats (' + e.message + ').'; renderChat(); } });
+}
+function renderClinicChat() {
+  var el = document.getElementById('chat'), c = CHAT, s = STU[c.w];
+  var h = '<div class="ch-hd"><h2>' + TUTOR_ICON + '<span>AI tutor</span><button type="button" class="ch-x" data-act="chatclose" aria-label="Close the tutor">✕</button></h2>' +
+    '<div class="ch-sub"><b>Concept clinic</b> · ' + esc(c.cl.name) + ' · ' + esc(c.it.title) + '</div>' +
+    '<div class="ch-sub">An AI, not a person · ' + (IS_PARENT ? 'chats are on the Family page' : 'your parent can read these chats') + ' · deleted after 90 days</div>' +
+    '<details class="ch-q"><summary>The idea</summary>' + tutorText(c.it.idea) + '<p><b>Remember:</b> ' + esc(c.it.rule) + '</p></details></div>';
+  h += '<div class="ch-body" id="chatBody">';
+  if (!c.msgs.length && !c.busy) h += '<div class="ch-m tutor"><span class="who">Tutor</span><p>Hi ' + esc(s.name) + '. Ask me anything about <b>' + esc(c.it.title) + '</b>: why it works, another way to see it, or try an example and I\'ll check it.</p></div>' +
+    '<div class="ch-chips">' + CL_CHIPS.map(function (x) { return '<button type="button" data-act="chatchip" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+  c.msgs.forEach(function (m) { h += chatMsgHtml(m, s.name, false); });
+  if (c.busy) h += '<div class="ch-typing">' + (c.msgs.length ? 'The tutor is thinking…' : 'Loading…') + '</div>';
+  h += '</div>' + (c.err ? '<div class="ch-err" role="alert">' + esc(c.err) + '</div>' : '');
+  h += '<form data-form="chat" class="ch-form"><textarea id="chatIn" name="m" rows="2" maxlength="1200" aria-label="Message the tutor" placeholder="Ask about this idea, or try an example…"' + (c.busy ? ' disabled' : '') + '>' + esc(c.draft) + '</textarea>' +
+    '<button class="pf-btn" type="submit"' + (c.busy ? ' disabled' : '') + '>Send</button></form>';
+  h += '<div class="ch-ft"><span>' + (c.usage ? c.usage.today + ' of ' + c.usage.limit + ' messages today' : 'Enter sends · Shift+Enter for a new line') + '</span>' +
+    (c.threadId && !c.busy ? '<button type="button" class="sc-qlink" data-act="chatnew">New chat</button>' : '') + '</div>';
+  el.innerHTML = h; el.hidden = false;
+  var b = document.getElementById('chatBody'); if (b) b.scrollTop = b.scrollHeight;
+}
+// After a clinic question is answered: what comes next, from the progress just reloaded.
+function clinicNextHtml(c) {
+  var cl = clinicById(c.w, c.clinic.id), L = STU[c.w] && CLINL[STU[c.w].id];
+  if (!L || L.loading) return '<p class="pf-note">Updating your progress…</p>';
+  if (!cl) return '';
+  if (cl.state === 'wait') return '<p class="cl-next">That\'s the practice done for now. The check opens on <b>' + esc(fmt(cl.due)) + '</b>.</p><div class="sc-form sc-pqnext"><button class="pf-btn ghost" data-act="clback">Back to the clinic</button>' + (c.src ? '<button class="sc-tutor" data-act="pracask">' + TUTOR_ICON + 'Ask the tutor about this</button>' : '') + '</div>';
+  if (cl.state === 'secure') return '<p class="cl-next ok">' + esc(cl.name) + ' is secured. Well done.</p><div class="sc-form sc-pqnext"><button class="pf-btn ghost" data-act="clback">Back to the clinic</button></div>';
+  return '<p class="cl-next">' + esc(cl.state === 'check' ? 'The check is next: one question a week on.' : clStateText(cl) + '. The next one ' + (c.attempt && c.attempt.marks >= c.attempt.max ? 'is a little harder.' : 'is on the same idea.')) + '</p>' +
+    '<div class="sc-form sc-pqnext"><button class="pf-btn" data-act="pracmore"' + (c.busy ? ' disabled' : '') + '>' + (c.busy ? 'Writing…' : cl.state === 'check' ? 'Take the check' : 'Next question') + '</button>' +
+    (c.src ? '<button class="sc-tutor" data-act="pracask">' + TUTOR_ICON + 'Ask the tutor about this</button>' : '') + '</div>' + (c.busy ? '<div class="ch-typing">Writing the next question and checking its answer…</div>' : '');
 }
 
 /* ---------- Exam readiness: the likely mark in each May exam, day by day ----------
@@ -6520,7 +6774,7 @@ function todayGo(w, k) {
   if (k === 'cards') { setNF({ u: 'all', k: 'all', t: 'all' }); ntStart(cardsTask().target || 10); return setTab('notes', true); }
   if (k === 'redo') { var q = redoQueue(w)[0]; if (q) { TODAYQ[w] = qid(q); delete TODAYQ[w + ':show']; } R.today(); var el = document.querySelector('.td-redo'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (k === 'focus') { tmSet({ w: w, subj: focusSubject(w), total: focusTarget(w) * 60, start: Date.now(), pausedAt: null, pausedFor: 0 }); R.today(); var tm = document.querySelector('.td-timer'); if (tm && tm.scrollIntoView) tm.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-  var to = { potd: 'potd', mock: 'mock', read: 'reading', road: 'roadmap', sat: 'sat', brain: 'puzzles', satm: 'satm', psatm: 'psatm' }[k];
+  var to = { clinic: 'clinic', potd: 'potd', mock: 'mock', read: 'reading', road: 'roadmap', sat: 'sat', brain: 'puzzles', satm: 'satm', psatm: 'psatm' }[k];
   if (to) { setTab(to, true); window.scrollTo(0, 0); }
 }
 /* ---------- SAT maths (MK) and PSAT maths (ZK): unlimited SAT-style questions, and timed 22-question modules ----------
@@ -7017,6 +7271,11 @@ app.addEventListener('click', function (ev) {
   if (a === 'pracnew') return openPractice(b.getAttribute('data-k'));
   if (a === 'pracclose') return closePractice();
   if (a === 'pracmore') return PRAC && pracMake(PRAC);
+  if (a === 'clnew') return clinicNew('a', v);
+  if (a === 'clq') return openClinicQuestion('a', b.getAttribute('data-k'));
+  if (a === 'clask') return openClinicChat('a', b.getAttribute('data-k'));
+  if (a === 'clall') { KEEP['cltop:' + v] = !KEEP['cltop:' + v]; R.clinic(); return; }
+  if (a === 'clback') { closePractice(); if (R.clinic) { setTab('clinic', true); window.scrollTo(0, 0); } return; }
   if (a === 'pracask') return openPracticeChat();
   if (a === 'chatnew') return CHAT && openChat(CHAT.id, true);
   if (a === 'chatchip') return sendChat(v);

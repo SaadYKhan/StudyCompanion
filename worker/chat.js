@@ -15,6 +15,7 @@
 import { forTutor as photoForTutor } from "./photos.js";
 import { itemFor as mcqItem, imagesForTutor as mcqImages } from "./mcq.js";
 import { forTutor as practiceForTutor, figureText } from "./practice.js";
+import { forTutor as clinicForTutor, tutorSystem as clinicSystem } from "./clinic.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -312,7 +313,7 @@ export async function send(env, who, request, now = Date.now()) {
   if (!message || message.length > MAX_MESSAGE) return json({ error: "bad_message", max: MAX_MESSAGE }, 400);
 
   // Which child, and which question, essay or puzzle (or none: a general chat).
-  let thread = null, s = null, qRow = null, essay = null, puzzle = null, general = false, mine = null, prac = null;
+  let thread = null, s = null, qRow = null, essay = null, puzzle = null, general = false, mine = null, prac = null, clin = null;
   if (body.threadId) {
     thread = await env.DB.prepare("SELECT * FROM chat_threads WHERE id = ?").bind(String(body.threadId)).first();
     s = thread && who.byId[thread.student_id];
@@ -320,6 +321,7 @@ export async function send(env, who, request, now = Date.now()) {
     if (thread.context_kind === "general") general = true;
     else if (thread.context_kind === "essay") essay = await loadEssay(env, s.id, thread.context_ref);
     else if (thread.context_kind === "practice") { prac = await practiceForTutor(env, thread.student_id, thread.context_ref); if (!prac) return json({ error: "question_not_found" }, 404); }
+    else if (thread.context_kind === "clinic") { clin = await clinicForTutor(env, thread.student_id, thread.context_ref); if (!clin) return json({ error: "question_not_found" }, 404); }
     else if (thread.context_kind === "mine") { try { mine = JSON.parse(thread.context_json || "null"); } catch { mine = null; } if (!mine) return json({ error: "question_not_found" }, 404); }
     else if (thread.context_kind === "puzzle") { try { puzzle = JSON.parse(thread.context_json || "null"); } catch { puzzle = null; } if (puzzle && body.puzzleDone) puzzle.done = true; if (!puzzle) return json({ error: "bad_puzzle" }, 400); }
     else qRow = await env.DB.prepare("SELECT * FROM question_results WHERE id = ?").bind(thread.context_ref).first();
@@ -333,11 +335,12 @@ export async function send(env, who, request, now = Date.now()) {
     else if (body.puzzle) { puzzle = readPuzzle(body.puzzle); if (!puzzle) return json({ error: "bad_puzzle" }, 400); }
     else if (body.mine) mine = await loadMine(env, s.id, body.mine);
     else if (body.practice) prac = await practiceForTutor(env, s.id, body.practice);
+    else if (body.clinic) { clin = await clinicForTutor(env, s.id, body.clinic); if (!clin) return json({ error: "question_not_found" }, 404); }
     else qRow = await env.DB.prepare(
       `SELECT r.* FROM question_results r JOIN papers p ON p.id = r.paper_id WHERE p.student_id = ? AND p.code = ? AND r.question = ?`)
       .bind(s.id, String(body.paper || ""), String(body.q || "")).first();
   }
-  if (!qRow && !mine && !prac && !essay && !puzzle && !general) return json({ error: body.essay || (thread && thread.context_kind === "essay") ? "essay_not_found" : "question_not_found" }, 404);
+  if (!qRow && !mine && !prac && !clin && !essay && !puzzle && !general) return json({ error: body.essay || (thread && thread.context_kind === "essay") ? "essay_not_found" : "question_not_found" }, 404);
   if (!canChat(s)) return json({ error: "read_only" }, 403);
   if (!env.ANTHROPIC_API_KEY) return json({ error: "chat_not_configured" }, 503);
 
@@ -377,12 +380,12 @@ export async function send(env, who, request, now = Date.now()) {
   const ensureThread = async () => {
     if (thread) return thread;
     const id = "thr_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
-    const kind = general ? "general" : puzzle ? "puzzle" : essay ? "essay" : mine ? "mine" : prac ? "practice" : "question";
+    const kind = general ? "general" : puzzle ? "puzzle" : essay ? "essay" : mine ? "mine" : prac ? "practice" : clin ? "clinic" : "question";
     const first = message.replace(/\s+/g, " ");
     await env.DB.prepare(`INSERT INTO chat_threads (id, student_id, started_by, context_kind, context_ref, title, context_json) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, s.id, who.user.id, kind, general ? null : puzzle ? puzzle.ref : essay ? essay.id : mine ? "mine:" + mine.key : prac ? prac.id : qRow.id,
+      .bind(id, s.id, who.user.id, kind, general ? null : puzzle ? puzzle.ref : essay ? essay.id : mine ? "mine:" + mine.key : prac ? prac.id : clin ? clin.ref : qRow.id,
         general ? `Ask · ${first.length > 60 ? first.slice(0, 58) + "…" : first}` : puzzle ? `Puzzle · ${puzzle.title}` : essay ? `Essay · ${String(essay.title || "draft").slice(0, 60)}`
-          : mine ? `${mine.paperLabel || "Added question"} · ${mine.q}` : prac ? `Practice · ${String(prac.q.stem || "").replace(/\s+/g, " ").slice(0, 50)}…` : `${paper.label || paper.code} · ${qRow.question}`,
+          : mine ? `${mine.paperLabel || "Added question"} · ${mine.q}` : clin ? `Concept clinic · ${String(clin.name).slice(0, 40)} · ${String(clin.item.title).slice(0, 50)}` : prac ? `Practice · ${String(prac.q.stem || "").replace(/\s+/g, " ").slice(0, 50)}…` : `${paper.label || paper.code} · ${qRow.question}`,
         puzzle ? JSON.stringify(puzzle) : mine ? JSON.stringify(mine) : null).run();
     thread = { id, student_id: s.id };
     return thread;
@@ -439,7 +442,7 @@ export async function send(env, who, request, now = Date.now()) {
     const model = puzzle ? m.puzzle : m.tutor;
     const res = await claude(env, {
       model, ...(puzzle ? PUZZLE_OPTS : TUTOR_OPTS),
-      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : mine ? mineSystem({ mine, student, topic, photo: !!photo }) : prac ? practiceSystem({ prac, student, topic }) : tutorSystem({ q: qRow, paper, student, topic, photo: !!photo, exact: bank && bankImgs.length ? bank.text : null }), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : mine ? mineSystem({ mine, student, topic, photo: !!photo }) : prac ? practiceSystem({ prac, student, topic }) : clin ? clinicSystem({ clin, student }) : tutorSystem({ q: qRow, paper, student, topic, photo: !!photo, exact: bank && bankImgs.length ? bank.text : null }), cache_control: { type: "ephemeral" } }],
       messages: turns,
     });
     reply = (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
