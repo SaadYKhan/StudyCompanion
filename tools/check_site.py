@@ -652,6 +652,8 @@ try:
                 pg.keyboard.press('Space'); pg.wait_for_timeout(120)
                 if not pg.locator('#ntA').count():
                     fails.append('key notes: Space did not show the answer')
+                if pg.inner_text('#ntQ') not in ('Where to write the answer.', 'Accuracy in S1.') and not re.search(r'Pearson specification WST01: point \d\.\d', pg.inner_text('#ntA')):
+                    fails.append('key notes: the answer should show the Pearson specification points the card is about: ' + pg.inner_text('#ntA')[-120:])
                 first = pg.inner_text('#ntQ')
                 pg.keyboard.press('1'); pg.wait_for_timeout(120)
                 seen_again = False

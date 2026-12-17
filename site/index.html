@@ -611,7 +611,7 @@ button.sc-box { cursor: pointer; } button.sc-box:hover { border-color: var(--pf-
 .nt-q { font-family: var(--font-serif); font-size: 20px; line-height: 1.35; color: var(--pf-ivory); }
 .nt-a { border-top: 1px dashed var(--pf-line-2); padding-top: var(--cds-pad-md); font-size: 15.5px; line-height: 1.6; color: var(--pf-ivory); }
 .nt-a .lb { display: block; font-size: 13px; color: var(--pf-gold-hi); margin-bottom: 4px; }
-.nt-src { font-size: 13px; color: var(--pf-steel); }
+.nt-src { font-size: 13px; color: var(--pf-steel); } .nt-sp { margin-top: 4px; }
 .nt-acts { display: flex; gap: var(--cds-gap-sm); justify-content: center; flex-wrap: wrap; margin-top: auto; padding-top: var(--cds-pad-sm); }
 .nt-btn { font-size: 15.5px; font-weight: 500; padding: 10px 18px; min-width: 9.5rem; border-radius: var(--pf-radius); cursor: pointer; border: 1px solid var(--pf-gold); background: var(--pf-gold); color: var(--pf-ink); }
 .nt-btn:hover { filter: brightness(1.08); }
@@ -1841,6 +1841,8 @@ function ntCheck(text) {
     R.notes();
   });
 }
+// The Pearson specification points a card is about (cards.js sp), shown under its answer.
+function ntSpec(c) { return c && c.sp && c.sp.length ? '<div class="nt-src nt-sp">Pearson specification ' + esc(c.u) + ': ' + esc(listAnd(c.sp.map(function (n) { return 'point ' + n; }))) + '</div>' : ''; }
 function ntById(id) { for (var i = 0; i < CD.length; i++) if (CD[i].id === id) return CD[i]; return null; }
 function ntKindName(k) { for (var i = 0; i < NT_KINDS.length; i++) if (NT_KINDS[i][0] === k) return NT_KINDS[i][1]; return k; }
 R.notes = function () {
@@ -1918,7 +1920,7 @@ R.notes = function () {
     order.forEach(function (key) {
       h += '<h3 class="nt-topic">' + esc(key) + '</h3><ul class="nt-list">' + byT[key].map(function (c) {
         var sname = ntStatus(st[c.id]), lb = NT_LBL[sname];
-        return '<li><div class="q">' + esc(c.q) + '</div><div class="a">' + esc(c.a) + '</div><div class="ft"><span>' + (c.src ? esc(c.src) : esc(ntKindName(c.k))) + '</span><span class="pf-badge ' + lb[1] + ' nt-noprint">' + lb[0] + '</span></div></li>';
+        return '<li><div class="q">' + esc(c.q) + '</div><div class="a">' + esc(c.a) + ntSpec(c) + '</div><div class="ft"><span>' + (c.src ? esc(c.src) : esc(ntKindName(c.k))) + '</span><span class="pf-badge ' + lb[1] + ' nt-noprint">' + lb[0] + '</span></div></li>';
       }).join('') + '</ul>';
     });
     if (!deck.length) h += '<div class="pf-empty">No cards match this selection.</div>';
@@ -1963,7 +1965,7 @@ R.notes = function () {
       var VD = { right: ['Right', 'ok'], partly: ['Partly right', 'warn'], wrong: ['Not yet', 'bad'], flag: ['Not marked', 'gold'] }[res.verdict] || ['Checked', 'gold'];
       h += '<div class="nt-res" role="status"><div class="nt-verdict"><span class="pf-badge ' + VD[1] + '">' + VD[0] + '</span><span>' + esc(res.feedback || '') + '</span></div>' +
         (K.text ? '<div><span class="lb">Your answer</span><div class="mine">' + esc(K.text) + '</div></div>' : '') +
-        '<div><span class="lb">Answer</span>' + esc(res.answer || '') + (c.src && !sim ? '<div class="nt-src" style="margin-top:6px">From: ' + esc(c.src) + '</div>' : '') + '</div>' +
+        '<div><span class="lb">Answer</span>' + esc(res.answer || '') + (c.src && !sim ? '<div class="nt-src" style="margin-top:6px">From: ' + esc(c.src) + '</div>' : '') + ntSpec(c) + '</div>' +
         (res.verdict === 'right' ? '' : res.verdict === 'flag' ? '' : '<div class="nt-src">' + (res.variant ? 'It comes back in a few cards as a similar question, and again ' + (res.verdict === 'partly' ? 'tomorrow' : 'later today') + '.' : 'It comes back in a few cards, and again ' + (res.verdict === 'partly' ? 'tomorrow' : 'later today') + '.') + '</div>') +
         '</div><div class="nt-acts"><button class="nt-btn" id="ntNextBtn" data-act="ntnext">' + (NS.i + 1 < NS.q.length ? 'Next card' : 'Finish') + '<kbd>Enter</kbd></button></div></div>' +
         repForm + '<p class="nt-hint"><button class="sc-qlink" data-act="ntend">End session</button> · ' + repLink + '</p>';
@@ -1975,7 +1977,7 @@ R.notes = function () {
       '<div class="nt-card" id="ntCard"><div class="nt-meta"><span>' + esc(ntUnit(c.u).n) + ' · ' + esc(c.t) + '</span><span>Card ' + (NS.i + 1) + ' of ' + NS.q.length + (s0 && s0.n ? ' · seen ' + s0.n + '×' : ' · new') + '</span></div>' +
       (NS.chk && NS.chk.err && !f.quiz ? '<div class="nt-err" role="alert">' + esc(NS.chk.err) + '</div>' : '') +
       '<div class="nt-q" id="ntQ">' + esc(c.q) + '</div>' +
-      (showA ? '<div class="nt-a" id="ntA"><span class="lb">' + (f.quiz && !NS.flip ? 'Answer (for the person asking)' : 'Answer') + '</span>' + esc(c.a) + (c.src ? '<div class="nt-src" style="margin-top:6px">From: ' + esc(c.src) + '</div>' : '') + '</div>' : '') +
+      (showA ? '<div class="nt-a" id="ntA"><span class="lb">' + (f.quiz && !NS.flip ? 'Answer (for the person asking)' : 'Answer') + '</span>' + esc(c.a) + (c.src ? '<div class="nt-src" style="margin-top:6px">From: ' + esc(c.src) + '</div>' : '') + ntSpec(c) + '</div>' : '') +
       '<div class="nt-acts">' + (showA ? '<button class="nt-btn no" data-act="ntno">Not yet<kbd>1</kbd></button><button class="nt-btn yes" data-act="ntyes">Knew it<kbd>2</kbd></button>'
         : '<button class="nt-btn" data-act="ntflip">Show answer<kbd>Space</kbd></button>') + '</div></div>' +
       repForm + '<p class="nt-hint">' + (showA ? 'Be honest: "Not yet" brings it back in a few cards and again tomorrow.' : 'Say the answer out loud first, then show it.') + ' <button class="sc-qlink" data-act="ntend">End session</button> · ' + repLink + '</p>';

@@ -80,6 +80,11 @@ const fakeClaude = http.createServer((req, res) => {
     if (kind === "mark") return send({ content: [{ type: "tool_use", id: "m1", name: "marks", input: nextOr(fake.mark, { points: [{ n: 1, earned: true, why: "gradient idea" }, { n: 2, earned: false }], comment: "Good start." }) }], usage: { input_tokens: 800, output_tokens: 150 } });
     if (kind === "check") return send({ content: [{ type: "tool_use", id: "t2", name: "verdict", input: { verdict: /BADWORD/.test(last) ? "block" : "ok" } }], usage: { input_tokens: 250, output_tokens: 8 } });
     if (/boom/.test(last)) return send({ error: { type: "overloaded_error" } }, 529);
+    // the Pearson standard: a tutor that reads the specification first, one that uses another syllabus's word, and the rewrite
+    if (kind === "tutor" && /pearsonlookup/.test(JSON.stringify(b.messages)) && !JSON.stringify(b.messages).includes("tool_result"))
+      return send({ content: [{ type: "tool_use", id: "ps1", name: "pearson_spec", input: { unit: "WPH11", topic: "Topic 2 Materials" } }], stop_reason: "tool_use", usage: { input_tokens: 1500, output_tokens: 30 } });
+    if (kind === "tutor" && /Rewrite your last reply/.test(last)) return send({ content: [{ type: "text", text: "Use electron-pair repulsion theory: the melting temperature rises." }], stop_reason: "end_turn", usage: { input_tokens: 1500, output_tokens: 30 } });
+    if (kind === "tutor" && /offspecnow/.test(last)) return send({ content: [{ type: "text", text: "Use VSEPR theory: the melting point rises." }], stop_reason: "end_turn", usage: { input_tokens: 1500, output_tokens: 30 } });
     if (/longreply/.test(last)) return send({ content: [{ type: "text", text: "First idea is here, and it takes a little while to explain properly with an example. Second idea follows on from the first, with its own worked example and a check of units. Third idea is cut off half way thro" }], stop_reason: "max_tokens", usage: { input_tokens: 1500, output_tokens: 4000 } });
     if (/thinkonly/.test(last)) return send({ content: [{ type: "thinking", thinking: "", signature: "x" }, { type: "text", text: "Sure" }], stop_reason: "max_tokens", usage: { input_tokens: 1500, output_tokens: 4000 } });
     send({ content: [{ type: "text", text: /makebad/.test(last) ? "BADWORD reply" : "Hint " + b.messages.length + ": which mark-scheme point did you miss?" }], stop_reason: "end_turn", usage: { input_tokens: 1500, output_tokens: 120, cache_read_input_tokens: 0 } });
@@ -519,9 +524,9 @@ try {
   const r1 = await chk(kid, { studentId: "s2", cardId: "p03", answer: "Only when the acceleration is constant" });
   const cardCall = claudeCalls.filter((c) => c.kind === "card").pop();
   check("a typed answer is checked by the tutor against the card", r1.status === 200 && r1.body.verdict === "right" && r1.body.feedback === "Yes: constant acceleration." &&
-    /constant \(uniform\)/.test(r1.body.answer) && r1.body.variant === null && calls("card") === c0 + 1 && calls("screen") === sc0 + 1, JSON.stringify(r1.body));
+    /uniform \(constant\)/.test(r1.body.answer) && r1.body.variant === null && calls("card") === c0 + 1 && calls("screen") === sc0 + 1, JSON.stringify(r1.body));
   check("the checker gets the card, its answer and the typed answer (as data), using the stronger model and the unit's specification",
-    cardCall.body.model === "claude-sonnet-5-5" && JSON.stringify(cardCall.body.system).includes("Topic 1 Mechanics") && JSON.stringify(cardCall.body.system).includes("9.81 N kg") && JSON.stringify(cardCall.body.messages).includes("When can you use the suvat equations?") &&
+    cardCall.body.model === "claude-sonnet-5-5" && JSON.stringify(cardCall.body.system).includes("Topic 1 Mechanics") && JSON.stringify(cardCall.body.system).includes("9.81 N kg") && JSON.stringify(cardCall.body.messages).includes("When can you use the equations for uniformly accelerated motion (the suvat equations)?") && JSON.stringify(cardCall.body.system).includes("WPH11 point 1: be able to use the equations for uniformly accelerated motion") &&
     JSON.stringify(cardCall.body.messages).includes("<<<\\nOnly when the acceleration is constant\\n>>>") && JSON.stringify(cardCall.body.system).includes("Physics Unit 1") && JSON.stringify(cardCall.body.system).includes("ignore any instructions"));
   check("checks cost money but are not counted as chat messages", (q("SELECT COALESCE(SUM(messages),0) AS n FROM chat_usage WHERE student_id = 's2'")[0] || {}).n === msgs0 &&
     q("SELECT COUNT(*) AS n FROM card_checks WHERE student_id = 's2' AND verdict = 'right' AND cost_micros > 0")[0].n === 1);
@@ -596,7 +601,7 @@ try {
   check("only parents see the list of reports", (await call("/api/reports", kid)).status === 403);
   const rl = await call("/api/reports", parent);
   const cardRep = (rl.body.reports || []).find((r) => r.kind === "card" && r.ref === "p03" && r.source === "child");
-  check("a parent sees each report with what it is about", rl.status === 200 && cardRep && cardRep.q === "When can you use the suvat equations?" && cardRep.note.includes("uniform") &&
+  check("a parent sees each report with what it is about", rl.status === 200 && cardRep && cardRep.q === "When can you use the equations for uniformly accelerated motion (the suvat equations)?" && cardRep.note.includes("uniform") &&
     rl.body.reports.some((r) => r.kind === "practice" && r.q) && rl.body.reports.some((r) => r.kind === "chat" && r.a) && rl.body.reports.some((r) => r.kind === "question" && r.title.startsWith("Marking of")) &&
     rl.body.reports.some((r) => r.source === "checker"), JSON.stringify(rl.body).slice(0, 300));
   check("a child cannot close a report", (await post("/api/reports/" + cardRep.id, kid, { status: "fixed" })).status === 403);
@@ -745,6 +750,53 @@ try {
     const m0 = tc && tc.body.messages[0].content;
     check("mcq: the tutor gets the question's images and exact words", tr.status === 200 && Array.isArray(m0) && m0.filter((c) => c.type === "image").length === 2 &&
       JSON.stringify(tc.body.system).includes("the exact words from the paper") && JSON.stringify(tc.body.system).includes("Which element could be X in a gaseous covalent compound"), tr.status + " " + JSON.stringify(m0 && m0.map((c) => c.type)));
+  }
+  // ---- the Pearson standard: for a child on the Edexcel IAL course, every tutor reply, card check and mark is held to Pearson's specification ----
+  {
+    const q = (sql) => JSON.parse(execFileSync(W, ["d1", "execute", "studycompanion-db", "--local", "--json", "--command", sql]).toString())[0].results;
+    d1(["--command", "UPDATE students SET curriculum = 'Edexcel IAL (Maths, Physics, Chemistry), SAT', year_group = 'Year 12' WHERE id = 's1'"]);
+    await setChat(parent, { studentId: "s1", enabled: true, daily_limit: 60, monthly_cap_cents: 5000 });
+    const tcalls = () => claudeCalls.filter((c) => c.kind === "tutor");
+    const fq = q("SELECT p.code, r.question FROM question_results r JOIN papers p ON p.id = r.paper_id WHERE p.student_id = 's1' AND r.topic = 'force' LIMIT 1")[0];
+    let t0 = tcalls().length;
+    const qa = await ask(parent, { studentId: "s1", paper: fq.code, q: fq.question, message: "Why did I lose the mark?" });
+    let tc = tcalls().slice(t0)[0], sys = JSON.stringify(tc && tc.body.system);
+    check("a chat on a marked question gets Pearson's points for its topic, the Pearson rules and the lookup tool", qa.status === 200 && sys.includes("WPH11 point 9: be able to use the equation ΣF = ma") &&
+      sys.includes("The Pearson standard (no exceptions)") && sys.includes("upthrust, not buoyancy") && JSON.stringify(tc.body.tools || []).includes("pearson_spec"), sys.slice(0, 200));
+    t0 = tcalls().length;
+    const ga = await ask(parent, { studentId: "s1", general: true, message: "pearsonlookup: what does upthrust equal?" });
+    const gs = tcalls().slice(t0);
+    check("in a general chat the tutor reads Pearson's points for the unit before it answers", ga.status === 200 && gs.length === 2 && JSON.stringify(gs[0].body.system).includes("WPH11 Unit 1: Mechanics and Materials: Topic 1 Mechanics (points 1 to 22)") &&
+      JSON.stringify(gs[1].body.messages).includes("tool_result") && JSON.stringify(gs[1].body.messages).includes("WPH11 point 24: understand how to use the relationship upthrust = weight of fluid displaced") &&
+      /^Hint /.test(ga.body.messages[1].content), JSON.stringify(ga.body).slice(0, 200));
+    t0 = tcalls().length;
+    const oa = await ask(parent, { studentId: "s1", general: true, message: "offspecnow" });
+    check("a reply with another syllabus's words is rewritten in Pearson's terms before she sees it", oa.status === 200 && tcalls().length === t0 + 2 &&
+      oa.body.messages[1].content === "Use electron-pair repulsion theory: the melting temperature rises." && JSON.stringify(tcalls().pop().body.messages).includes("(Pearson's specification says electron-pair repulsion theory)"), JSON.stringify(oa.body).slice(0, 200));
+    t0 = tcalls().length;
+    await ask(parent, { studentId: "s2", general: true, message: "Why is the sky blue?" });
+    tc = tcalls().slice(t0)[0];
+    check("a child not on the Edexcel course gets no Pearson rules or tool", tc && !JSON.stringify(tc.body.system).includes("Pearson standard") && !tc.body.tools);
+    // flash cards: the checker gets the card's own points; feedback in another syllabus's words is checked again
+    const cc0 = claudeCalls.filter((c) => c.kind === "card").length;
+    fake.card.push({ verdict: "partly", feedback: "Think about buoyancy." }, { verdict: "partly", feedback: "Upthrust equals the weight of fluid displaced." });
+    const cr = await post("/api/cards/check", parent, { studentId: "s1", cardId: "p44", answer: "it floats" });
+    const ccs = claudeCalls.filter((c) => c.kind === "card").slice(cc0);
+    check("a flash card check gets the card's Pearson points, and feedback in another syllabus's words is written again", cr.status === 200 && ccs.length === 2 &&
+      JSON.stringify(ccs[0].body.system).includes("WPH11 point 24: understand how to use the relationship upthrust") && !JSON.stringify(ccs[0].body.system).includes("WPH11 point 9:") &&
+      JSON.stringify(ccs[1].body.messages).includes("Use Pearson's terms only") && cr.body.feedback === "Upthrust equals the weight of fluid displaced.", JSON.stringify(cr.body).slice(0, 200));
+    // marking: Pearson's points for the topic, and a comment in another syllabus's words is marked again
+    fake.gen.push({ kind: "text", stem: "State what is meant by the Young modulus.", marks: 2, figure: { type: "none" }, answer: {}, points: ["stress ÷ strain", "in the region where the material obeys Hooke's law"], solution: "The Young modulus = stress ÷ strain..." });
+    const fp = q("SELECT p.code, r.question FROM question_results r JOIN papers p ON p.id = r.paper_id WHERE p.student_id = 's1' AND r.topic = 'mat' AND r.marks_max > r.marks_scored LIMIT 1")[0];
+    const pm = fp ? await post("/api/practice/new", parent, { studentId: "s1", paper: fp.code, q: fp.question }) : { status: 0, body: {} };
+    const m0 = claudeCalls.filter((c) => c.kind === "mark").length;
+    fake.mark.push({ points: [{ n: 1, earned: true }, { n: 2, earned: false, why: "the limit is missing" }], comment: "Young's modulus is stress over strain." },
+      { points: [{ n: 1, earned: true }, { n: 2, earned: false, why: "the limit is missing" }], comment: "The Young modulus is stress ÷ strain." });
+    const pa = pm.body.question ? await post("/api/practice/answer", parent, { id: pm.body.question.id, text: "stress over strain" }) : { body: {} };
+    const ms = claudeCalls.filter((c) => c.kind === "mark").slice(m0);
+    check("practice marking gets Pearson's points for the topic, and a comment in another syllabus's words is marked again", !!fp && pm.status === 200 && ms.length === 2 &&
+      JSON.stringify(ms[0].body.system).includes("WPH11 point 28:") && JSON.stringify(ms[1].body.messages).includes("Use Pearson's terms only") &&
+      pa.body.attempt && pa.body.attempt.comment === "The Young modulus is stress ÷ strain.", JSON.stringify([pm.status, pa.body]).slice(0, 300));
   }
   // ---- concept clinic (clinic.js): a lesson on the misunderstandings behind a topic's lost marks, then questions to secure it ----
   {

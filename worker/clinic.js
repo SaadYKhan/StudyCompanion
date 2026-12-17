@@ -366,7 +366,7 @@ How you teach
 
 ${STYLE}
 
-${standards(st)}
+${standards(st, { unit: c.unit, topic: c.topic, subject: c.subject })}
 
 ${BOUNDS}
 
@@ -379,10 +379,5 @@ Its solution: ${it.example && it.example.solution}
 Rule to remember: ${it.rule}
 
 The questions it came from
-${c.qs.map((q) => `${q.label} · Question ${q.question} (${q.marks_scored} out of ${q.marks_max} marks)\nQuestion: ${q.prompt || "(not recorded)"}\nTheir answer: ${q.answer || "(not recorded)"}\nCorrect answer / mark scheme: ${q.correct || "(not recorded)"}`).join("\n\n") || "(none recorded)"}${c.unit && specText(c.unit, c.topic) ? `
-
-Pearson's specification
-Keep to the specification's own terms, definitions, symbols and equation forms in everything you say; never a term from another syllabus.
-${specText(c.unit, c.topic)}
-${CONVENTIONS[c.subject] || ""}` : ""}`;
+${c.qs.map((q) => `${q.label} · Question ${q.question} (${q.marks_scored} out of ${q.marks_max} marks)\nQuestion: ${q.prompt || "(not recorded)"}\nTheir answer: ${q.answer || "(not recorded)"}\nCorrect answer / mark scheme: ${q.correct || "(not recorded)"}`).join("\n\n") || "(none recorded)"}`;
 }

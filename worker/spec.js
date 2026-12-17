@@ -25,6 +25,10 @@ export const UNIT_SPEC = {
     "Probability: Venn and tree diagrams, mutually exclusive and independent events, conditional probability.", "Correlation and regression: the product moment correlation coefficient, the least squares regression line, coding.",
     "Discrete random variables: probability and cumulative distribution functions, E(X), Var(X), E(aX + b) and Var(aX + b), the discrete uniform distribution.",
     "The Normal distribution: standardising, using the tables, finding an unknown mean or standard deviation."] },
+  WMA12: { subject: "Maths", name: "Pure Mathematics P2", outline: ["Proof.", "Algebra and functions.", "Coordinate geometry in the (x, y) plane.", "Sequences and series.", "Exponentials and logarithms.", "Trigonometry.", "Differentiation.", "Integration."] },
+  WME01: { subject: "Maths", name: "Mechanics M1", outline: ["Mathematical models in mechanics.", "Vectors in mechanics.", "Kinematics of a particle moving in a straight line.", "Dynamics of a particle moving in a straight line or plane.", "Statics of a particle.", "Moments."] },
+  WPH13: { subject: "Physics", name: "Unit 3: Practical Skills in Physics I", outline: ["Planning, implementation and measurements, and processing results, for the practical work of Units 1 and 2."] },
+  WCH13: { subject: "Chemistry", name: "Unit 3: Practical Skills in Chemistry I", outline: ["Practical skills and techniques from Units 1 and 2, including the eight core practicals."] },
   WMA11: { subject: "Maths", name: "Pure Mathematics P1", outline: ["Algebra and functions.", "Coordinate geometry in the (x, y) plane.", "Trigonometry.", "Differentiation.", "Integration."] },
 };
 
@@ -75,10 +79,9 @@ export const OFF_SPEC = {
 };
 export function offSpec(subject, text) {
   const t = String(text || "");
-  return (OFF_SPEC[subject] || []).filter(([re]) => re.test(t)).map(([re, use]) => `"${(t.match(re) || [""])[0]}" (Pearson's specification says ${use})`);
+  const list = subject ? OFF_SPEC[subject] || [] : Object.values(OFF_SPEC).flat();   // no subject: a chat that could be about any of them
+  return list.filter(([re]) => re.test(t)).map(([re, use]) => `"${(t.match(re) || [""])[0]}" (Pearson's specification says ${use})`);
 }
-const offSpecText = (subject) => (OFF_SPEC[subject] || []).length
-  ? `\nPearson's terms, not other syllabuses': ${OFF_SPEC[subject].map(([, use, not]) => `${use}, not ${not}`).join("; ")}.` : "";
 
 export const specFor = (unit) => UNIT_SPEC[unit] || null;
 // The point numbers that belong to a topic (or every point of the unit when the topic has none listed).
@@ -91,15 +94,67 @@ export function pointsFor(unit, topic) {
 export const unitPoints = (unit) => (SPEC_POINTS[unit] ? SPEC_POINTS[unit].topics.flatMap((t) => t.points.map((p) => p[0])) : []);
 // What the tutor is told the course covers: with a topic, its specification points in Pearson's words (the rest of
 // the unit by topic name only); without one, every point of the unit; or the outline where the points are not held.
-export function specText(unit, topic) {
+// pts: explicit point numbers (a flash card's sp) in place of the topic's.
+export function specText(unit, topic, pts) {
   const u = UNIT_SPEC[unit], sp = SPEC_POINTS[unit];
   if (!sp) return u ? `${u.name} (${unit}) covers only:\n${u.outline.map((t) => "- " + t).join("\n")}` : "";
   const name = u ? u.name : unit, text = {};
   sp.topics.forEach((t) => t.points.forEach((p) => { text[p[0]] = p[1]; }));
-  const mine = topic && (TOPIC_POINTS[unit] || {})[topic] ? pointsFor(unit, topic) : null;
+  const mine = Array.isArray(pts) ? pts.filter((n) => text[n]) : topic && (TOPIC_POINTS[unit] || {})[topic] ? pointsFor(unit, topic) : null;
   const head = `Pearson's specification for ${name} (${unit}), in Pearson's own words. Teach and test exactly these ideas, in these terms and with these equations, and nothing beyond the unit.`;
   const body = mine
-    ? `The specification points for this topic:\n${mine.map((n) => `- ${unit} point ${n}: ${text[n]}`).join("\n")}\nThe unit's topics: ${sp.topics.map((t) => t.name).join("; ")}.`
+    ? `${mine.length ? `The specification points for this:\n${mine.map((n) => `- ${unit} point ${n}: ${text[n]}`).join("\n")}\n` : ""}The unit's topics: ${sp.topics.map((t) => t.name).join("; ")}.`
     : sp.topics.map((t) => `${t.name}\n${t.points.map((p) => `- ${unit} point ${p[0]}: ${p[1]}`).join("\n")}`).join("\n");
-  return `${head}\n${body}${sp.notes ? "\n" + sp.notes : ""}${offSpecText(u ? u.subject : "")}`;
+  return `${head}\n${body}${sp.notes ? "\n" + sp.notes : ""}\n\n${pearsonRules(u ? u.subject : "")}`;
 }
+
+/* ---------- the Pearson standard, for everything the tutor writes for a student on the Edexcel IAL course ---------- */
+const DEF_EXAMPLE = {
+  Physics: `"momentum is defined as p = mv", "upthrust = weight of fluid displaced"`,
+  Chemistry: `"metallic bonding is the strong electrostatic attraction between metal ions and the delocalised electrons", "an orbital is a region within an atom that can hold up to two electrons with opposite spins"`,
+  Maths: `"P(A ∩ B) = P(A) P(B | A)", "Var(aX + b) = a² Var(X)"`,
+};
+// The rules every piece of tutor writing for an IAL student follows (lessons, practice questions, marking, flash card
+// checks, chats). subject: "Physics" | "Chemistry" | "Maths", or empty for a chat that could be about any of them.
+export function pearsonRules(subject) {
+  const subs = subject && OFF_SPEC[subject] ? [subject] : ["Physics", "Chemistry", "Maths"];
+  const terms = subs.flatMap((s) => (OFF_SPEC[s] || []).map(([, use, not]) => `${use}, not ${not}`));
+  return `The Pearson standard (no exceptions)
+- Everything you write for Physics, Chemistry and Maths must be exactly as Pearson Edexcel International Advanced Level has it: the specification (its points are given in Pearson's own words), Pearson's mark schemes, and Pearson's formula sheets, data booklet and Mathematical Formulae and Statistical Tables booklet. Every definition, concept, term, symbol, unit, equation form, convention and method must be Pearson's, so that nothing differs from how their teachers, Pearson's textbooks and the examiners put it.
+- Where a specification point states a definition or an equation (for example ${subs.map((s) => DEF_EXAMPLE[s]).join(", ")}), use it in exactly those words and that form.
+- Never use another exam board's, textbook's or website's term, definition, notation or method where Pearson has its own.${terms.length ? ` In particular: ${terms.join("; ")}.` : ""}
+- Set out methods, explanations and answers the way Pearson mark schemes award the marks: the steps in order, the key words examiners credit, a unit on every final value, and significant figures that match the data.
+- Keep to the specification. If something is beyond it, say plainly that it is not on the Pearson specification before saying anything about it.
+- If you are not completely sure that something is exactly how Pearson puts it, say so plainly; never guess.`;
+}
+// The units held in Pearson's words, with their topics and point numbers: for a chat that could be about any of them.
+export function specIndex() {
+  return Object.entries(SPEC_POINTS).map(([u, d]) => `- ${u} ${UNIT_SPEC[u] ? UNIT_SPEC[u].name : ""}: ` +
+    d.topics.map((t) => `${t.name} (${t.points.length > 1 ? `points ${t.points[0][0]} to ${t.points[t.points.length - 1][0]}` : `point ${t.points[0][0]}`})`).join("; ")).join("\n");
+}
+// A tool the chat tutor uses to read Pearson's points before it explains anything on one of these units.
+export const SPEC_TOOL = { name: "pearson_spec", description: "Read Pearson's specification points, in Pearson's own words, for one unit or one topic of it. Use it before you explain, define or set anything on that unit.",
+  input_schema: { type: "object", properties: {
+    unit: { type: "string", enum: Object.keys(SPEC_POINTS), description: "The unit code." },
+    topic: { type: "string", description: "The topic's name exactly as in the list, or leave it out for every point of the unit." } }, required: ["unit"] } };
+export function specLookup(input) {
+  const u = String((input && input.unit) || ""), sp = SPEC_POINTS[u];
+  if (!sp) return `No such unit. The units are: ${Object.keys(SPEC_POINTS).join(", ")}.`;
+  const want = String((input && input.topic) || "").trim().toLowerCase();
+  const ts = want ? sp.topics.filter((t) => t.name.toLowerCase() === want || t.name.toLowerCase().includes(want) || want.includes(t.name.toLowerCase())) : sp.topics;
+  const pick = ts.length ? ts : sp.topics;
+  const subj = UNIT_SPEC[u] ? UNIT_SPEC[u].subject : "";
+  return `${UNIT_SPEC[u] ? UNIT_SPEC[u].name : u} (${u}), Pearson's own words:\n` +
+    pick.map((t) => `${t.name}\n${t.points.map((p) => `- ${u} point ${p[0]}: ${p[1]}`).join("\n")}`).join("\n") + (sp.notes ? "\n" + sp.notes : "") +
+    (subj && CONVENTIONS[subj] ? `\nConventions\n${CONVENTIONS[subj]}` : "");
+}
+// Every point of a subject's units, for work whose unit is not known (a question she added from a school paper).
+export function subjectSpec(subject) {
+  const units = Object.keys(SPEC_POINTS).filter((u) => UNIT_SPEC[u] && UNIT_SPEC[u].subject === subject);
+  if (!units.length) return "";
+  return `Pearson's specification for her ${subject} units, in Pearson's own words. The question is on one of these units: teach and test exactly these ideas, in these terms and with these equations.\n` +
+    units.map((u) => `${UNIT_SPEC[u].name} (${u})\n` + SPEC_POINTS[u].topics.map((t) => `${t.name}\n${t.points.map((p) => `- ${u} point ${p[0]}: ${p[1]}`).join("\n")}`).join("\n") +
+      (SPEC_POINTS[u].notes ? "\n" + SPEC_POINTS[u].notes : "")).join("\n\n") + `\n\n${pearsonRules(subject)}`;
+}
+// The unit a question-log topic belongs to (its first unit), for a question with no paper behind it.
+export const topicUnit = (topic) => Object.keys(TOPIC_POINTS).find((u) => topic && TOPIC_POINTS[u][topic]) || null;

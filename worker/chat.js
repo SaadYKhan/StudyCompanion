@@ -16,6 +16,8 @@ import { forTutor as photoForTutor } from "./photos.js";
 import { itemFor as mcqItem, imagesForTutor as mcqImages } from "./mcq.js";
 import { forTutor as practiceForTutor, figureText } from "./practice.js";
 import { forTutor as clinicForTutor, tutorSystem as clinicSystem } from "./clinic.js";
+import { specText, pearsonRules, specIndex, SPEC_TOOL, specLookup, offSpec } from "./spec.js";
+import { SPEC_POINTS } from "./specdata.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -105,7 +107,9 @@ export const STYLE = `How you write
 - Be warm, patient and encouraging, never sarcastic.`;
 // The syllabus the tutor teaches to. For a student on the Edexcel IAL course, Pearson's specification and mark
 // schemes are the standard for every definition, equation and method; SAT and PSAT follow the College Board.
-export function standards(student) {
+// ref: what the chat is about, when known ({ unit, topic, subject }), so the tutor gets Pearson's points for it.
+export const isIal = (student) => /edexcel/i.test(String((student && student.curriculum) || ""));
+export function standards(student, ref) {
   const cur = String((student && student.curriculum) || "");
   const ial = /edexcel/i.test(cur), sat = /\b(P?SAT)\b/.test(cur);
   return `Accuracy and syllabus (this matters more than anything else here)
@@ -116,7 +120,18 @@ ${ial ? `- For Physics, Chemistry and Maths, teach exactly to the Pearson Edexce
 - Practical uncertainties the Pearson way: ± half the resolution for one reading, half the range for repeated readings, percentage uncertainty = uncertainty ÷ value × 100%; a value from two readings (a titre) adds both uncertainties; in Physics, combining uncertainties is Unit 6, not Unit 3.
 ` : ""}${sat ? `- For SAT and PSAT, follow the College Board's digital SAT: its content domains, its notation and reference sheet, and its question style.
 ` : ""}- Never guess. If you are not certain that a definition, equation, value or mark-scheme point is exactly right${ial ? " for Edexcel IAL" : ""}, say plainly that you are not sure and suggest checking the specification or a mark scheme. Getting something wrong confidently is far worse than saying "I'm not sure".
-- Check your working before you send it: every number, unit and sign.`;
+- Check your working before you send it: every number, unit and sign.${ial ? `
+
+${pearsonContext(ref)}` : ""}`;
+}
+// For an IAL chat: Pearson's points for the unit and topic it is about; otherwise the rules, the list of units, and the
+// pearson_spec tool to read a unit's points before teaching anything on it.
+function pearsonContext(ref) {
+  if (ref && ref.unit && SPEC_POINTS[ref.unit]) return `${specText(ref.unit, ref.topic)}\nFor anything on another unit, read its points first with the pearson_spec tool.\n${specIndex()}`;
+  return `${pearsonRules(ref && ref.subject)}
+
+Pearson's specification, unit by unit, held in Pearson's own words. Before you explain, define, work or set anything on one of these units, read its points with the pearson_spec tool (unless they are already in this conversation), and teach exactly to them:
+${specIndex()}`;
 }
 export const BOUNDS = `Boundaries
 - They can ask you about anything they want to learn: any subject, and any general-knowledge question about the world. Answer it fully, even if it has nothing to do with what this chat started from; afterwards you can offer to come back to it.
@@ -139,7 +154,7 @@ How you help
 
 ${STYLE}
 
-${standards(ctx.student)}
+${standards(ctx.student, {})}
 
 ${BOUNDS}`.trim();
 }
@@ -217,7 +232,7 @@ How you teach
 
 ${STYLE}
 
-${standards(ctx.student)}
+${standards(ctx.student, ctx.ref)}
 
 ${BOUNDS}
 
@@ -255,7 +270,7 @@ function mineSystem(ctx) {
   const base = tutorSystem({
     q: { question: m.q, section: null, marks_scored: m.m, marks_max: m.x, prompt: m.pr || (ctx.photo ? "(in the photo with their first message)" : ""),
       answer: m.a, correct: m.c, mistake: "", fix: m.f, why: JSON.stringify(m.w || []) },
-    paper: { label: m.paperLabel, subject: m.subj }, student: ctx.student, topic: ctx.topic });
+    paper: { label: m.paperLabel, subject: m.subj }, student: ctx.student, topic: ctx.topic, ref: { subject: m.subj } });
   return base + `
 
 About this question
@@ -275,7 +290,7 @@ function practiceSystem(ctx) {
       answer: theirs, correct: `${a.display ? a.display + ". " : ""}Marking points: ${(a.points || []).join("; ")}. Worked solution: ${a.solution}`,
       mistake: at ? (at.comment || "") : "", fix: "", why: "[]" },
     paper: { label: "A practice question written for them by the site, similar to one they lost marks on", subject: p.subject || "" },
-    student: ctx.student, topic: ctx.topic });
+    student: ctx.student, topic: ctx.topic, ref: { unit: p.unit, topic: p.topic, subject: p.subject } });
 }
 
 // If a reply hits the length ceiling, end it at the last full sentence rather than mid-word.
@@ -440,17 +455,39 @@ export async function send(env, who, request, now = Date.now()) {
   let reply, tutorUse, tutorMicros;
   try {
     const model = puzzle ? m.puzzle : m.tutor;
-    const res = await claude(env, {
-      model, ...(puzzle ? PUZZLE_OPTS : TUTOR_OPTS),
-      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : mine ? mineSystem({ mine, student, topic, photo: !!photo }) : prac ? practiceSystem({ prac, student, topic }) : clin ? clinicSystem({ clin, student }) : tutorSystem({ q: qRow, paper, student, topic, photo: !!photo, exact: bank && bankImgs.length ? bank.text : null }), cache_control: { type: "ephemeral" } }],
-      messages: turns,
-    });
+    // A student on the Edexcel IAL course: the tutor can read Pearson's points for any unit (pearson_spec), and a reply
+    // that uses another syllabus's word for something Pearson names its own way is rewritten in Pearson's terms.
+    const ial = isIal(student) && !puzzle && !essay;
+    const ref = qRow ? { unit: paper && paper.unit, topic: qRow.topic, subject: paper && paper.subject } : null;
+    const req = { model, ...(puzzle ? PUZZLE_OPTS : TUTOR_OPTS),
+      system: [{ type: "text", text: general ? generalSystem({ student }) : puzzle ? puzzleSystem({ puzzle, student }) : essay ? essaySystem({ essay, student }) : mine ? mineSystem({ mine, student, topic, photo: !!photo }) : prac ? practiceSystem({ prac, student, topic }) : clin ? clinicSystem({ clin, student }) : tutorSystem({ q: qRow, paper, student, topic, ref, photo: !!photo, exact: bank && bankImgs.length ? bank.text : null }), cache_control: { type: "ephemeral" } }],
+      ...(ial ? { tools: [SPEC_TOOL] } : {}) };
+    let msgs = turns, res = null;
+    tutorUse = { input_tokens: 0, output_tokens: 0 }; tutorMicros = 0;
+    const add = (r) => { const u = r.usage || {}; tutorUse.input_tokens += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); tutorUse.output_tokens += u.output_tokens || 0; tutorMicros += cost(model, u); };
+    for (let k = 0; k < 3; k++) {
+      res = await claude(env, { ...req, messages: msgs, ...(ial ? { tool_choice: { type: k === 2 ? "none" : "auto" } } : {}) });
+      add(res);
+      const uses = (res.content || []).filter((c) => c.type === "tool_use");
+      if (!ial || res.stop_reason !== "tool_use" || !uses.length) break;
+      msgs = msgs.concat([{ role: "assistant", content: res.content },
+        { role: "user", content: uses.map((u) => ({ type: "tool_result", tool_use_id: u.id, content: u.name === SPEC_TOOL.name ? specLookup(u.input) : "Unknown tool." })) }]);
+    }
     reply = (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
-    tutorUse = res.usage || {};
-    tutorMicros = cost(model, tutorUse);
     // Ran out of room: keep a reply that has real content (ended at a full sentence); otherwise say so and let them retry,
     // rather than showing a cut-off stub (which the check then blocked).
     if (res.stop_reason === "max_tokens") reply = reply.length >= 200 ? trimToSentence(reply) : "";
+    const subj = (ref && ref.subject) || (prac && prac.subject) || (clin && clin.subject) || (mine && mine.subj) || "";
+    const off = ial && reply ? offSpec(subj || null, reply) : [];
+    if (off.length) {
+      const fix = await claude(env, { ...req, messages: msgs.concat([{ role: "assistant", content: reply },
+        { role: "user", content: `Rewrite your last reply exactly as it was, changing only these words, which are not Pearson's: ${off.join("; ")}. Use Pearson's term each time, adjusting the grammar around it if needed. Reply with the rewritten reply only, nothing else.` }]),
+        ...(ial ? { tool_choice: { type: "none" } } : {}) });
+      add(fix);
+      const fixed = (fix.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
+      if (fixed && fix.stop_reason !== "max_tokens") reply = fixed;
+      console.log("tutor reply rewritten in Pearson's terms", JSON.stringify(off));
+    }
     if (!reply) throw new Error("empty reply (" + (res.stop_reason || "?") + ")");
   } catch (e) {
     console.error("tutor failed", e.message);

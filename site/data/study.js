@@ -90,7 +90,7 @@ window.STUDY = {
     juneBounds: [ { s: "June 2023", a: 58, b: 51, c: 44 }, { s: "June 2024", a: 57, b: 51, c: 45 }, { s: "June 2025", a: 64, b: 56, c: 48 }, { s: "June 2026", a: 59, b: 52, c: 45 } ],
     chemCats: [
       { cat: "Quantitative chemistry and formulae", items: [ [ "Jan 2024 Q20 · Moles, titration and bonding", 20, 22 ], [ "Jan 2024 Q21 · Empirical and molecular formula", 9, 9 ], [ "Jan 2025 Q23 · Isotopes and atomic structure", 7, 8 ], [ "Jan 2025 Q24 · Ideal gas equation and alkene formulae", 9, 11 ] ] },
-      { cat: "Structure, bonding and shapes", items: [ [ "Jan 2025 Q26 · Dot-and-cross and VSEPR shapes", 9, 15 ], [ "Jan 2025 Q22 · Atomic orbitals and energy levels", 1, 4 ] ] },
+      { cat: "Structure, bonding and shapes", items: [ [ "Jan 2025 Q26 · Dot-and-cross diagrams and shapes (electron-pair repulsion)", 9, 15 ], [ "Jan 2025 Q22 · Atomic orbitals and energy levels", 1, 4 ] ] },
       { cat: "Organic chemistry", items: [ [ "Jan 2024 Q18 · Alkenes and isomerism", 2, 10 ], [ "Jan 2024 Q19 · Halogenoalkanes and mechanisms", 6, 13 ], [ "Jan 2025 Q21 · Chloroalkenes and polymers", 6, 11 ], [ "Jan 2025 Q25 · Free-radical substitution and electrophilic addition", 8, 11 ] ] },
       { cat: "Section A multiple choice", items: [ [ "Jan 2024 Q1–20", 10, 20 ], [ "Jan 2025 Q1–20", 7, 20 ] ] },
       { cat: "Left blank", items: [ [ "Jan 2024 Q22 · Ideal gas calculation", 0, 6 ] ] }
@@ -98,7 +98,7 @@ window.STUDY = {
     priorities: [
       { sev: "high", t: "Section A multiple choice", d: "10/20 in Jan 2024, then 7/20 in Jan 2025: a quarter of the paper.", r: "15 timed questions a day. Moving from 7 to 15 is worth 8 marks, about 10% of the paper." },
       { sev: "high", t: "Organic chemistry: isomerism and mechanisms", d: "22/45 across four questions (49%), with isomerism weakest at 2/10. The latest question, 8/11, shows it is improving.", r: "Curly-arrow mechanisms from memory daily; structural and E/Z isomer drills. Reaching 75% here adds about 6 marks a paper." },
-      { sev: "med", t: "Shapes and atomic orbitals", d: "VSEPR shapes 9/15; orbitals and energy levels 1/4.", r: "Learn the shape, angle and lone-pair table; s, p and d sub-shell filling and its link to ionisation energy." },
+      { sev: "med", t: "Shapes and atomic orbitals", d: "Shapes by electron-pair repulsion 9/15; orbitals and energy levels 1/4.", r: "Learn the shape, angle and lone-pair table; s, p and d sub-shell filling and its link to ionisation energy." },
       { sev: "med", t: "Leaving questions blank", d: "Jan 2024 Q22 (6 marks) was left blank, yet the same skill scored well a year later.", r: "Always write the equation and the first step: method marks are given without the final answer." },
       { sev: "med", t: "Physics: see the Physics card", d: "The June 2021 Physics paper re-marks to 40/80, so Physics needs as much time as Chemistry before the December review.", r: "Work through the Physics priorities alongside these." }
     ],
@@ -115,7 +115,7 @@ window.STUDY = {
         { q: "Section A (Q1–10)", topic: "Multiple choice", tutor: 4, max: 10, why: "Q3 and Q9: the review's answer key was wrong; Pearson's answers are C and D" },
         { q: "Q11", topic: "Momentum and collisions", tutor: 6, max: 6, why: "(c) her answer 2.16 × 10⁶ J; correct 6.5 × 10⁴ J. Part (c) is worth 2, not the 6 listed" },
         { q: "Q12", topic: "Trolley on a ramp", tutor: 3, max: 7, why: "(b) using a = 9.81 m s⁻² on a slope meets no marking point" },
-        { q: "Q13", topic: "Submarine buoyancy", tutor: 9, max: 9, why: "(b)(ii) 88 800 kg; correct 1.17 × 10⁵ kg pumped out" },
+        { q: "Q13", topic: "Submarine: upthrust and weight", tutor: 9, max: 9, why: "(b)(ii) 88 800 kg; correct 1.17 × 10⁵ kg pumped out" },
         { q: "Q14", topic: "Ski jump projectile, braking", tutor: 8, max: 8, why: "(a) her distance 31.9 m; correct 32.7 m" },
         { q: "Q15", topic: "Rocket launch (6-marker)", tutor: 2, max: 6, why: "Energy changes and gravity are not on Pearson's list of points" },
         { q: "Q16", topic: "Dragster moments, force", tutor: 5, max: 7, why: "(b) used the weight in N as the mass; correct 6.77 × 10⁴ N" },
@@ -124,7 +124,7 @@ window.STUDY = {
       ],
       // Raw boundaries for WPH11 (out of 80). The June 2021 boundaries were not found.
       bounds: [ { s: "June 2022", a: 43, b: 38, c: 33, d: 28, e: 23, src: "Pearson" }, { s: "Oct 2023", a: 53, b: 47, c: 42, d: 37, src: "Pearson" }, { s: "Oct 2024", a: 61, b: 54, c: 47, d: 40, e: 34, src: "Pearson" }, { s: "Oct 2025", a: 59, b: 52, c: 46, d: 40, src: "Pearson" }, { s: "June 2026", a: 60, b: 53, c: 46, d: 39, src: "as reported" } ],
-      strengths: [ "Single-formula calculations: stress, strain, moments, momentum, F = ma (October 2024: Q12, Q13(a), Q18(a) all full marks)", "Multiple choice up from 2/10 to 5–6/10", "Stokes' law conditions and drag 6πηrv (full marks on all three papers)", "Stress–strain graphs and Young modulus (October 2024 Q18(c)(i))", "Buoyancy and upthrust calculations (June 2021 Q13: 8/9)" ],
+      strengths: [ "Single-formula calculations: stress, strain, moments, momentum, F = ma (October 2024: Q12, Q13(a), Q18(a) all full marks)", "Multiple choice up from 2/10 to 5–6/10", "Stokes' law conditions and drag 6πηrv (full marks on all three papers)", "Stress–strain graphs and Young modulus (October 2024 Q18(c)(i))", "Upthrust calculations (June 2021 Q13: 8/9)" ],
       priorities: [
         { sev: "high", t: "Finish every part: about 14 marks a paper", d: "October 2024: Q15(b)(ii) (5) and Q19(b)(i) (2) blank; Q16(b)(ii) stopped two lines from the answer; Q18(b) gave the extension, not the length asked for. June 2022: Q16(a) blank. June 2021: 12 marks blank or stopped early.", r: "Write the next line of every part, and check the final answer is what the question asked for. End every 'deduce' with the comparison and yes or no." },
         { sev: "high", t: "Forces and Newton's laws in explanations", d: "October 2024: added opposite forces (Q15(a)), a resultant force on a floating object (Q16(b)(i)), drag on a stationary object (Q16(a)), and third-law pairs (Q4). 6-markers: 0/6, 0/6, 2/6.", r: "Opposite forces subtract; floating means balanced; a third-law pair is the same type of force on the other object. 6-markers: forces, which is bigger, resultant, acceleration, what changes." },
@@ -312,7 +312,7 @@ window.STUDY = {
         hours: { Chemistry: 4, Physics: 4, Maths: 2, SAT: 0.5 },
         focus: [ "Chemistry Section A: 15 timed multiple-choice questions a day from past papers, one minute each; write one line on why each wrong answer was wrong.",
                  "Organic chemistry: draw one mechanism from memory each day (free-radical substitution, electrophilic addition) and practise structural and E/Z isomers.",
-                 "Shapes and orbitals: learn the VSEPR table with lone pairs and bond angles, and s/p/d orbital filling.",
+                 "Shapes and orbitals: learn the electron-pair repulsion shapes, with lone pairs and bond angles,, and s/p/d orbital filling.",
                  "Never leave a question blank: write the formula and the first step; method marks add up.",
                  "Physics: 10 Unit 1 multiple-choice questions a day with a reason for each option, and redo every lost question from the June 2021 paper (Question log) before the December review.",
                  "Maths: S1 is exam-ready, so keep it warm with one paper a fortnight and get a P1 paper marked next.",

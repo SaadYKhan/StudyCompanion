@@ -1,8 +1,9 @@
 // Pearson's own wording: the numbered points of the Pearson Edexcel International Advanced Subsidiary/Advanced Level
 // specifications (first teaching 2018): Physics Issue 3 (July 2021), Chemistry Issue 1 (September 2017), Mathematics
 // Issue 3 (April 2019). Taken from the specification PDFs on qualifications.pearson.com on 16 Dec 2026; only symbols
-// lost in extracting the text were restored (subscripts, superscripts, fractions). For the tutor's prompts and checks
-// only: never shown on the site. Units not listed here fall back to the outline in spec.js.
+// lost in extracting the text were restored (subscripts, superscripts, fractions). Maths points carry the specification's
+// guidance column after "Guidance:". The practical units (WPH13, WCH13) list the skills the specification assesses, by
+// section. For the tutor's prompts and checks only: never shown on the site.
 // Generated once from the PDFs; edit by hand only to correct a transcription.
 
 export const SPEC_POINTS = {
@@ -1144,5 +1145,378 @@ export const SPEC_POINTS = {
    }
   ],
   "notes": "Formulae students must know (not in the booklet Mathematical Formulae and Statistical Tables): mean x̄ = Σx/n or Σfx/Σf; standard deviation = √(variance); interquartile range IQR = Q₃ − Q₁; P(A′) = 1 − P(A); for independent events P(B | A) = P(B), P(A | B) = P(A), P(A ∩ B) = P(A) P(B); E(aX + b) = aE(X) + b; Var(aX + b) = a² Var(X); F(x₀) = P(X ≤ x₀) = Σ p(x) over x ≤ x₀; Z = (X − μ)/σ where X ~ N(μ, σ²). Everything else is in the booklet."
+ },
+ "WMA11": {
+  "topics": [
+   {
+    "name": "1 Algebra and functions",
+    "points": [
+     [
+      "1.1",
+      "Laws of indices for all rational exponents. Guidance: aᵐ × aⁿ = aᵐ⁺ⁿ, aᵐ ÷ aⁿ = aᵐ⁻ⁿ, (aᵐ)ⁿ = aᵐⁿ. The equivalence of a^(m/n) and ⁿ√(aᵐ) should be known."
+     ],
+     [
+      "1.2",
+      "Use and manipulation of surds. Guidance: Students should be able to rationalise denominators."
+     ],
+     [
+      "1.3",
+      "Quadratic functions and their graphs."
+     ],
+     [
+      "1.4",
+      "The discriminant of a quadratic function. Guidance: Need to know and to use b² − 4ac > 0, b² − 4ac = 0 and b² − 4ac < 0."
+     ],
+     [
+      "1.5",
+      "Completing the square. Solution of quadratic equations. Guidance: Solution of quadratic equations by factorisation, use of the formula, use of a calculator and completing the square. ax² + bx + c = a(x + b/2a)² + (c − b²/4a)."
+     ],
+     [
+      "1.6",
+      "Solve simultaneous equations; analytical solution by substitution."
+     ],
+     [
+      "1.7",
+      "Interpret linear and quadratic inequalities graphically. Guidance: For example, ax + b > cx + d, px² + qx + r ≥ 0, px² + qx + r < ax + b. Interpreting the third inequality as the range of x for which the curve y = px² + qx + r is below the line with equation y = ax + b. Including inequalities with brackets and fractions. These would be reducible to linear or quadratic inequalities, e.g. a/x < b becomes ax < bx², x ≠ 0."
+     ],
+     [
+      "1.8",
+      "Represent linear and quadratic inequalities graphically. Guidance: Represent linear and quadratic inequalities such as y > x + r and y > ax² + bx + c graphically. Shading and use of dotted and solid line convention is required."
+     ],
+     [
+      "1.9",
+      "Solutions of linear and quadratic inequalities. Guidance: For example, solving ax + b > cx + d, px² + qx + r ≥ 0, px² + qx + r < ax + b."
+     ],
+     [
+      "1.10",
+      "Algebraic manipulation of polynomials, including expanding brackets and collecting like terms, factorisation. Guidance: Students should be able to use brackets. Factorisation of polynomials of degree n, n ≤ 3, e.g. x³ + 4x² + 3x. The notation f(x) may be used."
+     ],
+     [
+      "1.11",
+      "Graphs of functions; sketching curves defined by simple equations. Geometrical interpretation of algebraic solution of equations. Use of intersection points of graphs of functions to solve equations. Guidance: Functions to include simple cubic functions and the reciprocal functions y = k/x and y = k/x² with x ≠ 0. Knowledge of the term asymptote is expected. Also, trigonometric graphs."
+     ],
+     [
+      "1.12",
+      "Knowledge of the effect of simple transformations on the graph of y = f(x) as represented by y = af(x), y = f(x) + a, y = f(x + a), y = f(ax). Guidance: Students should be able to apply one of these transformations to any of the above functions (quadratics, cubics, reciprocals, sine, cosine, and tangent) and sketch the resulting graphs. Given the graph of any function y = f(x), students should be able to sketch the graph resulting from one of these transformations."
+     ]
+    ]
+   },
+   {
+    "name": "2 Coordinate geometry in the (x, y) plane",
+    "points": [
+     [
+      "2.1",
+      "Equation of a straight line, including the forms y − y₁ = m(x − x₁) and ax + by + c = 0. Guidance: To include (i) the equation of a line through two given points (ii) the equation of a line parallel (or perpendicular) to a given line through a given point. For example, the line perpendicular to the line 3x + 4y = 18 through the point (2, 3) has equation y − 3 = (4/3)(x − 2)."
+     ],
+     [
+      "2.2",
+      "Conditions for two straight lines to be parallel or perpendicular to each other."
+     ]
+    ]
+   },
+   {
+    "name": "3 Trigonometry",
+    "points": [
+     [
+      "3.1",
+      "The sine and cosine rules, and the area of a triangle in the form ½ab sin C. Guidance: Including the ambiguous case of the sine rule."
+     ],
+     [
+      "3.2",
+      "Radian measure, including use for arc length and area of sector. Guidance: Use of the formulae s = rθ and A = ½r²θ."
+     ],
+     [
+      "3.3",
+      "Sine, cosine and tangent functions. Their graphs, symmetries and periodicity. Guidance: Knowledge of graphs of curves with equations such as y = 3 sin x, y = sin(x + π/6), y = sin 2x is expected."
+     ]
+    ]
+   },
+   {
+    "name": "4 Differentiation",
+    "points": [
+     [
+      "4.1",
+      "The derivative of f(x) as the gradient of the tangent to the graph of y = f(x) at a point; the gradient of the tangent as a limit; interpretation as a rate of change; second order derivatives. Guidance: For example, knowledge that dy/dx is the rate of change of y with respect to x. Knowledge of the chain rule is not required. The notation f′(x) and f′′(x) may be used."
+     ],
+     [
+      "4.2",
+      "Differentiation of xⁿ, and related sums, differences and constant multiples. Guidance: The ability to differentiate expressions such as (2x + 5)(x − 1) and (x² + 5x − 3)/(3√x) is expected."
+     ],
+     [
+      "4.3",
+      "Applications of differentiation to gradients, tangents and normals. Guidance: Use of differentiation to find equations of tangents and normals at specific points on a curve."
+     ]
+    ]
+   },
+   {
+    "name": "5 Integration",
+    "points": [
+     [
+      "5.1",
+      "Indefinite integration as the reverse of differentiation. Guidance: Students should know that a constant of integration is required."
+     ],
+     [
+      "5.2",
+      "Integration of xⁿ and related sums, differences and constant multiples. Guidance: (Excluding n = −1 and related sums, differences and multiples). For example, the ability to integrate expressions such as ½x² − 3x^(−½) and (x + 2)²/√x is expected. Given f′(x) and a point on the curve, students should be able to find an equation of the curve in the form y = f(x)."
+     ]
+    ]
+   }
+  ],
+  "notes": "Formulae students must know (not in the booklet Mathematical Formulae and Statistical Tables): ax² + bx + c = 0 has roots x = (−b ± √(b² − 4ac))/2a; in the triangle ABC, a/sin A = b/sin B = c/sin C; area = ½ab sin C; arc length = rθ; area of sector = ½r²θ; if f(x) = xⁿ then f′(x) = nxⁿ⁻¹; ∫ xⁿ dx = xⁿ⁺¹/(n + 1) + c, n ≠ −1."
+ },
+ "WMA12": {
+  "topics": [
+   {
+    "name": "1 Proof",
+    "points": [
+     [
+      "1.1",
+      "Understand and use the structure of mathematical proof, proceeding from given assumptions through a series of logical steps to a conclusion; use methods of proof stated below:"
+     ],
+     [
+      "1.2",
+      "Proof by exhaustion. Guidance: This involves trying all the options. Suppose x and y are odd integers less than 7. Prove that their sum is divisible by 2."
+     ],
+     [
+      "1.3",
+      "Disproof by counter example. Guidance: Disproof by counter example – show that the statement “n² − n + 1 is a prime number for all values of n” is untrue."
+     ]
+    ]
+   },
+   {
+    "name": "2 Algebra and functions",
+    "points": [
+     [
+      "2.1",
+      "Simple algebraic division; use of the Factor Theorem and the Remainder Theorem. Guidance: Only division by (ax + b) or (ax – b) will be required, e.g. students should know that if f(x) = 0 when x = b/a, then (ax – b) is a factor of f(x). Students may be required to factorise cubic expressions such as x³ + 3x² − 4 and 6x³ + 11x² − x − 6. Students should be familiar with the terms ‘quotient’ and ‘remainder’ and be able to determine the remainder when the polynomial f(x) is divided by (ax + b)."
+     ]
+    ]
+   },
+   {
+    "name": "3 Coordinate geometry in the (x, y) plane",
+    "points": [
+     [
+      "3.1",
+      "Coordinate geometry of the circle using the equation of a circle in the form (x − a)² + (y − b)² = r² and including use of the following circle properties: (i) the angle in a semicircle is a right angle; (ii) the perpendicular from the centre to a chord bisects the chord; (iii) the perpendicularity of radius and tangent. Guidance: Students should be able to find the radius and the coordinates of the centre of the circle, given the equation of the circle and vice versa."
+     ]
+    ]
+   },
+   {
+    "name": "4 Sequences and series",
+    "points": [
+     [
+      "4.1",
+      "Sequences, including those given by a formula for the nth term and those generated by a simple relation of the form xₙ₊₁ = f(xₙ)."
+     ],
+     [
+      "4.2",
+      "Understand and work with arithmetic sequences and series, including the formula for the nth term and the sum of a finite arithmetic series; the sum of the first n natural numbers. Guidance: The proof of the sum formula should be known. Understanding of Σ notation will be expected."
+     ],
+     [
+      "4.3",
+      "Increasing sequences, decreasing sequences and periodic sequences."
+     ],
+     [
+      "4.4",
+      "Understand and work with geometric sequences and series, including the formulae for the nth term and the sum of a finite geometric series; the sum to infinity of a convergent geometric series, including the use of |r| < 1. Guidance: For example, given the sum of a series students should be able to use logs to find the value of n. The proof of the sum formula for a finite series should be known. The sum to infinity may be expressed as S∞."
+     ],
+     [
+      "4.5",
+      "Binomial expansion of (a + bx)ⁿ for positive integer n. Guidance: The notations n!, (n r) and ⁿCᵣ may be used."
+     ]
+    ]
+   },
+   {
+    "name": "5 Exponentials and logarithms",
+    "points": [
+     [
+      "5.1",
+      "y = aˣ and its graph. Guidance: a > 0, a ≠ 1"
+     ],
+     [
+      "5.2",
+      "Laws of logarithms. Guidance: To include logₐ(xy) ≡ logₐ x + logₐ y, logₐ(x/y) ≡ logₐ x − logₐ y, logₐ(xᵏ) ≡ k logₐ x, logₐ(1/x) ≡ −logₐ x, logₐ a = 1 where a, x, y > 0, a ≠ 1."
+     ],
+     [
+      "5.3",
+      "The solution of equations of the form aˣ = b. Guidance: Students may use the change of base formula."
+     ]
+    ]
+   },
+   {
+    "name": "6 Trigonometry",
+    "points": [
+     [
+      "6.1",
+      "Knowledge and use of tan θ = sin θ/cos θ, and sin² θ + cos² θ = 1."
+     ],
+     [
+      "6.2",
+      "Solution of simple trigonometric equations in a given interval. Guidance: Students should be able to solve equations such as sin(x + π/2) = 3/4 for 0 < x < 2π, cos(x + 30°) = ½ for −180° < x < 180°, tan 2x = 1 for 90° < x < 270°, 6 cos² x + sin x − 5 = 0 for 0 ≤ x < 360°, sin²(x + π/6) = ½ for −π ≤ x < π."
+     ]
+    ]
+   },
+   {
+    "name": "7 Differentiation",
+    "points": [
+     [
+      "7.1",
+      "Applications of differentiation to maxima and minima and stationary points, increasing and decreasing functions. Guidance: To include applications to curve sketching. Maxima and minima problems may be set in the context of a practical problem."
+     ]
+    ]
+   },
+   {
+    "name": "8 Integration",
+    "points": [
+     [
+      "8.1",
+      "Evaluation of definite integrals."
+     ],
+     [
+      "8.2",
+      "Interpretation of the definite integral as the area under a curve. Guidance: Students will be expected to be able to evaluate the area of a region bounded by a curve and given straight lines. For example, find the finite area bounded by the curve y = 6x − x² and the line y = 2x. ∫ x dy will not be required. Students will be expected to be able to evaluate the area of a region bounded by two curves."
+     ],
+     [
+      "8.3",
+      "Approximation of area under a curve using the trapezium rule. Guidance: For example, use the trapezium rule to approximate ∫₀¹ √(2x + 1) dx using four strips. Use of increasing number of trapezia to improve accuracy and an estimate of the error may be required."
+     ]
+    ]
+   }
+  ],
+  "notes": "Assumes P1 and its formulae. Formulae students must know: logₐ x + logₐ y ≡ logₐ(xy); logₐ x − logₐ y ≡ logₐ(x/y); k logₐ x ≡ logₐ(xᵏ); sin² A + cos² A ≡ 1; tan θ ≡ sin θ/cos θ; area under a curve = ∫ₐᵇ y dx (y ≥ 0)."
+ },
+ "WME01": {
+  "topics": [
+   {
+    "name": "1 Mathematical models in mechanics",
+    "points": [
+     [
+      "1.1",
+      "The basic ideas of mathematical modelling as applied in Mechanics. Guidance: Students should be familiar with the terms: particle, lamina, rigid body, rod (light, uniform, non-uniform), inextensible string, smooth and rough surface, light smooth pulley, bead, wire, peg. Students should be familiar with the assumptions made in using these models."
+     ]
+    ]
+   },
+   {
+    "name": "2 Vectors in mechanics",
+    "points": [
+     [
+      "2.1",
+      "Magnitude and direction of a vector. Resultant of vectors may also be required. Guidance: Students may be required to resolve a vector into two components or use a vector diagram. Questions may be set involving the unit vectors i and j."
+     ],
+     [
+      "2.2",
+      "Application of vectors to displacements, velocities, accelerations and forces in a plane. Guidance: Use of velocity = change of displacement ÷ time in the case of constant velocity, and of acceleration = change of velocity ÷ time in the case of constant acceleration, will be required."
+     ]
+    ]
+   },
+   {
+    "name": "3 Kinematics of a particle moving in a straight line",
+    "points": [
+     [
+      "3.1",
+      "Motion in a straight line with constant acceleration. Guidance: Graphical solutions may be required, including displacement-time, velocity-time, speed-time and acceleration-time graphs. Knowledge and use of formulae for constant acceleration will be required."
+     ]
+    ]
+   },
+   {
+    "name": "4 Dynamics of a particle moving in a straight line or plane",
+    "points": [
+     [
+      "4.1",
+      "The concept of a force. Newton’s laws of motion. Guidance: Simple problems involving constant acceleration in scalar form or as a vector of the form ai + bj."
+     ],
+     [
+      "4.2",
+      "Simple applications including the motion of two connected particles. Guidance: Problems may include (i) the motion of two connected particles moving in a straight line or under gravity when the forces on each particle are constant; problems involving smooth fixed pulleys and/or pegs may be set (ii) motion under a force which changes from one fixed value to another, e.g. a particle hitting the ground (iii) motion directly up or down a smooth or rough inclined plane."
+     ],
+     [
+      "4.3",
+      "Momentum and impulse. The impulse-momentum principle. The principle of conservation of momentum applied to two particles colliding directly. Guidance: Knowledge of Newton’s law of restitution is not required. Problems will be confined to those of a one-dimensional nature."
+     ],
+     [
+      "4.4",
+      "Coefficient of friction. Guidance: An understanding of F = μR when a particle is moving."
+     ]
+    ]
+   },
+   {
+    "name": "5 Statics of a particle",
+    "points": [
+     [
+      "5.1",
+      "Forces treated as vectors. Resolution of forces."
+     ],
+     [
+      "5.2",
+      "Equilibrium of a particle under coplanar forces. Weight, normal reaction, tension and thrust, friction. Guidance: Only simple cases of the application of the conditions for equilibrium to uncomplicated systems will be required."
+     ],
+     [
+      "5.3",
+      "Coefficient of friction. Guidance: An understanding of F ≤ μR in a situation of equilibrium."
+     ]
+    ]
+   },
+   {
+    "name": "6 Moments",
+    "points": [
+     [
+      "6.1",
+      "Moment of a force. Guidance: Simple problems involving coplanar parallel forces acting on a body and conditions for equilibrium in such situations."
+     ]
+    ]
+   }
+  ],
+  "notes": "Assumes P1 and P2 and vectors in two dimensions. Formulae students must know: momentum = mv; impulse = mv − mu; for constant acceleration: v = u + at, s = ut + ½at², s = vt − ½at², v² = u² + 2as, s = ½(u + v)t."
+ },
+ "WPH13": {
+  "topics": [
+   {
+    "name": "Unit 3 Practical Skills in Physics I",
+    "points": [
+     [
+      "3.3",
+      "Planning (an experiment set by Pearson, not carried out): identify the apparatus required; the range and resolution of measuring instruments including Vernier calipers (0.1mm) and micrometer screw gauge (0.01mm); discuss calibration of instruments, e.g. whether a meter reads zero before measurements are made; describe how to measure relevant variables using the most appropriate instrument and correct measuring techniques; identify and state how to control all other relevant variables to make it a fair test; discuss whether repeat readings are appropriate; identify health and safety issues and discuss how these may be dealt with; discuss how the data collected will be used; identify possible sources of uncertainty and/or systematic error and explain how these may be reduced or eliminated; comment on the implications of physics (e.g. benefits/risks) and on its context (e.g. social/environmental/historical)."
+     ],
+     [
+      "3.4",
+      "Implementation and measurements (details of an experiment carried out by an inexperienced student; results may be included): comment on the number of readings taken; comment on the range of measurements taken; comment on significant figures; check a reading that is inconsistent with other readings, e.g. a point that is not on the line of a graph – students may be shown a diagram of a micrometer that is being used to measure the diameter of a wire and be expected to write down the reading to the correct number of significant figures; comment on how the experiment may be improved, possibly by using additional apparatus (e.g. to reduce errors) – examples may include using a set square to determine whether a ruler is vertical to aid the measurement of the extension of a spring."
+     ],
+     [
+      "3.5",
+      "Processing results (results obtained by a more-experienced student): perform calculations, using the correct number of significant figures; plot results on a graph using an appropriate scale; use the correct units throughout; comment on the relationship obtained from the graph; determine the relationship between two variables or determine a constant with the aid of a graph, e.g. by determining the gradient using a large triangle; suggest realistic modifications to reduce errors; suggest realistic modifications to improve the experiment; discuss uncertainties, qualitatively and quantitatively; determine the percentage uncertainty in measurements for a single reading using half the resolution of the instrument and from multiple readings using the half range (students are not expected to compound percentage uncertainties)."
+     ]
+    ]
+   }
+  ],
+  "notes": "Practical skills developed through the practical work of Units 1 and 2, including Core Practicals 1 to 8. Uncertainties as in Appendix 10 of the specification."
+ },
+ "WCH13": {
+  "topics": [
+   {
+    "name": "Unit 3 Practical Skills in Chemistry I (covers the skills and techniques of the practical work in Units 1 and 2, including the eight core practicals, applied to new practical situations)",
+    "points": [
+     [
+      "A",
+      "Independent thinking in a practical context: solve problems set in a practical context; apply scientific knowledge to practical contexts."
+     ],
+     [
+      "B",
+      "Use and application of scientific methods and practices: identify and state how to control variables to improve experimental validity; present data in appropriate ways; evaluate results and draw conclusions; appreciate measurement uncertainties and errors; comment on the method for an experiment."
+     ],
+     [
+      "C",
+      "Numeracy and the application of mathematical concepts in a practical context: plot and interpret graphs; process and analyse data using appropriate mathematical skills; use appropriate numbers of significant figures based on the experimental data; consider the accuracy and precision of data."
+     ],
+     [
+      "D",
+      "Use of apparatus and equipment: recognise a range of laboratory apparatus and select appropriate apparatus for a particular scenario; understand how to use a range of apparatus and techniques appropriate to the knowledge and understanding included in this specification; consider the range and resolution of apparatus; identify health and safety issues and discuss how these may be dealt with."
+     ],
+     [
+      "E",
+      "Questions may require students to: recall and/or interpret observations relating to tests for ions and gases in Units 1 and 2; recall and/or interpret observations relating to tests for organic functional groups in Units 1 and 2; manipulate data and comment on experimental methods and techniques for a range of experiments involving measurements in Units 1 and 2, including molar mass calculations, titrations, thermochemical investigations and simple kinetics experiments; comment on experimental methods and techniques in the preparation of inorganic or organic compounds in Units 1 and 2."
+     ]
+    ]
+   }
+  ]
  }
 };
