@@ -16,7 +16,7 @@
 
 import { claude, cost, models, classify, SCREEN, NOTICE, settingsFor, usageFor, addUsage, dubaiNow, loadMine } from "./chat.js";
 import { forTutor as photoForTutor } from "./photos.js";
-import { specText, CONVENTIONS, COMMAND_WORDS, SAT_STYLE } from "./spec.js";
+import { specText, CONVENTIONS, COMMAND_WORDS, SAT_STYLE, offSpec } from "./spec.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -178,7 +178,7 @@ function genSystem(src, avoid, st = { kind: "pearson" }, cl = null) {
   const head = pearson
     ? `You write one practice question for a student revising for Pearson Edexcel International AS ${src.subject || ""}${unitName ? ` (${unitName})` : ""}.
 It must test the same idea and skill as a question they lost marks on, in a new situation with new numbers, and it must read exactly like a question from a real Pearson Edexcel IAL paper for this unit: the same kind of question, wording, data, units and marks. Everything in it (the physics, chemistry or maths, the answer, the marking points and the solution) must be correct and match the specification and Pearson's mark schemes; never use a definition, symbol or method from another exam board or a textbook where Pearson's differs. If you are not completely sure something is right for Edexcel IAL, choose a different question.
-${specText(src.unit) || "Stay within the unit the original question comes from."}
+${specText(src.unit, src.topicKey) || "Stay within the unit the original question comes from."}
 Conventions
 ${CONVENTIONS[src.subject] || CONVENTIONS.Physics}
 ${COMMAND_WORDS}`
@@ -292,7 +292,7 @@ Reject the question if any of these is true, even slightly:
 - A written answer: an examiner who did not see the marking points has answered it independently (below). Reject if that answer and the marking points disagree on the science, or if a correct, complete answer like it would not get full marks from these marking points.
 ${st.kind === "pearson" ? `- It goes outside the unit's specification, or uses a definition, symbol, convention or method that Pearson's specification and mark schemes do not use. Judge the specification only by the outline below: the original question is from this course, so what it tests, and close analogues of it, are in the specification.
 - It does not read like a question from a real Pearson Edexcel IAL paper for this unit, or its marking points are not how a Pearson mark scheme would award the marks.
-${specText(src.unit)}
+${specText(src.unit, src.topicKey)}
 Conventions
 ${CONVENTIONS[src.subject] || CONVENTIONS.Physics}
 ${COMMAND_WORDS}` : st.kind === "sat" ? `- It does not read like a real digital SAT or PSAT Math question.
@@ -387,6 +387,8 @@ export async function makeQuestion(env, who, s, src, cl, now) {
       const t = ((res.content || []).find((c) => c.type === "tool_use") || {}).input;
       const bad = checkShape(t);
       if (bad) { lastErr = "shape:" + bad; why.push(lastErr + (t && t.kind ? "/" + t.kind : "")); prev = { check: "it was incomplete (" + bad + ")" }; continue; }
+      const off = st.kind === "pearson" ? offSpec(src.subject, JSON.stringify(t)) : [];
+      if (off.length) { lastErr = "terms"; why.push("terms: " + clip(off.join("; "), 140)); prev = { t, problems: off.map((o) => `It uses ${o}: use Pearson's term.`) }; continue; }
       t.figure = cleanFigure(t.figure);
       const sv = await solve(env, t, m.tutor);
       micros += sv.micros;

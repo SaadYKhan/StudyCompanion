@@ -22,7 +22,7 @@
 // Costs count towards the tutor's monthly cap, like practice questions.
 
 import { claude, cost, models, settingsFor, usageFor, addUsage, dubaiNow, STYLE, standards, BOUNDS } from "./chat.js";
-import { specText, CONVENTIONS, COMMAND_WORDS } from "./spec.js";
+import { specText, CONVENTIONS, COMMAND_WORDS, offSpec, unitPoints } from "./spec.js";
 import { sourceFor, makeQuestion, publicQ, styleFor } from "./practice.js";
 
 const json = (data, status = 200) =>
@@ -35,9 +35,9 @@ export const CLINIC_DAILY = 4;   // new lessons a child can start a day
 export const ACTIVE_MAX = 3;     // topics in the clinic at once, not yet secured
 export const WAIT_DAYS = 7;      // from a misunderstanding's practice being done to its check
 const NEED = { 1: [3], 2: [2, 1], 3: [1, 1, 1] };   // full marks needed on each misunderstanding: three in all
-const LESSON_OPTS = { max_tokens: 12000, output_config: { effort: "medium" } };
-const LREVIEW_OPTS = { max_tokens: 5000, output_config: { effort: "medium" } };
-const TRIES = 2;                 // the lesson, and one revision against the examiner's problems
+const LESSON_OPTS = { max_tokens: 16000, output_config: { effort: "high" } };
+const LREVIEW_OPTS = { max_tokens: 8000, output_config: { effort: "high" } };
+const TRIES = 3;                 // the lesson, and up to two revisions against the examiner's problems
 
 export async function route(env, who, request, path, url, now = Date.now()) {
   const method = request.method;
@@ -133,8 +133,9 @@ const LESSON_TOOL = { name: "lesson", description: "Record the lesson.", input_s
     idea: { type: "string", description: "The right idea, taught: 80 to 220 words." },
     example: { type: "object", properties: { question: { type: "string" }, solution: { type: "string" } }, required: ["question", "solution"] },
     rule: { type: "string", description: "One sentence to remember." },
-    refs: { type: "array", items: { type: "string" }, description: "The ids, in square brackets in the list, of the questions this misunderstanding explains." } },
-    required: ["title", "pattern", "idea", "example", "rule", "refs"] } } }, required: ["summary", "items"] } };
+    refs: { type: "array", items: { type: "string" }, description: "The ids, in square brackets in the list, of the questions this misunderstanding explains." },
+    spec: { type: "array", items: { type: "string" }, description: "The numbers of the Pearson specification points this misunderstanding is about, from the list given (e.g. \"9\" or \"3.18\")." } },
+    required: ["title", "pattern", "idea", "example", "rule", "refs", "spec"] } } }, required: ["summary", "items"] } };
 const LREVIEW_TOOL = { name: "lesson_review", description: "Record the review.", input_schema: { type: "object", properties: {
   verdict: { type: "string", enum: ["accept", "reject"] },
   problems: { type: "array", items: { type: "string" }, description: "Every problem found; empty when accepted." } }, required: ["verdict", "problems"] } };
@@ -144,68 +145,86 @@ function course(subject, unit, st) {
     ? `Pearson Edexcel International AS ${subject}${unit ? ` (${unit})` : ""}`
     : `${subject} for a ${st.year} student${st.curriculum ? ` (${st.curriculum})` : ""}`;
 }
-function syllabus(subject, unit, st) {
-  return st.kind === "pearson" ? `${specText(unit) || ""}
+function syllabus(subject, unit, st, topic) {
+  return st.kind === "pearson" ? `${specText(unit, topic) || ""}
 Conventions
 ${CONVENTIONS[subject] || CONVENTIONS.Physics}
 ${COMMAND_WORDS}` : "Stay within what a student in this year is taught.";
 }
-function lessonSystem(subject, unit, name, st) {
+function lessonSystem(subject, unit, name, st, topic) {
+  const pearson = st.kind === "pearson";
   return `You are an expert teacher of ${course(subject, unit, st)}. A student has lost marks on the questions below, all on one topic: ${name}. Find the misunderstanding behind those lost marks and teach it, so that they get the idea right and can answer any question on it, not only these.
 
 What to write (with the lesson tool)
-- items: the misunderstandings behind the lost marks, at most three, the one costing most marks first. A misunderstanding is an idea the student has wrong or is missing (for example "treats the resultant force as zero whenever the object moves"), not a one-off slip: leave out arithmetic, misreading and blank answers unless they show an idea that is wrong. Group the questions that share one. Fewer is better: one clear misunderstanding beats three vague ones.
+- items: the misunderstandings behind the lost marks, at most three, the one costing most marks first. A misunderstanding is an idea the student has wrong or is missing (for example "treats the resultant force as zero whenever the object moves"), not a one-off slip: leave out arithmetic and misreading.
+- Evidence: name a misunderstanding only from answers that actually show it, and say what in those answers shows it. A blank or barely started answer shows only that they could not start: never build a misunderstanding on blank answers alone, and never claim a blank answer shows a particular wrong idea. Do not split one fault into two items, and do not use the same answer as evidence for two different faults unless it clearly shows both. refs lists only the questions whose answers show this misunderstanding.
 - For each one:
-  title: a few words naming the idea, e.g. "Resultant force and acceleration".
+  title: a few words naming the idea${pearson ? ", in the specification's own terms" : ""}, e.g. "Resultant force and acceleration".
   pattern: what their answers show they do, in one to three sentences, speaking to them ("you ..."). Only what the answers below show; never invent.
-  idea: the right idea, taught clearly at the level of the course in 80 to 220 words: the principle, why it is true, how to use it in a question, and how it differs from what they have been doing. Exactly as the specification and the mark schemes have it.
-  example: one worked example: a short new question (not one of theirs: a new situation and new numbers) with its marks, and its solution set out step by step the way a mark scheme gives the marks, ending with the answer and its unit.
+  idea: the right idea, taught clearly at the level of the course in 80 to 220 words: the principle, why it is true, how to use it in a question, and how it differs from what they have been doing.${pearson ? " Exactly as the specification points below and Pearson's mark schemes have it: Pearson's own terms, definitions, symbols and equation forms, and nothing beyond the specification." : ""}
+  example: one worked example: a short new question (not one of theirs: a new situation and new numbers) with its marks, and its solution set out step by step the way a mark scheme gives the marks, ending with the answer and its unit. Choose values that give clean working. State any sign convention at the start (for example "taking upwards as positive") and keep to it. Every value in the working must agree with the final answer, given to the significant figures the data justify. Write the question and the solution once, cleanly: no notes to yourself, no corrections or alternatives inside the text.
   rule: one sentence to remember, worded the way a mark scheme rewards it.
-  refs: the ids (in square brackets below) of the questions this misunderstanding explains.
+  refs: the ids (in square brackets below) of the questions this misunderstanding explains.${pearson ? `
+  spec: the numbers of the specification points below that this misunderstanding is about.` : ""}
 - summary: one or two sentences, speaking to them, on what is going wrong on this topic and what this lesson fixes.
 - Plain text, with **bold** for key words; maths inline (v = u + at, x², ½mv², 3.2 × 10⁻³), never LaTeX. Short paragraphs.
 - Accuracy matters more than anything here: if you are not completely sure something is right for this course, leave it out. Use your own words; do not copy mark scheme text.
+- Before you record the lesson, check it against the student's answers, the specification and your own working once more.
 
-${syllabus(subject, unit, st)}`;
+${syllabus(subject, unit, st, topic)}`;
 }
-function lessonReviewSystem(subject, unit, st) {
+function lessonReviewSystem(subject, unit, st, topic) {
+  const pearson = st.kind === "pearson";
   return `You are a senior examiner and teacher of ${course(subject, unit, st)}, checking a short lesson before a student reads it. The student must never be taught anything wrong.
 Reject the lesson if any of these is true:
-- Anything in it is wrong or misleading: a statement in an explanation, a rule, a step or the answer in the worked example (work the example yourself), a value, a unit or a sign.
-- It teaches a definition, method, symbol or convention that the specification and the mark schemes do not use, or goes beyond the specification without saying so.
-- A misunderstanding it names is not what the student's answers show (compare it with the questions and answers), or a question it lists does not show it.
-- The worked example is one of the student's own questions, or cannot be answered from what it gives.
-Only these are reasons to reject; wording or style you would merely prefer is not. List every problem you find, each in one or two sentences. Record your review with the lesson_review tool.
+- Anything in it is wrong or misleading: a statement in an explanation, a rule, a step or the answer in the worked example (work the example yourself), a value, a unit, a sign or a significant figure that does not follow from the working.${pearson ? `
+- Any term, definition, symbol, equation form or method is not the one Pearson's specification points below (in Pearson's own words) and Pearson's mark schemes use: a term from another syllabus or a synonym where the specification has its own term, an equation in another form or with other symbols, or anything outside the specification. Check every technical term against the points.
+- A misunderstanding's spec numbers are not specification points that cover it.` : `
+- It teaches a definition, method, symbol or convention that the student's course does not use, or goes beyond what they are taught.`}
+- A misunderstanding it names is not what the student's answers show (compare it with the questions and answers), a question it lists does not show it, or it rests on blank or barely started answers.
+- The worked example is one of the student's own questions, cannot be answered from what it gives, or is not written cleanly (drafting notes, corrections or alternatives in the text).
+Only these are reasons to reject; wording or style you would merely prefer is not. List every problem you find, each in one or two sentences, saying exactly what to change. Record your review with the lesson_review tool.
 
-${syllabus(subject, unit, st)}`;
+${syllabus(subject, unit, st, topic)}`;
 }
 function lessonText(L) {
-  return (L.items || []).map((it, i) => `Misunderstanding ${i + 1}: ${it.title}\nWhat their answers show: ${it.pattern}\nThe idea: ${it.idea}\nWorked example: ${it.example && it.example.question}\nSolution: ${it.example && it.example.solution}\nRule: ${it.rule}\nQuestions: ${(it.refs || []).join(", ")}`).join("\n\n") +
+  return (L.items || []).map((it, i) => `Misunderstanding ${i + 1}: ${it.title}\nWhat their answers show: ${it.pattern}\nThe idea: ${it.idea}\nWorked example: ${it.example && it.example.question}\nSolution: ${it.example && it.example.solution}\nRule: ${it.rule}\nQuestions: ${(it.refs || []).join(", ")}\nSpecification points: ${(it.spec || []).join(", ") || "(none given)"}`).join("\n\n") +
     `\n\nSummary: ${L.summary || ""}`;
 }
 function askText(qsText, prev) {
   if (prev && prev.problems) return `The questions:\n\n${qsText}\n\nYour last lesson (below) did not pass the examiner's check. Revise it so that every problem listed is fixed; change anything else only if it needs changing. Record the revised lesson with the lesson tool.\n\nYour lesson:\n${lessonText(prev.lesson)}\n\nThe examiner's problems:\n${prev.problems.map((p) => "- " + p).join("\n")}`;
   return `The questions:\n\n${qsText}\n\n${prev ? `Your last try was not usable (${prev.check}). ` : ""}Write the lesson now and record it with the lesson tool.`;
 }
-function checkLesson(L, ids) {
+const DRAFTY = /\((use instead|wait|correction|actually|note to self)\b|\bTODO\b|\.\.\. ?\(|\[\s*(fix|check)\b/i;
+// The lesson's shape, checked before the examiner sees it: every part present, each misunderstanding tied to the
+// student's questions and to real specification points, no words from other syllabuses, no drafting left in.
+function checkLesson(L, ids, subject, unit) {
   if (!L || typeof L !== "object" || !Array.isArray(L.items) || !L.items.length) return "no items";
+  const pts = unitPoints(unit);
   for (const it of L.items.slice(0, 3)) {
     if (!it || !it.title || !it.pattern || !it.idea || !it.rule || !it.example || !it.example.question || !it.example.solution) return "an item is incomplete";
     if (!(it.refs || []).some((r) => ids.includes(String(r).replace(/^\[|\]$/g, "")))) return "an item names none of the questions";
+    if (pts.length && !(it.spec || []).map(specNum).some((n) => pts.includes(n))) return `"${clip(it.title, 60)}" gives no specification point from the list`;
+    if (DRAFTY.test(it.example.question + " " + it.example.solution)) return `the worked example for "${clip(it.title, 60)}" has drafting notes left in it`;
   }
+  const off = offSpec(subject, lessonText(L));
+  if (off.length) return "it uses words that are not Pearson's: " + off.join("; ");
   return "";
 }
-function cleanLesson(L, ids) {
+const specNum = (v) => String(v || "").replace(/^(point|WPH1\d|WCH1\d|WST0\d)\s*/i, "").replace(/^point\s*/i, "").trim();
+function cleanLesson(L, ids, unit) {
+  const pts = unitPoints(unit);
   const t = (v, n) => clip(String(v || "").trim(), n);
   return { summary: t(L.summary, 600), items: L.items.slice(0, 3).map((it) => ({
     title: t(it.title, 80), pattern: t(it.pattern, 700), idea: t(it.idea, 2200),
     example: { question: t(it.example.question, 1200), solution: t(it.example.solution, 2000) }, rule: t(it.rule, 300),
-    refs: [...new Set((it.refs || []).map((r) => String(r).replace(/^\[|\]$/g, "")).filter((r) => ids.includes(r)))].slice(0, 12) })) };
+    refs: [...new Set((it.refs || []).map((r) => String(r).replace(/^\[|\]$/g, "")).filter((r) => ids.includes(r)))].slice(0, 12),
+    spec: [...new Set((it.spec || []).map(specNum).filter((n) => !pts.length || pts.includes(n)))].slice(0, 6) })) };
 }
-async function reviewLesson(env, subject, unit, st, qsText, L, model, earlier) {
+async function reviewLesson(env, subject, unit, st, qsText, L, model, earlier, topic) {
   const text = `The student's questions:\n\n${qsText}\n\nThe lesson:\n${lessonText(L)}` +
     (earlier && earlier.length ? `\n\nThis is a revision. A review of the earlier version found:\n${earlier.map((p) => "- " + p).join("\n")}\nCheck that these are fixed. Do not reject the lesson for following that advice unless the advice itself was wrong.` : "");
-  const res = await claude(env, { model, ...LREVIEW_OPTS, system: lessonReviewSystem(subject, unit, st), messages: [{ role: "user", content: text }], tools: [LREVIEW_TOOL], tool_choice: { type: "auto" } });
+  const res = await claude(env, { model, ...LREVIEW_OPTS, system: lessonReviewSystem(subject, unit, st, topic), messages: [{ role: "user", content: text }], tools: [LREVIEW_TOOL], tool_choice: { type: "auto" } });
   const out = ((res.content || []).find((c) => c.type === "tool_use") || {}).input || {};
   const problems = (Array.isArray(out.problems) ? out.problems : []).filter(Boolean).slice(0, 6).map((p) => clip(p, 600));
   return { ok: out.verdict === "accept" && !problems.length, problems, micros: cost(model, res.usage) };
@@ -249,26 +268,34 @@ async function create(env, who, request, now) {
   const units = {}; qs.forEach((q) => { if (q.unit) units[q.unit] = (units[q.unit] || 0) + lostOf(q); });
   const unit = Object.keys(units).sort((a, b) => units[b] - units[a])[0] || null;
   const st = styleFor({ unit, label: qs[0].label, subject }, s), ids = qs.map((q) => q.id), m = models(env);
-  const whyOf = (q) => { try { return (JSON.parse(q.why || "[]") || []).join(", "); } catch { return ""; } };
+  const tags = (q) => { try { return JSON.parse(q.why || "[]") || []; } catch { return []; } };
+  const whyOf = (q) => tags(q).join(", ");
+  // A blank answer says nothing about which idea is wrong: it is marked as such, so no misunderstanding is built on it.
+  const answerOf = (q) => tags(q).includes("blank") || !String(q.answer || "").trim() ? "(left blank or not attempted: this shows only that they could not start)" : q.answer;
   const qsText = qs.map((q) => `[${q.id}] ${q.label} · Question ${q.question} (${q.marks_scored} out of ${q.marks_max} marks)\nQuestion: ${q.prompt || "(not recorded)"}\n` +
-    `Their answer: ${q.answer || "(not recorded)"}\nCorrect answer / mark scheme: ${q.correct || "(not recorded)"}\nWhat went wrong: ${q.mistake || "(none)"}\nAdvice: ${q.fix || "(none)"}` +
+    `Their answer: ${answerOf(q)}\nCorrect answer / mark scheme: ${q.correct || "(not recorded)"}\nWhat went wrong: ${q.mistake || "(none)"}\nAdvice: ${q.fix || "(none)"}` +
     (whyOf(q) ? `\nKind of mistake: ${whyOf(q)}` : "")).join("\n\n");
 
   let micros = 0, lesson = null, prev = null, err = "";
   const why = [];
   for (let i = 0; i < TRIES && !lesson; i++) {
     try {
-      const res = await claude(env, { model: m.tutor, ...LESSON_OPTS, system: lessonSystem(subject, unit, name, st), messages: [{ role: "user", content: askText(qsText, prev) }],
+      const res = await claude(env, { model: m.tutor, ...LESSON_OPTS, system: lessonSystem(subject, unit, name, st, topic), messages: [{ role: "user", content: askText(qsText, prev) }],
         tools: [LESSON_TOOL], tool_choice: { type: "auto" } });
       micros += cost(m.tutor, res.usage);
       const L = ((res.content || []).find((c) => c.type === "tool_use") || {}).input;
-      const bad = checkLesson(L, ids);
-      if (bad) { why.push("shape: " + bad); prev = { check: bad }; continue; }
-      const rv = await reviewLesson(env, subject, unit, st, qsText, L, m.tutor, prev && prev.problems);
+      const bad = checkLesson(L, ids, subject, unit);
+      // a lesson with a fixable fault is revised like one the examiner sent back; one with parts missing is rewritten
+      if (bad) { why.push("check: " + bad); prev = L && Array.isArray(L.items) && L.items.length ? { lesson: L, problems: ["Fix this: " + bad + "."] } : { check: bad }; continue; }
+      const rv = await reviewLesson(env, subject, unit, st, qsText, L, m.tutor, prev && prev.problems, topic);
       micros += rv.micros;
       if (!rv.ok) { why.push("review: " + clip(rv.problems[0] || "", 160)); console.log("clinic lesson rejected in review", JSON.stringify(rv.problems)); prev = { lesson: L, problems: rv.problems.length ? rv.problems : ["The reviewer did not accept it."] }; continue; }
-      lesson = cleanLesson(L, ids);
-    } catch (e) { err = e.message; why.push("error: " + clip(e.message, 60)); console.error("clinic lesson failed", e.message); break; }
+      lesson = cleanLesson(L, ids, unit);
+    } catch (e) {
+      err = e.message; why.push("error: " + clip(e.message, 60)); console.error("clinic lesson failed", e.message);
+      if (!/\b(429|500|502|503|529)\b|overloaded/i.test(e.message) || i === TRIES - 1) break;   // a busy API: wait a moment and try again
+      await new Promise((r) => setTimeout(r, 2000)); err = "";
+    }
   }
   if (micros) await addUsage(env, s.id, micros, now);
   if (!lesson) {
@@ -325,7 +352,7 @@ export async function forTutor(env, studentId, ref) {
   const ids = (it.refs || []).slice(0, 6);
   const qs = ids.length ? (await env.DB.prepare(`SELECT r.id, r.question, r.marks_scored, r.marks_max, r.prompt, r.answer, r.correct, p.label FROM question_results r JOIN papers p ON p.id = r.paper_id
       WHERE p.student_id = ? AND r.id IN (${ids.map(() => "?").join(",")})`).bind(studentId, ...ids).all()).results : [];
-  return { ref: `${m[1]}#${m[2]}`, subject: c.subject, unit: c.unit, name: c.topic_name || c.topic, item: it, qs };
+  return { ref: `${m[1]}#${m[2]}`, subject: c.subject, unit: c.unit, topic: c.topic, name: c.topic_name || c.topic, item: it, qs };
 }
 export function tutorSystem(ctx) {
   const c = ctx.clin, it = c.item, st = ctx.student;
@@ -352,5 +379,10 @@ Its solution: ${it.example && it.example.solution}
 Rule to remember: ${it.rule}
 
 The questions it came from
-${c.qs.map((q) => `${q.label} · Question ${q.question} (${q.marks_scored} out of ${q.marks_max} marks)\nQuestion: ${q.prompt || "(not recorded)"}\nTheir answer: ${q.answer || "(not recorded)"}\nCorrect answer / mark scheme: ${q.correct || "(not recorded)"}`).join("\n\n") || "(none recorded)"}`;
+${c.qs.map((q) => `${q.label} · Question ${q.question} (${q.marks_scored} out of ${q.marks_max} marks)\nQuestion: ${q.prompt || "(not recorded)"}\nTheir answer: ${q.answer || "(not recorded)"}\nCorrect answer / mark scheme: ${q.correct || "(not recorded)"}`).join("\n\n") || "(none recorded)"}${c.unit && specText(c.unit, c.topic) ? `
+
+Pearson's specification
+Keep to the specification's own terms, definitions, symbols and equation forms in everything you say; never a term from another syllabus.
+${specText(c.unit, c.topic)}
+${CONVENTIONS[c.subject] || ""}` : ""}`;
 }

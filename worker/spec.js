@@ -1,10 +1,12 @@
 // What the tutor's questions and checks are held to: the Pearson Edexcel International Advanced Level
 // specifications MK sits (first teaching 2018), and the College Board's digital SAT and PSAT for SAT work.
 //
-// The unit outlines are short paraphrases of the specification's content (Pearson's own wording is in the
-// specification PDF), used so that a question never strays outside the unit. Conventions are the ones the
-// papers, formula sheets and mark schemes use. Keep this file in step with the specification; anything
-// uncertain is left out rather than guessed.
+// Where specdata.js has a unit's numbered points (Pearson's own words, from the specification PDFs), the tutor is
+// given those: the points for the topic in full, so that it teaches and asks exactly what Pearson assesses, in
+// Pearson's terms. Other units fall back to the short outlines below. Conventions are the ones the papers, formula
+// sheets and mark schemes use. Keep this file in step with the specification; anything uncertain is left out.
+
+import { SPEC_POINTS } from "./specdata.js";
 
 export const UNIT_SPEC = {
   WPH11: { subject: "Physics", name: "Unit 1: Mechanics and Materials", outline: [
@@ -12,7 +14,7 @@ export const UNIT_SPEC = {
     "Topic 2 Materials: density ρ = m/V; upthrust equals the weight of fluid displaced; Stokes' law F = 6πηrv for viscous drag on a small sphere at low speed in laminar flow, and how viscosity depends on temperature; Core Practical 2 (viscosity of a liquid by a falling-ball method); Hooke's law ΔF = kΔx; stress, strain and the Young modulus; force–extension and force–compression graphs (limit of proportionality, elastic limit, yield point, elastic and plastic deformation); stress–strain graphs including breaking stress; Core Practical 3 (Young modulus of a material); elastic strain energy as the area under a force–extension graph, ΔEel = ½FΔx for a material obeying Hooke's law."] },
   WPH12: { subject: "Physics", name: "Unit 2: Waves and Electricity", outline: ["Topic 3 Waves and the Particle Nature of Light.", "Topic 4 Electric Circuits."] },
   WCH11: { subject: "Chemistry", name: "Unit 1: Structure, Bonding and Introduction to Organic Chemistry", outline: [
-    "Topic 1 Formulae, Equations and Amounts of Substance.", "Topic 2 Atomic Structure and the Periodic Table.",
+    "Topic 1 Formulae, Equations and Amount of Substance.", "Topic 2 Atomic Structure and the Periodic Table.",
     "Topic 3 Bonding and Structure. Shapes (3.16–3.19): electron-pair repulsion theory; know and explain the shapes of, and bond angles in, BeCl₂, BCl₃, CH₄, NH₃, NH₄⁺, H₂O, CO₂, gaseous PCl₅, SF₆ and C₂H₄; and predict the shapes of, and bond angles in, molecules and ions analogous to these (e.g. SF₄, XeF₄, ClF₃), lone pairs repelling more than bonding pairs.",
     "Topic 4 Introductory Organic Chemistry and Alkanes.", "Topic 5 Alkenes."] },
   WCH12: { subject: "Chemistry", name: "Unit 2: Energetics, Group Chemistry, Halogenoalkanes and Alcohols", outline: [
@@ -49,8 +51,55 @@ export const SAT_STYLE = `Write it the way the College Board writes digital SAT 
 - A short, plain stem in American English with US spelling and units; no trick wording; a calculator is allowed; notation and formulas as on the SAT reference sheet.
 - Either multiple choice with four options A to D (numeric options in increasing order, wrong options from real mistakes), or a student-produced response with one numerical answer (a whole number, fraction or decimal, entered without units).`;
 
+// The specification points behind each topic of the question log (site/data/questions.js), by unit.
+export const TOPIC_POINTS = {
+  WPH11: { kin: ["1", "2", "3"], vec: ["4", "5", "6"], force: ["8", "9", "10", "12"], proj: ["7", "1", "5"], energy: ["17", "18", "19", "20", "21", "22"],
+    fluid: ["23", "24", "25", "26"], mom: ["13", "14"], mat: ["27", "28", "29", "30", "31", "32"], mo: ["15", "16", "8"] },
+  WCH11: { moles: ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.9", "1.10"], gas: ["1.8", "1.11"], atom: ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7"],
+    orb: ["2.8", "2.9", "2.10", "2.11", "2.12", "2.13", "2.14", "2.15", "2.16"], trend: ["2.17", "2.18", "3.7"], ionic: ["3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9"],
+    bond: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15", "3.20", "3.21", "3.22"], shape: ["3.15", "3.16", "3.17", "3.18", "3.19"], imf: ["2.18", "3.13", "3.14", "3.15"],
+    iso: ["4.4", "4.5", "4.10", "4.11", "5.2", "5.3"], fuel: ["4.9", "4.12", "4.13", "4.14", "4.15", "4.16", "4.17"], frs: ["4.7", "4.8", "4.17", "4.18"],
+    add: ["5.1", "5.4", "5.5", "5.6"], poly: ["5.7", "5.8"], prac: ["1.10", "1.11", "1.12", "4.1", "4.2", "4.3"] },
+  WCH12: { imf: ["7.1", "7.2", "7.3", "7.4", "7.5", "7.6"] },
+  WST01: { s1spread: ["2.2", "2.3"], s1plots: ["2.1", "2.4"], s1prob: ["3.1", "3.2", "3.3", "3.4"], s1corr: ["4.1", "4.2", "4.3"], s1drv: ["5.1", "5.2", "5.3", "5.4"], s1norm: ["6.1"] },
+};
+
+// Words from other syllabuses where Pearson's specification has its own term. A lesson or practice question that
+// uses one is sent back to be rewritten (clinic.js, practice.js), and the writers are told about them up front.
+export const OFF_SPEC = {
+  Physics: [[/\bbuoyan(t|cy)\b/i, "upthrust", "buoyancy or buoyant force"], [/\bYoung'?s modulus\b/i, "the Young modulus", "Young's modulus"],
+    [/\belastic potential energy\b/i, "elastic strain energy", "elastic potential energy"], [/\bterminal speed\b/i, "terminal velocity", "terminal speed"]],
+  Chemistry: [[/\bVSEPR\b/i, "electron-pair repulsion theory", "VSEPR"], [/\b(melting|boiling) points?\b/i, "melting temperature and boiling temperature", "melting point or boiling point"],
+    [/\bAvogadro'?s (number|constant)\b/i, "the Avogadro constant", "Avogadro's number"], [/\bvan der Waals\b/i, "London forces", "van der Waals forces"]],
+  Maths: [],
+};
+export function offSpec(subject, text) {
+  const t = String(text || "");
+  return (OFF_SPEC[subject] || []).filter(([re]) => re.test(t)).map(([re, use]) => `"${(t.match(re) || [""])[0]}" (Pearson's specification says ${use})`);
+}
+const offSpecText = (subject) => (OFF_SPEC[subject] || []).length
+  ? `\nPearson's terms, not other syllabuses': ${OFF_SPEC[subject].map(([, use, not]) => `${use}, not ${not}`).join("; ")}.` : "";
+
 export const specFor = (unit) => UNIT_SPEC[unit] || null;
-export function specText(unit) {
-  const u = UNIT_SPEC[unit];
-  return u ? `${u.name} (${unit}) covers only:\n${u.outline.map((t) => "- " + t).join("\n")}` : "";
+// The point numbers that belong to a topic (or every point of the unit when the topic has none listed).
+export function pointsFor(unit, topic) {
+  const sp = SPEC_POINTS[unit]; if (!sp) return [];
+  const all = sp.topics.flatMap((t) => t.points.map((p) => p[0]));
+  const mine = ((TOPIC_POINTS[unit] || {})[topic] || []).filter((n) => all.includes(n));
+  return mine.length ? mine : all;
+}
+export const unitPoints = (unit) => (SPEC_POINTS[unit] ? SPEC_POINTS[unit].topics.flatMap((t) => t.points.map((p) => p[0])) : []);
+// What the tutor is told the course covers: with a topic, its specification points in Pearson's words (the rest of
+// the unit by topic name only); without one, every point of the unit; or the outline where the points are not held.
+export function specText(unit, topic) {
+  const u = UNIT_SPEC[unit], sp = SPEC_POINTS[unit];
+  if (!sp) return u ? `${u.name} (${unit}) covers only:\n${u.outline.map((t) => "- " + t).join("\n")}` : "";
+  const name = u ? u.name : unit, text = {};
+  sp.topics.forEach((t) => t.points.forEach((p) => { text[p[0]] = p[1]; }));
+  const mine = topic && (TOPIC_POINTS[unit] || {})[topic] ? pointsFor(unit, topic) : null;
+  const head = `Pearson's specification for ${name} (${unit}), in Pearson's own words. Teach and test exactly these ideas, in these terms and with these equations, and nothing beyond the unit.`;
+  const body = mine
+    ? `The specification points for this topic:\n${mine.map((n) => `- ${unit} point ${n}: ${text[n]}`).join("\n")}\nThe unit's topics: ${sp.topics.map((t) => t.name).join("; ")}.`
+    : sp.topics.map((t) => `${t.name}\n${t.points.map((p) => `- ${unit} point ${p[0]}: ${p[1]}`).join("\n")}`).join("\n");
+  return `${head}\n${body}${sp.notes ? "\n" + sp.notes : ""}${offSpecText(u ? u.subject : "")}`;
 }

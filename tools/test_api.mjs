@@ -60,9 +60,9 @@ const fakeClaude = http.createServer((req, res) => {
       const ids = [...last.matchAll(/\[(s1:[^\]]+)\]/g)].map((m) => m[1]);
       const dflt = { summary: "You treat a moving object as having no resultant force.", items: [
         { title: "Resultant force and acceleration", pattern: "You say the forces are balanced whenever the object moves.", idea: "Newton's second law: the resultant force equals mass × acceleration (F = ma). A resultant force changes the velocity; constant velocity needs zero resultant force.",
-          example: { question: "A 2.0 kg trolley accelerates at 1.5 m s⁻². Calculate the resultant force on it. (2 marks)", solution: "F = ma = 2.0 × 1.5 = 3.0 N" }, rule: "A resultant force always means an acceleration.", refs: ids.slice(0, 2) },
+          example: { question: "A 2.0 kg trolley accelerates at 1.5 m s⁻². Calculate the resultant force on it. (2 marks)", solution: "F = ma = 2.0 × 1.5 = 3.0 N" }, rule: "A resultant force always means an acceleration.", refs: ids.slice(0, 2), spec: ["9"] },
         { title: "Components of a force", pattern: "You use the whole force instead of its component.", idea: "Resolve: the component along a direction at θ to the force is F cos θ.",
-          example: { question: "A 10 N force acts at 30° to the horizontal. Calculate its horizontal component. (2 marks)", solution: "10 cos 30° = 8.7 N" }, rule: "Resolve before you add.", refs: ids.slice(2, 3).length ? ids.slice(2, 3) : ids.slice(0, 1) }] };
+          example: { question: "A 10 N force acts at 30° to the horizontal. Calculate its horizontal component. (2 marks)", solution: "10 cos 30° = 8.7 N" }, rule: "Resolve before you add.", refs: ids.slice(2, 3).length ? ids.slice(2, 3) : ids.slice(0, 1), spec: ["WPH11 point 5"] }] };
       return send({ content: [{ type: "tool_use", id: "l1", name: "lesson", input: nextOr(fake.lesson, dflt) }], usage: { input_tokens: 3000, output_tokens: 2500 } });
     }
     if (kind === "lreview") return send({ content: [{ type: "tool_use", id: "l2", name: "lesson_review", input: nextOr(fake.lreview, { verdict: "accept", problems: [] }) }], usage: { input_tokens: 4000, output_tokens: 400 } });
@@ -481,13 +481,20 @@ try {
         !/This is a revision/.test(JSON.stringify(revs[0].body.messages)) && /This is a revision[\s\S]*award the unit twice/.test(JSON.parse(JSON.stringify(revs[1].body.messages[0].content))));
     }
     check("Edexcel questions are held to the unit's specification, Pearson's conventions and command words",
-      JSON.stringify(gc.body.system).includes("Topic 1 Formulae, Equations and Amounts of Substance") && JSON.stringify(gc.body.system).includes("Pearson IAL Periodic Table") &&
+      JSON.stringify(gc.body.system).includes("Topic 1 Formulae, Equations and Amount of Substance") && JSON.stringify(gc.body.system).includes("WCH11 point ") && JSON.stringify(gc.body.system).includes("Pearson IAL Periodic Table") &&
       JSON.stringify(gc.body.system).includes("Show that") && JSON.stringify(gc.body.system).includes("another exam board") &&
       JSON.stringify(rc.body.system).includes("senior Pearson Edexcel International A Level Chemistry examiner") && JSON.stringify(rc.body.messages).includes("Marking points"));
     await pans(parent, { id: mp.body.question.id, value: "0.27", unit: "m s^-2" });
     fake.review.push({ verdict: "reject", problems: ["a"] }, { verdict: "reject", problems: ["b"] }, { verdict: "accept", problems: ["c"] });
     const mp2 = await pnew(parent, { studentId: "s1", paper: "c24", q: mq.q });
     check("if no question passes the review, none is shown", mp2.status === 502 && mp2.body.error === "could_not_make" && mp2.body.detail === "review", JSON.stringify(mp2.body));
+    // a word from another syllabus sends the question back before the examiner sees it
+    fake.gen.push({ ...GRAPH_Q, stem: "Use VSEPR theory to explain the shape. The velocity-time graph for a cyclist is shown." });
+    const g0 = claudeCalls.length;
+    const mp3 = await pnew(parent, { studentId: "s1", paper: "c24", q: mq.q });
+    const gens = claudeCalls.slice(g0).filter((c) => c.kind === "gen");
+    check("a practice question using another syllabus's word is revised to Pearson's term before it is reviewed", mp3.status === 200 && gens.length === 2 &&
+      claudeCalls.slice(g0).filter((c) => c.kind === "review").length === 1 && JSON.stringify(gens[1].body.messages).includes("electron-pair repulsion theory"), JSON.stringify(mp3.body).slice(0, 200));
   }
   // limits
   d1(["--command", "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20) INSERT INTO practice_questions (id, student_id, source_ref, question, answer) SELECT printf('pq_%016x', i), 's2', 'x', '{}', '{}' FROM n; " +
@@ -755,6 +762,10 @@ try {
       claudeCalls.slice(c0).filter((c) => c.kind === "lesson").length === 1 && claudeCalls.slice(c0).filter((c) => c.kind === "lreview").length === 1 &&
       lostPh.every((r) => JSON.stringify(lcall.body.messages).includes("[" + r.id + "]")) && JSON.stringify(lcall.body.system).includes("Forces and Newton's laws") &&
       JSON.stringify(lcall.body.system).includes("Mechanics and Materials"), JSON.stringify(a.body).slice(0, 300));
+    const lsys = JSON.stringify(lcall.body.system), rsys = JSON.stringify(claudeCalls.slice(c0).find((c) => c.kind === "lreview").body.system);
+    check("clinic: the writer and the examiner get Pearson's specification points for the topic, in Pearson's words", ["WPH11 point 9: be able to use the equation ΣF = ma", "WPH11 point 12:", "upthrust, not buoyancy"].every((x) => lsys.includes(x) && rsys.includes(x)) &&
+      !lsys.includes("WPH11 point 23:") && rsys.includes("Check every technical term against the points"), lsys.slice(0, 200));
+    check("clinic: each misunderstanding keeps the specification points it is about", JSON.stringify(cl.lesson.items.map((i) => i.spec)) === '[["9"],["5"]]', JSON.stringify(cl.lesson.items.map((i) => i.spec)));
     check("clinic: it starts at practice, level 1, three full marks to go, the first misunderstanding first", cl.state === "practise" && cl.next && cl.next.item === 0 && cl.next.phase === "p" && cl.next.level === 1 &&
       cl.toPractise === 3 && JSON.stringify(cl.items.map((i) => i.need)) === "[2,1]" && cl.lesson.items[0].refs.every((r) => lostPh.some((x) => x.id === r)), JSON.stringify(cl).slice(0, 400));
     c0 = claudeCalls.length;
@@ -770,11 +781,27 @@ try {
     const ls = claudeCalls.slice(c0).filter((c) => c.kind === "lesson"), rs = claudeCalls.slice(c0).filter((c) => c.kind === "lreview");
     check("clinic: a rejected lesson is revised against every problem, and the second review knows what was asked", b2.status === 200 && ls.length === 2 && rs.length === 2 &&
       JSON.stringify(ls[1].body.messages).includes("the direction is missing") && JSON.stringify(rs[1].body.messages).includes("This is a revision"), JSON.stringify(b2.body).slice(0, 200));
-    fake.lreview.push({ verdict: "reject", problems: ["Wrong."] }, { verdict: "reject", problems: ["Still wrong."] });
+    fake.lreview.push({ verdict: "reject", problems: ["Wrong."] }, { verdict: "reject", problems: ["Still wrong."] }, { verdict: "reject", problems: ["Wrong again."] });
     const b3 = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "energy", name: "Energy" });
-    check("clinic: a lesson that fails its review twice is not shown, and the failure is kept", b3.status === 502 && b3.body.error === "could_not_make" &&
+    check("clinic: a lesson that fails its review three times is not shown, and the failure is kept", b3.status === 502 && b3.body.error === "could_not_make" &&
       q("SELECT COUNT(*) AS n FROM practice_failures WHERE source_ref = 'clinic:Physics:energy'")[0].n === 1);
-    fake.lesson.push({ summary: "x", items: [{ title: "t", pattern: "p", idea: "i", example: { question: "q", solution: "s" }, rule: "r", refs: ["s1:zz#Q99"] }] });
+    // Pearson's points and terms: a lesson with no specification point, one using another syllabus's word, and one with
+    // drafting left in its worked example are each sent back to be fixed, and none of them is shown
+    {
+      const en = q("SELECT r.id FROM question_results r JOIN papers p ON p.id = r.paper_id WHERE p.student_id = 's1' AND r.topic = 'energy' AND r.marks_max > r.marks_scored").map((r) => r.id);
+      const item = (x) => ({ title: "Work done", pattern: "You use the whole force.", idea: "Work done is force times distance moved in the direction of the force.", example: { question: "A 5.0 N force moves a box 2.0 m. Calculate the work done. (2 marks)", solution: "ΔW = FΔs = 5.0 × 2.0 = 10 J" }, rule: "Use the distance moved in the direction of the force.", refs: en.slice(0, 1), spec: ["17"], ...x });
+      fake.lesson.push({ summary: "x", items: [item({ spec: ["99"] })] }, { summary: "x", items: [item({ idea: "The stored energy is the elastic potential energy, found from Young's modulus." })] },
+        { summary: "x", items: [item({ example: { question: "A box lands on a roof 3.0 m higher than... (use instead: 2.0 m)", solution: "10 J" } })] });
+      c0 = claudeCalls.length;
+      const b5 = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "energy", name: "Energy" });
+      const l5 = claudeCalls.slice(c0).filter((c) => c.kind === "lesson").map((c) => JSON.stringify(c.body.messages));
+      check("clinic: a lesson without specification points, with another syllabus's words, or with drafting left in is sent back each time, and not shown",
+        b5.status === 502 && l5.length === 3 && claudeCalls.slice(c0).filter((c) => c.kind === "lreview").length === 0 &&
+        l5[1].includes("gives no specification point from the list") && l5[1].includes("Your lesson:") && l5[2].includes("not Pearson's") && l5[2].includes("the Young modulus") && l5[2].includes("elastic strain energy") &&
+        q("SELECT reasons FROM practice_failures WHERE source_ref = 'clinic:Physics:energy' ORDER BY rowid DESC LIMIT 1")[0].reasons.includes("drafting notes left in"),
+        JSON.stringify([b5.status, l5.map((x) => x.slice(0, 80))]));
+    }
+    fake.lesson.push({ summary: "x", items: [{ title: "t", pattern: "p", idea: "i", example: { question: "q", solution: "s" }, rule: "r", refs: ["s1:zz#Q99"], spec: ["5"] }] });
     c0 = claudeCalls.length;
     const b4 = await cnew(mk, { studentId: "s1", subject: "Physics", topic: "vec", name: "Vectors" });
     check("clinic: a lesson naming none of her questions is written again", b4.status === 200 && claudeCalls.slice(c0).filter((c) => c.kind === "lesson").length === 2 && JSON.stringify(claudeCalls.slice(c0).filter((c) => c.kind === "lesson")[1].body.messages).includes("names none of the questions"));

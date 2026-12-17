@@ -155,6 +155,8 @@ def install_api(pg, role='parent', student='s_zk'):
             if sid not in visible: out, code = {'error': 'not_found'}, 404
             elif st.get('clinic_fail_load'): out, code = {'error': 'down'}, 500
             else: out = {'today': st['day'], 'waitDays': 7, 'clinics': [cl_out(c) for c in reversed(st['clinics']) if c['sid'] == sid]}
+        elif path == 'api/clinic/new' and req.method == 'POST' and st.get('clinic_hold'):
+            st['clinic_hold'] = False; st['held'] = route; return   # answered later by the test, to see the page while it waits
         elif path == 'api/clinic/new' and req.method == 'POST':
             b = json.loads(req.post_data or '{}'); st['clinic_posts'].append(b); sid = b.get('studentId')
             same = [c for c in st['clinics'] if c['sid'] == sid and c['subject'] == b.get('subject') and c['topic'] == b.get('topic') and cl_out(c)['state'] != 'secure']
@@ -169,9 +171,9 @@ def install_api(pg, role='parent', student='s_zk'):
                 c = {'id': 'cl_%016x' % (len(st['clinics']) + 1), 'sid': sid, 'subject': b['subject'], 'topic': b['topic'], 'name': b.get('name') or b['topic'], 'at': st['day'] + ' 09:00:00',
                      'lesson': {'summary': 'You treat a moving object as if the forces on it were balanced.', 'items': [
                          {'title': 'Resultant force and acceleration', 'pattern': 'You say the forces balance whenever the object moves.', 'idea': 'Newton\'s second law: **resultant force = mass × acceleration**.\nA resultant force changes the velocity.',
-                          'example': {'question': 'A 2.0 kg trolley accelerates at 1.5 m s⁻². Calculate the resultant force. (2 marks)', 'solution': '1. F = ma\n2. F = 2.0 × 1.5 = 3.0 N'}, 'rule': 'A resultant force always means an acceleration.', 'refs': refs[:2]},
+                          'example': {'question': 'A 2.0 kg trolley accelerates at 1.5 m s⁻². Calculate the resultant force. (2 marks)', 'solution': '1. F = ma\n2. F = 2.0 × 1.5 = 3.0 N'}, 'rule': 'A resultant force always means an acceleration.', 'refs': refs[:2], 'spec': ['9', '12']},
                          {'title': 'Components of a force', 'pattern': 'You use the whole force, not its component.', 'idea': 'Resolve first: the component at θ to the force is F cos θ.',
-                          'example': {'question': 'A 10 N force acts at 30° to the horizontal. Calculate its horizontal component. (2 marks)', 'solution': '10 cos 30° = 8.7 N'}, 'rule': 'Resolve before you add.', 'refs': refs[2:3] or refs[:1]}]},
+                          'example': {'question': 'A 10 N force acts at 30° to the horizontal. Calculate its horizontal component. (2 marks)', 'solution': '10 cos 30° = 8.7 N'}, 'rule': 'Resolve before you add.', 'refs': refs[2:3] or refs[:1], 'spec': ['5']}]},
                      'sources': [{'id': r, 'lost': 1} for r in refs]}
                 st['clinics'].append(c); out = {'clinic': cl_out(c)}
         elif path == 'api/clinic/next' and req.method == 'POST':
@@ -2099,10 +2101,23 @@ try:
             if len(subs) != 3 or not rows or 'marks lost a paper' not in rows[0] or '13 questions' not in rows[0]:
                 fails.append(tag + 'the topics should be listed per subject, most marks lost a paper first: %s %s' % (subs, rows[:2]))
             st['clinic_error'] = 'could_not_make'
-            pg.click('#t-clinic [data-act="clnew"][data-v="Physics|force"]'); pg.wait_for_selector('#t-clinic .cl-topics .ch-err', timeout=4000)
-            if 'could not write a lesson' not in pg.inner_text('#t-clinic .cl-topics .ch-err') or pg.locator('#t-clinic [data-act="clnew"]:disabled').count():
-                fails.append(tag + 'a lesson that could not be written should say so and let her try again')
+            pg.click('#t-clinic [data-act="clnew"][data-v="Physics|force"]'); pg.wait_for_selector('#t-clinic .cl-rowerr', timeout=4000)
+            erow = pg.locator('#t-clinic .cl-tl li.cl-haserr')
+            if (erow.count() != 1 or 'No lesson this time' not in erow.inner_text() or erow.locator('[data-act="clnew"]').inner_text() != 'Try again'
+                    or pg.locator('#t-clinic [data-act="clnew"]:disabled').count() or not erow.locator('.cl-rowerr').is_visible()):
+                fails.append(tag + 'a lesson that could not be made should say so on the topic she chose, and offer Try again: %s' % (erow.inner_text() if erow.count() else '(none)'))
             del st['clinic_error']; errs[:] = [e for e in errs if 'status of 502' not in e]   # the browser logs the failed request; expected here
+            # while it is being made: the topic says so with a running clock, and nothing else can be started
+            st['clinic_hold'] = True
+            pg.click('#t-clinic [data-act="clnew"][data-v="Physics|kin"]'); pg.wait_for_timeout(2300)
+            mk = pg.inner_text('#t-clinic .cl-making') if pg.locator('#t-clinic .cl-making').count() else ''
+            if 'one to three minutes' not in mk or not re.search(r'0:0[2-3]', mk) or pg.locator('#t-clinic [data-act="clnew"]:not([disabled])').count():
+                fails.append(tag + 'while a lesson is being made, the topic should say so with a running clock, and Start is off elsewhere: %r' % mk)
+            st['held'].fulfill(status=502, content_type='application/json', body='{"error":"tutor_unavailable"}'); del st['held']
+            pg.wait_for_selector('#t-clinic .cl-rowerr', timeout=4000)
+            if 'The tutor did not answer just now' not in pg.inner_text('#t-clinic .cl-rowerr'):
+                fails.append(tag + 'a tutor that did not answer should be explained on that topic: ' + pg.inner_text('#t-clinic .cl-rowerr'))
+            errs[:] = [e for e in errs if 'status of 502' not in e]
             pg.click('#t-clinic [data-act="clnew"][data-v="Physics|force"]'); pg.wait_for_selector('#t-clinic .cl-card', timeout=4000); pg.wait_for_timeout(150)
             cp = st['clinic_posts'][-1]
             if cp.get('studentId') != 's_mk' or cp.get('subject') != 'Physics' or cp.get('topic') != 'force' or not cp.get('name'):
@@ -2110,7 +2125,8 @@ try:
             card = pg.locator('#t-clinic .cl-card').first; ct = card.inner_text()
             if (card.locator('details.cl-lesson[open]').count() != 1 or 'Read the lesson first' not in ct or ct.count('What your answers show') != 2 or 'Resultant force and acceleration' not in ct
                     or 'Components of a force' not in ct or 'resultant force = mass × acceleration' not in ct or 'From ' not in ct or 'A resultant force always means an acceleration.' not in ct
-                    or card.locator('.cl-ex details[open]').count() or card.locator('[data-act="clask"]').count() != 2 or 'Lesson ready' not in ct or 'start the questions' not in ct):
+                    or card.locator('.cl-ex details[open]').count() or card.locator('[data-act="clask"]').count() != 2 or 'Lesson ready' not in ct or 'start the questions' not in ct
+                    or 'Pearson specification WPH11: point 9 and point 12' not in ct or 'Pearson specification WPH11: point 5' not in ct):
                 fails.append(tag + 'the lesson should show each misunderstanding, the idea, a worked example with its solution folded, the rule and the tutor: ' + ct[:500])
             if card.locator('.cl-steps li.now').all_inner_texts() != ['Understand (now)'] and card.locator('.cl-steps li.now').count() != 1:
                 fails.append(tag + 'the first step should be "Understand": %s' % card.locator('.cl-steps li').all_inner_texts())

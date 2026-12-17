@@ -534,6 +534,8 @@ a:hover { color: var(--pf-ivory); }
 .cl-tl li > div { display: flex; flex-direction: column; min-width: 0; } .cl-tl li > div span { color: var(--pf-steel); font-size: 13px; }
 .cl-tl li > :last-child { flex: none; }
 .cl-making { color: var(--pf-gold-hi); font-size: 13.5px; max-width: 18rem; text-align: right; }
+.cl-spec { margin: -4px 0 8px; color: var(--pf-steel); font-size: 13px; }
+.cl-tl li.cl-haserr { flex-wrap: wrap; } .cl-rowerr { flex: 1 0 100%; margin: 2px 0 0; padding: 0; }
 .cl-pqhint { margin: 0 0 10px; color: var(--pf-steel-2); font-size: 13.5px; border-left: 3px solid var(--pf-gold); padding-left: 10px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .gp-ex { fill: var(--pf-gold-hi); font-weight: 600; }
@@ -3190,7 +3192,7 @@ R.qlog = function () {
   if (Object.keys(fix).length) { setQF(fix); return R.qlog(); }
   // Search and "show" stay in view; the rest of the filters fold away (open while one of them is in use).
   var more = f.paper !== 'all' || f.topic !== 'all' || f.why !== 'all' || f.sort === 'lost';
-  var fl = '<div class="pf-card ql-find">' + (kid ? '' : '<div class="pf-ch"><div><h2>Find a question</h2><p class="pf-note">' + (who === 'a' ? 'Search any word: a topic, a chemical, a mistake ("ions", "E/Z", "VSEPR", "blank").' : 'Search any word: a topic or an idea ("LCM", "VAT", "brackets", "not tried").') + ' Mark each question "Got it" once you can do it without help.</p></div></div>') +
+  var fl = '<div class="pf-card ql-find">' + (kid ? '' : '<div class="pf-ch"><div><h2>Find a question</h2><p class="pf-note">' + (who === 'a' ? 'Search any word: a topic, a chemical, a mistake ("ions", "E/Z", "shapes", "blank").' : 'Search any word: a topic or an idea ("LCM", "VAT", "brackets", "not tried").') + ' Mark each question "Got it" once you can do it without help.</p></div></div>') +
     '<div class="sc-form ql-bar"><label class="grow">Search<input class="pf-input" id="qSearch" type="search" placeholder="' + (who !== 'a' ? 'e.g. LCM, VAT, fractions, brackets' : ({ Physics: 'e.g. moments, projectile, Young modulus', Maths: 'e.g. probability, normal distribution, integration' })[f.subj] || 'e.g. isomer, moles of ions, pV = nRT') + '" value="' + esc(sget('qtext', '')) + '"></label>' +
     (subs.length > 1 ? '<label>Subject<span class="pf-seg" role="group" aria-label="Subject">' + [['all', 'All']].concat(subs.map(function (x) { return [x, x]; })).map(function (o) { return '<button type="button" data-act="qsubj" data-v="' + o[0] + '" aria-pressed="' + (f.subj === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></label>' : '') +
     '<label>Show<span class="pf-seg" role="group">' + [['open', 'Not fixed yet'], ['fix', 'To fix'], ['all', 'All'], ['correct', 'Correct']].map(function (o) { return '<button type="button" data-act="qres" data-v="' + o[0] + '" aria-pressed="' + (f.res === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></label></div>' +
@@ -5298,7 +5300,8 @@ var CL_ERR = {
   clinic_daily: function (e) { return 'That\'s ' + (e.limit || 4) + ' new lessons today, the most in a day. More tomorrow.'; },
   no_mistakes: 'No lost marks on this topic, so there is nothing to clear up.',
   monthly_cap: 'This month\'s tutor allowance is used up, so no new lessons or questions until next month. Ask a parent.',
-  could_not_make: 'The tutor could not write a lesson it was sure of this time. Try again.',
+  could_not_make: 'No lesson this time: the examiner\'s check found problems the tutor could not fix, so nothing was shown. Try again; each try is a fresh lesson.',
+  tutor_unavailable: 'The tutor did not answer just now, so no lesson was made. Try again in a minute.',
   clinic_not_due: function (e) { return 'The check opens on ' + (e.due ? fmt(e.due) : 'a week after the practice') + '.'; },
   clinic_secure: 'This topic is secured.'
 };
@@ -5363,6 +5366,7 @@ function clinicLessonHtml(w, c) {
       '<div class="cl-ex"><div class="cl-lab">Worked example: try it first</div><div class="cl-txt">' + tutorText(it.example && it.example.question) + '</div>' +
       '<details><summary>Show the solution</summary><div class="cl-txt">' + tutorText(it.example && it.example.solution) + '</div></details></div>' +
       '<p class="cl-rule"><b>Remember</b>' + esc(it.rule) + '</p>' +
+      ((it.spec || []).length ? '<p class="cl-spec">Pearson specification ' + esc(c.unit || '') + ': ' + esc(listAnd(it.spec.map(function (n) { return 'point ' + n; }))) + '</p>' : '') +
       (tut ? '<button class="sc-tutor" data-act="clask" data-k="' + esc(c.id + '#' + i) + '">' + TUTOR_ICON + 'Ask the tutor about this</button>' : '') + '</section>';
   }).join('');
 }
@@ -5389,11 +5393,13 @@ function clTopicRow(w, t, tut) {
   var c = clinicFor(w, t.subj, t.t), busy = CLMAKE && CLMAKE.busy, mk = busy && CLMAKE.k === t.k;
   var again = c && c.state === 'secure' && t.last && t.last > c.securedAt;   // marks lost on a paper added since it was secured
   var sub = rdNum(t.per) + ' marks lost a paper · ' + t.n + ' question' + (t.n === 1 ? '' : 's') + (t.concept ? ' · ' + Math.round(t.concept / t.lost * 100) + '% on ideas' : '');
+  var err = CLMAKE && !CLMAKE.busy && CLMAKE.err && CLMAKE.k === t.k;
   var right = c && c.state !== 'secure' ? '<span class="pf-badge warn">' + esc(clStateText(c)) + '</span>'
-    : mk ? '<span class="cl-making">Reading your answers and writing the lesson. This takes up to a minute…</span>'
+    : mk ? '<span class="cl-making" role="status">Reading your answers, writing the lesson and having an examiner check it. This takes one to three minutes. <span data-clclock>' + clClock() + '</span></span>'
     : c && !again ? '<span class="pf-badge ok">' + esc(clStateText(c)) + '</span>'
-    : tut ? '<button class="pf-btn ghost" data-act="clnew" data-v="' + esc(t.k) + '"' + (busy ? ' disabled' : '') + '>' + (c ? 'Start again' : 'Start') + '</button>' : '';
-  return '<li><div><b>' + esc(t.name) + '</b><span>' + esc(sub) + '</span></div>' + right + '</li>';
+    : tut ? '<button class="pf-btn ghost" data-act="clnew" data-v="' + esc(t.k) + '"' + (busy ? ' disabled' : '') + '>' + (err ? 'Try again' : c ? 'Start again' : 'Start') + '</button>' : '';
+  return '<li' + (err ? ' class="cl-haserr"' : '') + '><div><b>' + esc(t.name) + '</b><span>' + esc(sub) + '</span></div>' + right +
+    (err ? '<div class="ch-err cl-rowerr" role="alert">' + esc(CLMAKE.err) + '</div>' : '') + '</li>';
 }
 R.clinic = function () {
   var el = document.getElementById('t-clinic'); if (!el) return;
@@ -5407,7 +5413,6 @@ R.clinic = function () {
   var tops = clinicTopics(w), subs = [];
   tops.forEach(function (t) { if (subs.indexOf(t.subj) < 0) subs.push(t.subj); });
   h += '<div class="pf-card cl-topics"><div class="pf-ch"><h2>Choose a topic</h2><span class="pf-note">Most marks lost a paper first</span></div>' +
-    (CLMAKE && CLMAKE.err ? '<div class="ch-err" role="alert">' + esc(CLMAKE.err) + '</div>' : '') +
     (subs.length ? subs.map(function (sj) {
       var ts = tops.filter(function (t) { return t.subj === sj; }), all = KEEP['cltop:' + sj];
       return '<div class="cl-sub"><h3>' + esc(mkName(w, sj)) + '</h3><ul class="cl-tl">' + ts.slice(0, all ? 99 : 5).map(function (t) { return clTopicRow(w, t, tut); }).join('') + '</ul>' +
@@ -5415,14 +5420,21 @@ R.clinic = function () {
     }).join('') : '<p class="pf-note">Topics appear here once a paper is marked question by question.</p>') + '</div>';
   el.innerHTML = h;
 };
+// How long the lesson has been in the making, so a long wait never looks stuck.
+function clClock() { var n = CLMAKE && CLMAKE.t0 ? Math.floor((Date.now() - CLMAKE.t0) / 1000) : 0; return Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2); }
 function clinicNew(w, key) {
   if (CLMAKE && CLMAKE.busy) return;
   var t = clinicTopics(w).filter(function (x) { return x.k === key; })[0]; if (!t || !STU[w]) return;
-  CLMAKE = { k: key, busy: true, err: '' }; R.clinic();
+  var mk = CLMAKE = { k: key, busy: true, err: '', t0: Date.now() }; R.clinic();
+  mk.tick = setInterval(function () { var el = document.querySelector('[data-clclock]'); if (CLMAKE !== mk || !mk.busy) clearInterval(mk.tick); else if (el) el.textContent = clClock(); }, 1000);
+  var done = function () { clearInterval(mk.tick); };
   api('POST', '/api/clinic/new', { studentId: STU[w].id, subject: t.subj, topic: t.t, name: t.name }).then(function (r) {
-    var L = clinicLoad(w); L.rows = [r.clinic].concat(L.rows.filter(function (c) { return c.id !== r.clinic.id; })); CLMAKE = null; R.clinic();
+    done(); var L = clinicLoad(w); L.rows = [r.clinic].concat(L.rows.filter(function (c) { return c.id !== r.clinic.id; })); CLMAKE = null; R.clinic();
     var el = document.querySelector('.cl-card[data-id="' + r.clinic.id + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }, function (e) { CLMAKE = { k: key, busy: false, err: clErr(e) }; R.clinic(); });
+  }, function (e) {
+    done(); CLMAKE = { k: key, busy: false, err: clErr(e) }; R.clinic();
+    var el = document.querySelector('.cl-rowerr'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
 }
 function openClinicQuestion(w, id) {
   var cl = clinicById(w, id); if (!cl || !STU[w]) return;
