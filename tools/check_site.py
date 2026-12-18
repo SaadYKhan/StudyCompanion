@@ -1144,8 +1144,8 @@ try:
         pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
         pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(200)
         subs = [b.get_attribute('data-tab') for b in pg.locator('#subtabs [data-tab]').all()]
-        if subs[:2] != ['ready', 'insights']:
-            fails.append(tag + 'Insights should come straight after Exam readiness in Progress: ' + str(subs))
+        if subs[:3] != ['ready', 'mastery', 'insights']:
+            fails.append(tag + 'Topic mastery and Insights should come straight after Exam readiness in Progress: ' + str(subs))
         go(pg, 'insights')
         try: pg.wait_for_selector('#t-insights .en-item', timeout=8000)
         except Exception: fails.append(tag + 'the insights should be worked out on the page: ' + pg.inner_text('#t-insights')[:300])
@@ -1203,6 +1203,76 @@ try:
         if pg.evaluate("document.documentElement.scrollWidth") > 392:
             fails.append(tag + 'phone: the page should not scroll sideways')
         fails.extend(tag + e for e in errs)
+        ctx.close()
+        # ---- Topic mastery: every AS topic, scored by the engine; MK sees it straight away, with her own rating beside it ----
+        ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+        rst = rd_setup(pg, 'parent'); rst['en_units'] = {'s_mk': EN_UNITS + [{'board': 'pearson-ial', 'unit': 'WMA11', 'series': '2027-06', 'exam': '2027-05-06', 'optional': False, 'status': 'planned'}]}
+        tag = 'topic mastery: '
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        go(pg, 'mastery')
+        try: pg.wait_for_selector('#t-mastery .ms-row', timeout=8000)
+        except Exception: fails.append(tag + 'the topics should be scored on the page: ' + pg.inner_text('#t-mastery')[:300])
+        txt = pg.inner_text('#t-mastery')
+        units = [h.inner_text() for h in pg.locator('#t-mastery .ms-unit h2').all()]
+        if not any(u.startswith('WPH11') for u in units) or not any(u.startswith('WMA12') for u in units) or not any(u.startswith('WMA11') for u in units):
+            fails.append(tag + 'every unit she is entered for should be listed: ' + str(units))
+        nrows = pg.locator('#t-mastery .ms-unit').filter(has_text='WPH11').locator('.ms-row').count()
+        if nrows != 8:
+            fails.append(tag + f'Physics Unit 1 should list all 8 of its topics, not {nrows}')
+        if 'not mapped to ideas yet' not in txt or 'No evidence yet' not in txt:
+            fails.append(tag + 'a unit not mapped yet, and topics with no evidence, should say so')
+        if not re.search(r'Exam questions \d+ of \d+ marks', txt) or not re.search(r'(Weak|Shaky|Secure|Mastered)', ' '.join(pg.locator('#t-mastery .ms-row .ms-lv').all_inner_texts())):
+            fails.append(tag + 'scored topics should show a level and the marks behind it')
+        if 'MK\u2019s rating:' not in txt or 'no AI' not in txt:
+            fails.append(tag + 'her own rating should show beside the evidence, and the page should say it uses no AI')
+        if len(pg.locator('#t-mastery .pf-kpi').all()) != 3:
+            fails.append(tag + 'there should be a count for each subject')
+        pg.locator('#t-mastery .ms-unit').filter(has_text='WPH11').locator('details > summary').first.click(); pg.wait_for_timeout(120)
+        if 'Ideas in this topic' not in pg.inner_text('#t-mastery') or pg.locator('#t-mastery details[open] .ms-ideas tbody tr').count() < 2:
+            fails.append(tag + 'opening a topic should show the ideas in it with their three measures')
+        pg.click('#t-mastery [data-act="mssubj"][data-v="Physics"]'); pg.wait_for_timeout(150)
+        hs = [h.inner_text() for h in pg.locator('#t-mastery .ms-unit h2').all()]
+        if not hs or any(not h.startswith('WPH') for h in hs):
+            fails.append(tag + 'the subject filter should show only that subject: ' + str(hs))
+        bad = pg.evaluate("""() => { var caps = 0, small = [];
+          document.querySelectorAll('#t-mastery *').forEach(function (el) {
+            if (!el.offsetParent) return;
+            var cs = getComputedStyle(el); if (cs.textTransform === 'uppercase') caps++;
+            var own = Array.from(el.childNodes).some(function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+            if (own && parseFloat(cs.fontSize) < 12.9 && small.length < 3) small.push(el.className + ' ' + cs.fontSize); });
+          return [caps, small]; }""")
+        if bad[0] or bad[1]:
+            fails.append(tag + f'design rules: {bad[0]} in capitals, small text {bad[1]}')
+        qb = pg.locator('#t-mastery [data-act="msq"]')
+        if qb.count():
+            qb.first.click(); pg.wait_for_timeout(300)
+            if not pg.locator('#t-qlog').is_visible():
+                fails.append(tag + 'a topic\'s questions link should open the question log')
+        else:
+            fails.append(tag + 'a topic with questions in the question log should link to them')
+        pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(150); pg.click('#subtabs [data-tab="mastery"]'); pg.wait_for_timeout(150)
+        pg.click('#t-mastery [data-act="mssubj"][data-v="all"]'); pg.wait_for_timeout(150)
+        # what MK sees: Topic mastery straight away, under My progress; Insights only once switched on
+        pg.select_option('[data-act="view"]', 'a'); pg.wait_for_timeout(300)
+        pg.click('#tabs [data-sec][data-tabs~="kprog"]'); pg.wait_for_timeout(400)
+        if not pg.locator('#t-mastery').is_visible() or not pg.locator('#t-mastery .ms-row').count():
+            fails.append(tag + 'MK should see Topic mastery under My progress straight away')
+        elif 'Your rating:' not in pg.inner_text('#t-mastery'):
+            fails.append(tag + 'in her own view it should say "Your rating"')
+        if pg.locator('#t-insights').is_visible():
+            fails.append(tag + 'Insights should still wait for the parent\'s switch')
+        fails.extend(tag + e for e in errs)
+        ctx.close()
+        ctx = br.new_context(viewport={'width': 390, 'height': 860}); pg = ctx.new_page()
+        rst = rd_setup(pg, 'parent'); rst['en_units'] = {'s_mk': EN_UNITS}
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        go(pg, 'mastery')
+        try: pg.wait_for_selector('#t-mastery .ms-row', timeout=8000)
+        except Exception: fails.append(tag + 'phone: the topics should show')
+        if pg.evaluate("document.documentElement.scrollWidth") > 392:
+            fails.append(tag + 'phone: the page should not scroll sideways')
         ctx.close()
         # ---- profile and roadmap: built from each child's profile; its dates flow into Key dates ----
         ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []

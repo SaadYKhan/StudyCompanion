@@ -21,6 +21,20 @@
     WST01: { s: 'Maths', lv: 'AS', n: 'S1: Statistics 1', raw: 75, ums: 100, min: 90 },
     WME01: { s: 'Maths', lv: 'AS', n: 'M1: Mechanics 1', raw: 75, ums: 100, min: 90 }
   };
+  // The AS curriculum: each unit’s topics in our own words (the AS topics page shows the same list from study.js;
+  // tools/test_engine.mjs keeps the two equal). Topic i of a unit is key 'UNIT:i' in RATED below.
+  var CURRICULUM = {
+    WPH11: ["Motion: suvat, displacement–time and velocity–time graphs", "Projectiles", "Forces, free-body diagrams and Newton's laws", "Moments and centre of gravity", "Momentum and its conservation (one dimension)", "Work, energy, power and efficiency", "Fluids: density, upthrust, viscosity, Stokes' law, terminal velocity", "Materials: Hooke's law, stress, strain, Young modulus"],
+    WPH12: ["Progressive waves: speed, frequency, phase, path difference", "Superposition and standing waves", "Refraction and total internal reflection", "Diffraction, interference and diffraction gratings", "Polarisation", "Photoelectric effect and the photon model", "Energy levels, line spectra and electron diffraction", "Current, charge and drift velocity", "Resistance, resistivity and I–V graphs", "Series and parallel circuits; potential dividers", "EMF and internal resistance"],
+    WPH13: ["Planning an experiment and controlling variables", "Choosing instruments and measuring well", "Uncertainties and percentage uncertainty", "Graphs: plotting, gradients, linearising equations", "Core practicals from Units 1 and 2"],
+    WMA11: ["Indices and surds", "Quadratic functions and the discriminant", "Equations and inequalities", "Sketching curves", "Transformations of graphs", "Straight-line graphs", "Trigonometry: sine rule, cosine rule, area", "Radian measure: arcs and sectors", "Differentiation", "Integration"],
+    WMA12: ["Algebraic division, factor theorem and proof", "Coordinate geometry of circles", "Exponentials and logarithms", "Binomial expansion", "Sequences and series (arithmetic and geometric)", "Trigonometric identities and equations", "Differentiation: stationary points", "Integration: definite integrals, areas, trapezium rule"],
+    WME01: ["Modelling assumptions", "Vectors in mechanics", "Constant acceleration and travel graphs", "Vertical motion under gravity", "Newton's laws, connected particles and pulleys", "Friction", "Momentum and impulse", "Statics of a particle", "Moments"],
+    WST01: ["Modelling with statistics", "Measures of location and spread", "Box plots, histograms and outliers", "Probability", "Correlation and regression", "Discrete random variables", "The normal distribution"],
+    WCH11: ["Moles, concentration, yield and atom economy", "Ideal gas equation (pV = nRT) and unit conversions", "Atomic structure, isotopes and mass spectra", "Electronic configuration and ionisation energies", "Periodicity", "Ionic bonding", "Covalent and metallic bonding; shapes of molecules", "Organic naming and isomerism", "Alkanes and fuels", "Alkenes and addition polymers"],
+    WCH12: ["Enthalpy changes, Hess's law and bond enthalpies", "Intermolecular forces", "Redox and oxidation numbers", "Group 2 chemistry", "Group 7 (halogen) chemistry", "Kinetics: collision theory and Maxwell–Boltzmann", "Equilibrium and Le Chatelier", "Halogenoalkanes", "Alcohols", "Mass spectrometry and infrared spectroscopy"],
+    WCH13: ["Practical techniques and safety", "Titrations and their calculations", "Tests for ions and functional groups", "Uncertainties and evaluating a method", "Core practicals from Units 1 and 2"]
+  };
   // Specification point -> ideas, per unit (point numbers as Pearson numbers them).
   var POINTS = {
     WPH11: {
@@ -76,26 +90,26 @@
     s1spread: 's.loc s.spread s.code', s1plots: 's.hist s.stem s.box s.skew', s1prob: 's.prob s.venn s.cond s.indep',
     s1corr: 's.sxy s.reg s.regint s.pmcc', s1drv: 's.drv s.ex s.unif', s1norm: 's.norm s.ninv s.npar'
   };
-  // The AS topics page's ratings (keys like 'WPH11:0', in the order of study.js alevel.as topics) -> ideas: what she
-  // says about herself, set against what her answers show.
+  // Curriculum topics (keys like 'WPH11:0', in the order of CURRICULUM) -> ideas: how each topic is scored on the
+  // Topic mastery page, and how the AS topics page's ratings are set against the answers. Units not mapped yet have none.
   var RATED = {
-    'WPH11:0': 'p.suvat p.mgraph', 'WPH11:1': 'p.proj', 'WPH11:2': 'p.fbd p.n2 p.weight p.n3 p.sv p.resolve p.resultant',
+    'WPH11:0': 'p.suvat p.mgraph p.cpg', 'WPH11:1': 'p.proj', 'WPH11:2': 'p.fbd p.n2 p.weight p.n3 p.sv p.resolve p.resultant',
     'WPH11:3': 'p.moment p.equil', 'WPH11:4': 'p.mom', 'WPH11:5': 'p.work p.energy p.encons p.power p.eff',
     'WPH11:6': 'p.density p.upthrust p.stokes p.terminal p.cpvisc', 'WPH11:7': 'p.hooke p.stress p.fxgraph p.ssgraph p.elastic p.cpyoung',
-    'WCH11:0': 'c.mole c.mr c.conc c.empf c.rmass c.yield c.eqn', 'WCH11:1': 'c.gasvol', 'WCH11:2': 'c.atom c.iso c.ms',
+    'WCH11:0': 'c.terms c.mole c.mr c.conc c.empf c.rmass c.yield c.eqn c.formexp c.obs', 'WCH11:1': 'c.gasvol c.cpmv', 'WCH11:2': 'c.atom c.iso c.ms',
     'WCH11:3': 'c.iedef c.orb c.iefac c.ieev c.config', 'WCH11:4': 'c.period', 'WCH11:5': 'c.ionform c.ionic c.ionsize c.polar',
-    'WCH11:6': 'c.cov c.covgiant c.eneg c.molpolar c.shape c.metal', 'WCH11:7': 'c.homol c.name c.isomer c.geoiso',
+    'WCH11:6': 'c.cov c.covgiant c.eneg c.molpolar c.shape c.metal', 'WCH11:7': 'c.homol c.name c.isomer c.geoiso c.rtypes c.hazard',
     'WCH11:8': 'c.alkane c.combust c.crude c.pollut c.altfuel c.frs c.fission', 'WCH11:9': 'c.alkene c.alkrxn c.eladd c.poly c.polydisp',
     'WST01:0': 's.model', 'WST01:1': 's.loc s.spread s.code', 'WST01:2': 's.hist s.stem s.box s.skew', 'WST01:3': 's.prob s.venn s.cond s.indep',
     'WST01:4': 's.sxy s.reg s.regint s.pmcc', 'WST01:5': 's.drv s.ex s.unif', 'WST01:6': 's.norm s.ninv s.npar',
     'WMA11:0': 'm.ind m.surd', 'WMA11:1': 'm.qgraph m.disc m.csq m.quad', 'WMA11:2': 'm.simul m.ineq', 'WMA11:3': 'm.poly m.sketch',
     'WMA11:4': 'm.trans', 'WMA11:5': 'm.line m.perp', 'WMA11:6': 'm.sinecos m.trigg', 'WMA11:7': 'm.rad', 'WMA11:8': 'm.dmean m.diff m.tang',
-    'WMA11:9': 'm.int'
+    'WMA11:9': 'm.int', 'WCH12:1': 'c.imf'
   };
   var split = function (o) { var out = {}; Object.keys(o).forEach(function (k) { out[k] = o[k].split(' '); }); return out; };
   var points = {}; Object.keys(POINTS).forEach(function (u) { points[u] = split(POINTS[u]); });
   B['pearson-ial'] = {
-    id: 'pearson-ial', name: 'Pearson Edexcel International A level', units: UNITS, points: points, unmapped: UNMAPPED,
+    id: 'pearson-ial', name: 'Pearson Edexcel International A level', units: UNITS, points: points, unmapped: UNMAPPED, curriculum: CURRICULUM,
     topics: split(TOPICS), rated: split(RATED), papers: (B['pearson-ial'] && B['pearson-ial'].papers) || {}
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -130,5 +130,32 @@ const root = RC.insights.find((i) => i.k === "root");
 check("insights: two weak ideas on one foundation point to it", root && root.ideas[0] === "p.resolve" && root.ideas.includes("p.proj") && root.ideas.includes("p.n2"), JSON.stringify(RC.insights.map((i) => i.t)));
 check("rules: everything runs with no evidence at all", run([]).insights.length === 0 && run([]).coverage.length === 2);
 
+// ---- the curriculum and Topic mastery ----
+for (const u of ["WPH11", "WCH11", "WST01", "WMA11"]) { const inTopics = new Set(Object.entries(B.rated).filter(([k]) => k.startsWith(u + ":")).flatMap(([, v]) => v));
+  for (const i of E.unitIdeas(B, u)) check(`curriculum: ${u}'s idea ${i} belongs to one of its topics, so its marks are counted`, inTopics.has(i)); }
+for (const u of STUDY.alevel.as) check(`curriculum: ${u.code}'s topics match the AS topics page word for word`, JSON.stringify(B.curriculum[u.code]) === JSON.stringify(u.topics));
+check("curriculum: every AS unit is in it", Object.keys(B.curriculum).length === STUDY.alevel.as.length);
+for (const k of Object.keys(B.rated)) { const [u, i] = k.split(":"); check(`curriculum: ${k} is a topic of ${u}`, (B.curriculum[u] || []).length > +i); }
+const CU = [{ unit: "WPH11", exam: "2027-05-07" }, { unit: "WPH12", exam: "2027-05-12" }];
+const cur = (questions, more) => { const inp = Object.assign({ asOf: "2026-12-17", board: "pearson-ial", units: CU, questions }, more || {}); return E.curriculum(inp, E.run(inp)); };
+const proj = (q, m, x, w, extra) => mk(q, m, x, w, Object.assign({ pos: 18, n: 34 }, extra || {}));
+let C = cur([]);
+check("mastery: every topic of each unit she is entered for is listed", C.length === 2 && C[0].topics.length === B.curriculum.WPH11.length && C[1].topics.length === B.curriculum.WPH12.length);
+check("mastery: with no evidence every topic says so", C.every((u) => u.topics.every((t) => t.level === "none")));
+check("mastery: a unit not mapped yet says so", C[1].mapped === false && C[1].mappedTopics === 0 && C[0].mapped === true);
+C = cur([proj("Q14(a)", 0, 5, ["concept"]), proj("Q14(a)", 0, 5, ["concept"], { id: "b:Q14(a)", paper: "b" })]);
+const pj = C[0].topics[1];
+check("mastery: lost exam questions on a topic make it weak, with the marks behind it", pj.name === "Projectiles" && pj.level === "weak" && pj.papers.m === 0 && pj.papers.x === 10 && pj.papers.n === 2 && pj.basis === "exam", JSON.stringify(pj));
+check("mastery: other topics stay without evidence", C[0].topics[7].level === "none");
+C = cur([proj("Q14(a)", 5, 5, [], { added: "2026-11-01" }), proj("Q14(a)", 5, 5, [], { id: "b:Q14(a)", paper: "b", added: "2026-11-01" })],
+  { practice: [{ source: "ph21:Q14(a)", date: "2026-12-10", marks: 4, max: 4, fresh: true }, { source: "ph21:Q14(a)", date: "2026-12-12", marks: 4, max: 4, fresh: true }] });
+check("mastery: secure in exam questions and right again a week later is mastered", C[0].topics[1].level === "mastered" && C[0].topics[1].practice.m === 8, JSON.stringify(C[0].topics[1]));
+C = cur([proj("Q14(a)", 5, 5, []), proj("Q14(a)", 5, 5, [], { id: "b:Q14(a)", paper: "b" })]);
+check("mastery: secure without a later check stays secure, not mastered", C[0].topics[1].level === "secure", C[0].topics[1].level);
+C = cur([], { cards: [{ id: "p01", u: "WPH11", sp: ["7"], n: 8, h: "rrrrrrrr", b: 4, r: 8, last: "2026-12-16" }] });
+check("mastery: a level from flash cards alone says it rests on recall", C[0].topics[1].level !== "none" && C[0].topics[1].basis === "recall" && C[0].topics[1].cards.k === 1 && C[0].topics[1].cards.n === 1);
+C = cur([mk("Q1", 0, 2, ["concept"], { unit: "WPH12", ref: "P99999X", topic: "zz", id: "w:Q1", paper: "w", pos: 0, n: 1 })]);
+check("mastery: marked work in a unit not mapped yet is listed as not counted, never dropped quietly", C[1].marked === 1 && C[1].uncounted === 1, JSON.stringify([C[1].marked, C[1].uncounted]));
+
 console.log(failed ? `${failed} engine checks FAILED (${passed} passed)` : `all engine checks passed (${passed})`);
 process.exit(failed ? 1 : 0);

@@ -69,11 +69,12 @@
     var ideaUnit = {}; Object.keys(board.points).forEach(function (u) { unitIdeas(board, u).forEach(function (i) { if (!ideaUnit[i]) ideaUnit[i] = u; }); });
 
     // ---- marked papers ----
-    var parts = [], byRef = {}, papers = {};
+    var parts = [], byRef = {}, papers = {}, skipped = [];
     (input.questions || []).forEach(function (q) {
       if (q.m == null || q.x == null || !(q.x > 0)) return;   // summaries without marks are not evidence
       if (dayNum(q.added) != null && dayNum(q.added) > dayNum(asOf)) return;
-      var t = tagsFor(q, board, ideas); if (!t.prim.length) return;
+      var t = tagsFor(q, board, ideas);
+      if (!t.prim.length) { skipped.push({ id: q.id, unit: q.unit }); return; }   // nothing known about what it tests yet: listed, not counted
       var tags = uniq(q.w).filter(function (x) { return BLAME[x] != null || x === 'notyet'; });
       var part = { q: q, t: t, tags: tags, frac: Math.max(0, Math.min(1, q.m / q.x)), late: q.n > 1 && q.pos / (q.n - 1) >= LATE };
       parts.push(part); byRef[q.id] = part;
@@ -124,9 +125,11 @@
     });
 
     // ---- practice questions (her own tries) ----
+    var pracList = [], mcqList = [], cardList = [];
     (input.practice || []).forEach(function (r) {
       var p = byRef[r.source]; if (!p || !(r.max > 0)) return;
       if (dayNum(r.date) != null && dayNum(r.date) > dayNum(asOf)) return;
+      pracList.push({ prim: p.t.prim, marks: r.marks, max: r.max });
       var w0 = (r.fresh === false ? W.again : W.fresh) * marksW(r.max) * ageW(r.date, asOf), s = Math.max(0, Math.min(1, r.marks / r.max));
       p.t.prim.forEach(function (i) { S(i).apply.push({ w: p.t.indexed ? w0 : w0 / p.t.prim.length, s: s, d: r.date, ref: r.source, src: 'practice' }); });
       p.t.sec.forEach(function (i) { S(i).apply.push({ w: W.sec * w0, s: s + (1 - s) / 2, d: r.date, src: 'practice' }); });
@@ -135,6 +138,7 @@
     (input.mcq || []).forEach(function (a) {
       var p = byRef[a.qid]; if (!p) return;
       if (dayNum(a.date) != null && dayNum(a.date) > dayNum(asOf)) return;
+      mcqList.push({ prim: p.t.prim, right: !!a.right });
       var w0 = W.mc * ageW(a.date, asOf);
       p.t.prim.forEach(function (i) { S(i).know.push({ w: w0, s: a.right ? 1 : 0, d: a.date, ref: a.qid, src: 'mcq' }); });
     });
@@ -146,6 +150,7 @@
       var ids = []; c.sp.forEach(function (pt) { ids = ids.concat(board.points[c.u][pt] || []); }); ids = uniq(ids);
       if (!ids.length) return;
       var hist = String(c.h || '').split(''), w0 = ageW(c.last, asOf);
+      cardList.push({ id: c.id, ideas: ids, known: (c.b || 0) >= 2 });
       ids.forEach(function (i) {
         (cardIdeas[i] = cardIdeas[i] || []).push(c.id);
         hist.forEach(function (ch) { S(i).know.push({ w: W.card * w0, s: ch === 'r' ? 1 : ch === 'p' ? 0.5 : 0, d: c.last, src: 'card' }); });
@@ -193,7 +198,9 @@
 
     var res = { asOf: asOf, ideas: out, dependants: dependants, papers: papers, parts: parts.length, indexed: parts.filter(function (p) { return p.t.indexed; }).length,
       unindexed: parts.filter(function (p) { return !p.t.indexed; }).map(function (p) { return p.q.id; }),
-      skillLost: skillLost, typeTot: typeTot, unfinished: unfinished, perUnit: perUnit };
+      skillLost: skillLost, typeTot: typeTot, unfinished: unfinished, perUnit: perUnit,
+      partList: parts.map(function (p) { return { id: p.q.id, unit: p.q.unit, prim: p.t.prim, m: p.q.m, x: p.q.x, notyet: p.tags.indexOf('notyet') >= 0 }; }),
+      pracList: pracList, mcqList: mcqList, cardList: cardList, skipped: skipped };
     res.coverage = coverage(units, board, out);
     res.insights = insights(res, input, board);
     res.check = input._noCheck ? [] : selfCheck(input);
@@ -384,8 +391,58 @@
     });
     return out;
   }
+  // ---- Topic mastery: every topic of each unit she is entered for, scored from the ideas it covers ----
+  // Level: from all the evidence on the topic's ideas (understanding and applying them), weighted by how much evidence
+  // each has, so exam and practice questions outweigh flash cards: under 1 of weight "none" (no evidence yet);
+  // below 0.5 weak; below 0.75 shaky; else secure; and mastered when it is also secure in exam questions with weight
+  // 2 or more and has held: right again a week or more after it was first right, or its flash cards have held.
+  // Tallies by source, for the page: marked exam parts (marks), practice questions (marks), multiple choice redone and
+  // flash cards (known: box 2 or more, as on the Flashcards page). A part or card counts for a topic when one of its
+  // main ideas (a card's: by its specification points) is one of the topic's ideas.
+  var LEVELS = ['none', 'weak', 'shaky', 'secure', 'mastered'];
+  function topicLevel(ids, R) {
+    var n = 0, sw = 0, an = 0, asw = 0, rn = 0, rsw = 0, tested = 0;
+    ids.forEach(function (i) {
+      var o = R.ideas[i]; if (!o) return;
+      [o.know, o.apply].forEach(function (m) { if (m.n > 0) { n += m.n; sw += m.n * m.mean; } });
+      if (o.apply.n > 0) { an += o.apply.n; asw += o.apply.n * o.apply.mean; }
+      if (o.retain.n > 0) { rn += o.retain.n; rsw += o.retain.n * o.retain.mean; }
+      if (o.know.n + o.apply.n >= W.enough) tested++;
+    });
+    var mean = n ? sw / n : null, level = n < W.enough ? 'none' : mean < 0.5 ? 'weak' : mean < 0.75 ? 'shaky' : 'secure';
+    if (level === 'secure' && an >= 2 && asw / an >= 0.75 && rn >= W.enough * 0.3 && rsw / rn >= 0.75) level = 'mastered';
+    // what the level rests on: exam-style questions, or only recall (flash cards, multiple choice, short facts)
+    return { level: level, mean: mean == null ? null : Math.round(mean * 100) / 100, n: r1(n), tested: tested, ideas: ids.length, basis: an >= W.enough ? 'exam' : 'recall' };
+  }
+  function curriculum(input, R) {
+    var board = G.SC_BOARDS[input.board || 'pearson-ial'], C = board.curriculum || {};
+    var units = (input.units || []).map(function (u) { return typeof u === 'string' ? { unit: u } : u; });
+    var inSet = function (prim, ids) { return prim.some(function (i) { return ids.indexOf(i) >= 0; }); };
+    return units.filter(function (u) { return C[u.unit]; }).map(function (u) {
+      var U = board.units[u.unit] || {}, mapped = board.unmapped.indexOf(u.unit) < 0;
+      var skippedHere = (R.skipped || []).filter(function (p) { return p.unit === u.unit; }).length;
+      var marked = (R.partList || []).filter(function (p) { return p.unit === u.unit; }).length + skippedHere;
+      var topics = C[u.unit].map(function (name, i) {
+        var ids = (board.rated[u.unit + ':' + i] || []).filter(function (x) { return R.ideas[x]; });
+        var t = topicLevel(ids, R), pp = { m: 0, x: 0, n: 0 }, pr = { m: 0, x: 0, n: 0 }, mc = { r: 0, n: 0 }, cd = { k: 0, n: 0 }, ny = 0;
+        if (ids.length) {
+          (R.partList || []).forEach(function (p) { if (!inSet(p.prim, ids)) return; if (p.notyet) { ny++; return; } pp.m += p.m; pp.x += p.x; pp.n++; });
+          (R.pracList || []).forEach(function (p) { if (inSet(p.prim, ids)) { pr.m += p.marks; pr.x += p.max; pr.n++; } });
+          (R.mcqList || []).forEach(function (a) { if (inSet(a.prim, ids)) { mc.n++; if (a.right) mc.r++; } });
+          (R.cardList || []).forEach(function (c) { if (inSet(c.ideas, ids)) { cd.n++; if (c.known) cd.k++; } });
+        }
+        return { key: u.unit + ':' + i, name: name, ideas: ids, level: t.level, mean: t.mean, n: t.n, tested: t.tested, basis: t.basis, papers: pp, practice: pr, mcq: mc, cards: cd, notyet: ny };
+      });
+      // marked work in a unit whose topics are not mapped to ideas yet is not counted: say so
+      var counted = {}; topics.forEach(function (t) { t.ideas.forEach(function (i) { counted[i] = 1; }); });
+      var uncounted = (R.partList || []).filter(function (p) { return p.unit === u.unit && !p.prim.some(function (i) { return counted[i]; }); }).length + skippedHere;
+      return { unit: u.unit, name: U.n || u.unit, s: U.s || '', exam: u.exam || null, optional: !!u.optional, mapped: mapped, marked: marked, uncounted: uncounted,
+        mappedTopics: topics.filter(function (t) { return t.ideas.length; }).length, topics: topics };
+    });
+  }
+
   // run() as of an earlier day, without its own self-check
   function runQuiet(input) { var i2 = {}; for (var k in input) if (k !== '_qi') i2[k] = input[k]; i2._noCheck = true; try { return run(i2); } catch (e) { return null; } }
 
-  G.SC_ENGINE = { version: 1, run: run, parseTag: parseTag, tagsFor: tagsFor, unitIdeas: unitIdeas, W: W, BLAME: BLAME };
+  G.SC_ENGINE = { version: 1, run: run, curriculum: curriculum, topicLevel: topicLevel, LEVELS: LEVELS, parseTag: parseTag, tagsFor: tagsFor, unitIdeas: unitIdeas, W: W, BLAME: BLAME };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -514,6 +514,25 @@ a:hover { color: var(--pf-ivory); }
 .en-band.secure { color: var(--pf-ok); } .en-band.shaky { color: var(--pf-warn); } .en-band.weak { color: var(--pf-bad); } .en-band.none { color: var(--pf-placeholder); }
 .en-cov td, .en-table td { font-size: 13.5px; }
 .pf-tab .en-group, .pf-tab .en-how { margin-bottom: var(--cds-gap-md); }
+.ms-bar { margin-bottom: var(--cds-gap-md); } .ms-bar .pf-note { margin: 0 0 8px; max-width: 75ch; }
+.ms-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ms-unit { margin-bottom: var(--cds-gap-md); } .ms-uh h2 { margin-bottom: 2px; } .ms-uh .pf-note { margin: 0 0 8px; }
+.ms-unc { margin: 0 0 8px; padding: 8px 12px; border-radius: var(--pf-radius); font-size: 13.5px; }
+.ms-list { list-style: none; margin: 0; padding: 0; }
+.ms-row { border-top: 1px solid var(--pf-line); padding: 10px 0; }
+.ms-row > summary, .ms-row > details > summary { cursor: pointer; list-style: none; }
+.ms-row details > summary::-webkit-details-marker { display: none; }
+.ms-row details > summary, li.ms-row { display: grid; grid-template-columns: minmax(12rem, 1.2fr) auto; gap: 4px 14px; align-items: baseline; }
+.ms-name { color: var(--pf-ivory); font-size: 14.5px; } details > summary .ms-name::before { content: '\25B8'; color: var(--pf-steel); margin-right: 6px; font-size: 13px; }
+details[open] > summary .ms-name::before { content: '\25BE'; }
+.ms-lv { justify-self: end; font-size: 13px; padding: 1px 9px; border-radius: var(--pf-radius-pill); border: 1px solid var(--pf-line-2); color: var(--pf-placeholder); white-space: nowrap; }
+.ms-key .ms-lv { justify-self: auto; }
+.ms-lv.weak { color: var(--pf-bad); border-color: rgba(240, 114, 111, .45); } .ms-lv.shaky { color: var(--pf-warn); border-color: rgba(236, 154, 82, .45); }
+.ms-lv.secure { color: var(--pf-ok); border-color: rgba(70, 195, 145, .45); } .ms-lv.mastered { color: var(--pf-navy); background: var(--pf-ok); border-color: var(--pf-ok); }
+.ms-ev { grid-column: 1 / -1; font-size: 13px; color: var(--pf-steel); max-width: 80ch; }
+.ms-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ms-rate { font-size: 13px; color: var(--pf-steel); } .ms-rate.off { color: var(--pf-warn); }
+.ms-ideas { margin-top: 8px; } .ms-ideas td { font-size: 13.5px; }
 .rd-evl { margin: 6px 0 10px; padding-left: 1.2rem; } .rd-evl b { color: var(--pf-ivory); font-weight: 500; display: inline-block; min-width: 2.8rem; }
 /* Concept clinic */
 .cl-intro p { color: var(--pf-steel-2); max-width: 62rem; margin: 0; } .cl-intro p + p { margin-top: 6px; }
@@ -1319,6 +1338,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-sources" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-family" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-ready" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-mastery" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-insights" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-clinic" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-marks" role="tabpanel" hidden></section>
@@ -1602,11 +1622,11 @@ function rHead() {
 
 /* ---------- tabs ---------- */
 var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['mcq', 'Multiple choice'], ['clinic', 'Concept clinic'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
-  ['ready', 'Exam readiness'], ['insights', 'Insights'], ['marks', 'Where marks are lost'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
+  ['ready', 'Exam readiness'], ['mastery', 'Topic mastery'], ['insights', 'Insights'], ['marks', 'Where marks are lost'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
   ['report', 'Weekly report'], ['family', 'Family'], ['phub', 'Practice'], ['kset', 'Reminders'], ['topics', 'Topics']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
 var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'mcq', 'clinic', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'topics', 'formulas']],
-  ['progress', 'Progress', ['ready', 'insights', 'marks', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
+  ['progress', 'Progress', ['ready', 'mastery', 'insights', 'marks', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
 /* The children's layout (a child signed in, or a parent viewing "exactly what X sees"): four places instead of five
@@ -1614,7 +1634,7 @@ var SECLAST = {};
    another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
 var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'clinic', 'mcq', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
-var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['ready', 'insights', 'marks', 'badges'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
+var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['ready', 'mastery', 'insights', 'marks', 'badges'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
 var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
   log: 'Study time', dates: 'Dates', sat: 'SAT scores', reading: 'Reading', maths: 'Competitions', alevel: 'AS exams', topics: 'AS and A level topics', puzzles: 'Brain puzzles', sources: 'Where the dates come from' };
 function kidUI() { return !!(VIEW && ACCT && ACCT.linked); }
@@ -3525,7 +3545,7 @@ var TAB_WHO = { ready: 'a', clinic: 'a', alevel: 'a', topics: 'a', notes: 'a', s
 
 function kids() { if (VIEW) return [VIEW]; return ['a', 'b'].filter(function (w) { return !ACCT || STU[w]; }); }
 function canSee(w) { return kids().indexOf(w) >= 0; }
-function tabAllowed(id) { if (id === 'insights') return enKids().length > 0; if (id === 'phub' || KCOMBO[id]) return kidUI(); if (id === 'kset') return kidUI() && (PUSH.state === 'on' || PUSH.state === 'blocked'); if (id === 'family' || id === 'report') return IS_PARENT && !VIEW; if (id === 'apps') return kids().some(appsAllowed); if (id === 'mock') return kids().length === 1 && !kidUI(); /* children sit papers on paper and send them for marking */ return !TAB_WHO[id] || canSee(TAB_WHO[id]); }
+function tabAllowed(id) { if (id === 'insights') return enKids().length > 0; if (id === 'mastery') return msKids().length > 0; if (id === 'phub' || KCOMBO[id]) return kidUI(); if (id === 'kset') return kidUI() && (PUSH.state === 'on' || PUSH.state === 'blocked'); if (id === 'family' || id === 'report') return IS_PARENT && !VIEW; if (id === 'apps') return kids().some(appsAllowed); if (id === 'mock') return kids().length === 1 && !kidUI(); /* children sit papers on paper and send them for marking */ return !TAB_WHO[id] || canSee(TAB_WHO[id]); }
 function logWho() { if (VIEW) return VIEW; var w = sget('logwho', 'a'); return canSee(w) ? w : (kids()[0] || 'a'); }
 function renderTabs() {
   document.body.classList.toggle('kid', kidUI());
@@ -3953,7 +3973,7 @@ function pracLoad(w) {
   return L;
 }
 function pracRerender() { var mk = document.getElementById('t-marks'); if (mk && !mk.hidden && R.marks) R.marks(); famRerender();
-  ['today', 'overview', 'report', 'ready', 'insights'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
+  ['today', 'overview', 'report', 'ready', 'insights', 'mastery'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
 // The child's own results on practice questions from one mistake (a parent trying one out does not count).
 function pracFor(q) {
   var L = pracList(qWho(q)); if (!L) return null;
@@ -5145,7 +5165,7 @@ function mcqLoad(w) {
   }
   return L;
 }
-function mcqRerender() { ['mcq', 'phub', 'ready', 'insights'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); }
+function mcqRerender() { ['mcq', 'phub', 'ready', 'insights', 'mastery'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); }
 function mcqItems(L) { var out = []; L.papers.forEach(function (p) { p.items.forEach(function (it) { out.push({ p: p, it: it }); }); }); return out; }
 // Each question's counted answers (the first each day) and where it stands.
 function mcqState(L) {
@@ -5824,7 +5844,7 @@ function enSetup(w) {
   }
   return L;
 }
-function enRerender() { var el = document.getElementById('t-insights'); if (el && !el.hidden && R.insights) R.insights(); }
+function enRerender() { ['insights', 'mastery'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); }
 // What the engine needs, from what the page already has. Ids are the database's question ids (qDbRef), as practice
 // questions name their source.
 function enInput(w, units) {
@@ -5893,14 +5913,29 @@ function enIdeasHtml(Res, subj, entered) {
     rows.map(function (o) { return '<tr><td>' + esc(o.n) + (o.notyet ? ' <span class="en-meta">(not taught yet on ' + o.notyet + ' part' + (o.notyet === 1 ? '' : 's') + ')</span>' : '') + '</td>' + cell(o.know) + cell(o.apply) + cell(o.retain) + '<td class="r">' + (o.lost ? o.lost.toFixed(1) : '') + '</td></tr>'; }).join('') +
     '</tbody></table></div></details>';
 }
-function enChildHtml(w) {
-  var nm = kidName(w), E = enSetup(w), PL = pracLoad(w), ML = mcqLoad(w), h = '', miss = [];
-  if (EN.st === 'error') return '<div class="pf-card rd-stale" role="alert"><b>Insights could not load.</b> Reload the page to try again.</div>';
-  if (E && E.err) return '<div class="pf-card rd-stale" role="alert"><b>Not up to date.</b> What ' + esc(nm) + ' is entered for did not load. Reload the page to try again.</div>';
-  if (EN.st !== 'ready' || !E || E.loading || (PL && PL.loading) || (ML && ML.loading)) return '<p class="pf-note en-wait">Working out the insights\u2026</p>';
+// The engine's result for a child, once its files and her evidence have loaded: { I, Res, miss } or { html } to show
+// meanwhile. Run once per change of evidence and shared by Insights and Topic mastery.
+var ENRES = {};
+function enReady(w, what) {
+  var nm = kidName(w), E = enSetup(w), PL = pracLoad(w), ML = mcqLoad(w), miss = [];
+  if (EN.st === 'error') return { html: '<div class="pf-card rd-stale" role="alert"><b>' + esc(what) + ' could not load.</b> Reload the page to try again.</div>' };
+  if (E && E.err) return { html: '<div class="pf-card rd-stale" role="alert"><b>Not up to date.</b> What ' + esc(nm) + ' is entered for did not load. Reload the page to try again.</div>' };
+  if (EN.st !== 'ready' || !E || E.loading || (PL && PL.loading) || (ML && ML.loading)) return { html: '<p class="pf-note en-wait">Working out ' + esc(what.toLowerCase()) + '\u2026</p>' };
   if (PL && PL.err) miss.push('practice question results'); if (ML && ML.err) miss.push('multiple choice answers');
-  var I = enInput(w, E.units), Res;
-  try { Res = SC_ENGINE.run(I); } catch (e) { return '<div class="pf-card rd-stale" role="alert"><b>Insights could not be worked out.</b> Reload the page to try again.</div>'; }
+  var I = enInput(w, E.units), sum = function (a, f) { return a.reduce(function (t, x) { return t + (+f(x) || 0); }, 0); };
+  var key = [TODAY, I.questions.length, sum(I.questions, function (q) { return q.m; }), sum(I.questions, function (q) { return q.x; }), I.practice.length, sum(I.practice, function (r) { return r.marks; }),
+    I.mcq.length, I.cards.map(function (c) { return c.id + c.n + c.b; }).join(), JSON.stringify(I.rated), JSON.stringify(E.units)].join('|');
+  var c = ENRES[w];
+  if (!c || c.key !== key) {
+    try { c = ENRES[w] = { key: key, I: I, Res: SC_ENGINE.run(I) }; } catch (e) { return { html: '<div class="pf-card rd-stale" role="alert"><b>' + esc(what) + ' could not be worked out.</b> Reload the page to try again.</div>' }; }
+  }
+  return { I: c.I, Res: c.Res, miss: miss, E: E };
+}
+function enMissHtml(miss) { return miss.length ? '<div class="pf-card rd-stale" role="alert"><b>Not up to date.</b> The ' + esc(miss.join(' and ')) + ' did not load, so they are left out below. Reload the page to try again.</div>' : ''; }
+function enChildHtml(w) {
+  var nm = kidName(w), h = '', rd = enReady(w, 'Insights');
+  if (rd.html) return rd.html;
+  var I = rd.I, Res = rd.Res, miss = rd.miss;
   if (miss.length) h += '<div class="pf-card rd-stale" role="alert"><b>Not up to date.</b> The ' + esc(miss.join(' and ')) + ' did not load, so they are left out below. Reload the page to try again.</div>';
   // the parent's switch
   if (IS_PARENT && !kidUI()) h += '<div class="pf-card en-show"><p>' + (STU[w].insights ? esc(nm) + ' sees this page under My progress.' : 'Only parents see this page for now. ' + esc(nm) + ' sees it once you switch it on.') + '</p>' +
@@ -5948,6 +5983,87 @@ function enShow(w, v) {
   api('PUT', '/api/engine/show', { studentId: s.id, show: !!v }).then(function (r) { s.insights = !!r.show; if (ENGL[s.id]) ENGL[s.id].show = s.insights; R.insights(); },
     function () { var el = document.getElementById('t-insights'); if (el) el.insertAdjacentHTML('afterbegin', '<div class="pf-card rd-stale" role="alert"><b>Not saved.</b> The switch could not be changed. Try again.</div>'); });
 }
+
+/* ---------- Topic mastery: every AS topic, scored by the study engine (no AI) ----------
+   The curriculum (each unit's topics) comes from the board layer (site/engine/boards/), the units from what she is
+   entered for (the database), and each topic's level from SC_ENGINE.curriculum: the evidence on the ideas the topic
+   covers. Her own rating (the AS and A level topics page) shows beside it. Shown to the child and parents whenever
+   the child has a set-up; it shares the engine's run with Insights (enReady). */
+var MS_LV = { none: 'No evidence yet', weak: 'Weak', shaky: 'Shaky', secure: 'Secure', mastered: 'Mastered' };
+var MS_RATE = ['Not yet', 'Shaky', 'Secure'];
+var MS_SUBJ = [['all', 'All'], ['Physics', 'Physics'], ['Chemistry', 'Chemistry'], ['Maths', 'Maths']];
+function msKids() { return kids().filter(function (w) { return !!(STU[w] && STU[w].engine > 0); }); }
+function msQs(w, k) { return stuQs(w).filter(function (q) { return qTopic(q.t).chk === k || (q.also || []).some(function (t) { return qTopic(t).chk === k; }); }).length; }
+function msEvidence(t) {
+  var b = [];
+  if (t.papers.n) b.push('Exam questions ' + t.papers.m + ' of ' + t.papers.x + ' marks (' + t.papers.n + ' part' + (t.papers.n === 1 ? '' : 's') + ')');
+  if (t.practice.n) b.push('Practice ' + t.practice.m + ' of ' + t.practice.x + ' marks');
+  if (t.mcq.n) b.push('Multiple choice redone ' + t.mcq.r + ' of ' + t.mcq.n);
+  if (t.cards.n) b.push('Flash cards ' + t.cards.k + ' of ' + t.cards.n + ' known');
+  var tail = [];
+  if (t.level !== 'none' && t.basis === 'recall') tail.push('from recall only, not exam questions yet');
+  if (t.level !== 'none' && t.tested < t.ideas.length) tail.push('evidence on ' + t.tested + ' of its ' + t.ideas.length + ' ideas');
+  if (t.notyet) tail.push(t.notyet + ' part' + (t.notyet === 1 ? '' : 's') + ' not taught yet');
+  return (b.length ? b.join(' \u00b7 ') : 'Nothing marked on it yet') + (tail.length ? '. ' + tail.join('; ').replace(/^./, function (c) { return c.toUpperCase(); }) : '');
+}
+function msRatingHtml(w, t) {
+  if (OWNER.topics !== w) return '';
+  var v = rating(topicState(), t.key), who = kidUI() ? 'Your rating' : kidName(w) + '\u2019s rating', off = '';
+  if (v === 2 && (t.level === 'weak' || t.level === 'shaky')) off = ': the answers say ' + MS_LV[t.level].toLowerCase();
+  else if (v === 0 && (t.level === 'secure' || t.level === 'mastered')) off = ': the answers say ' + MS_LV[t.level].toLowerCase();
+  return '<span class="ms-rate' + (off ? ' off' : '') + '">' + who + ': ' + MS_RATE[v] + esc(off) + '</span>';
+}
+function msTopicHtml(w, u, t, Res) {
+  var nq = msQs(w, t.key);
+  var head = '<span class="ms-name">' + esc(t.name) + '</span><span class="ms-lv ' + t.level + '">' + MS_LV[t.level] + '</span>' +
+    '<span class="ms-ev">' + esc(msEvidence(t)) + '</span>' +
+    ((OWNER.topics === w || nq) ? '<span class="ms-foot">' + msRatingHtml(w, t) +
+      (nq ? '<button class="sc-qlink" data-act="msq" data-w="' + w + '" data-k="' + esc(t.key) + '" title="Open these questions in the question log">' + nq + ' question' + (nq === 1 ? '' : 's') + '</button>' : '') + '</span>' : '');
+  if (!t.ideas.length) return '<li class="ms-row">' + head + '</li>';
+  var rows = t.ideas.map(function (i) { var o = Res.ideas[i]; return o ? '<tr><td>' + esc(o.n) + '</td>' + ['know', 'apply', 'retain'].map(function (k) { return '<td class="nw"><span class="en-band ' + o[k].band + '">' + EN_BAND[o[k].band] + '</span></td>'; }).join('') + '</tr>' : ''; }).join('');
+  return '<li class="ms-row"><details data-keep="ms:' + t.key + '"' + (KEEP['ms:' + t.key] ? ' open' : '') + '><summary>' + head + '</summary>' +
+    '<div class="pf-scroll"><table class="pf-table ms-ideas"><thead><tr><th>Ideas in this topic</th><th>Understands</th><th>Applies</th><th>Retains</th></tr></thead><tbody>' + rows + '</tbody></table></div></details></li>';
+}
+function msChildHtml(w) {
+  var rd = enReady(w, 'Topic mastery'); if (rd.html) return rd.html;
+  var C = SC_ENGINE.curriculum(rd.I, rd.Res), sub = sget('mssubj', 'all'), h = enMissHtml(rd.miss);
+  var subjOf = function (u) { return u.s; };
+  // by subject: how many topics stand where
+  h += '<div class="pf-kpis">' + MS_SUBJ.slice(1).map(function (o) {
+    var ts = []; C.forEach(function (u) { if (subjOf(u) === o[0]) ts = ts.concat(u.topics); });
+    if (!ts.length) return '';
+    var c = function (l) { return ts.filter(function (t) { return l.indexOf(t.level) >= 0; }).length; };
+    return kpi(o[1], c(['secure', 'mastered']) + ' of ' + ts.length, 'topics secure', c(['shaky']) + ' shaky, ' + c(['weak']) + ' weak, ' + c(['none']) + ' with no evidence yet');
+  }).join('') + '</div>';
+  h += '<div class="pf-card ms-bar"><p class="pf-note">Each topic\u2019s level comes from the marked papers, practice questions, multiple choice and flash cards, worked out in code (no AI). ' +
+    'Slips in arithmetic, units or counting count against those skills, not the topic. Open a topic to see the ideas in it.</p>' +
+    '<p class="pf-note ms-key"><span class="ms-lv weak">Weak</span> mostly lost <span class="ms-lv shaky">Shaky</span> half to three quarters right <span class="ms-lv secure">Secure</span> three quarters or more right <span class="ms-lv mastered">Mastered</span> secure in exam questions and still right a week or more later</p>' +
+    '<div class="tp-ctl"><span class="pf-seg" role="group" aria-label="Subject">' + MS_SUBJ.map(function (o) { return '<button data-act="mssubj" data-v="' + o[0] + '" aria-pressed="' + (sub === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>' +
+    (OWNER.topics === w && R.topics && tabAllowed('topics') ? '<button class="sc-qlink" data-act="tab" data-tab="topics">Rate the topics</button>' : '') + '</div></div>';
+  var shown = C.filter(function (u) { return sub === 'all' || subjOf(u) === sub; });
+  if (!shown.length) h += '<div class="pf-empty">No AS units for this subject.</div>';
+  ['Physics', 'Chemistry', 'Maths'].forEach(function (sj) {
+    var us = shown.filter(function (u) { return subjOf(u) === sj; }); if (!us.length) return;
+    h += '<div class="pf-over">' + esc(sj) + '</div>';
+    us.forEach(function (u) {
+      var cnt = function (l) { return u.topics.filter(function (t) { return t.level === l; }).length; }, done = cnt('secure') + cnt('mastered');
+      var note = !u.mapped && !u.mappedTopics ? 'Its topics are not mapped to ideas yet, so they are scored once its first paper is marked.'
+        : !u.mapped ? 'Only some of its topics are mapped to ideas so far.' : '';
+      h += '<div class="pf-card ms-unit"><div class="ms-uh"><div><h2>' + esc(u.unit + ' ' + u.name) + '</h2><p class="pf-note">' +
+        (u.exam ? 'Exam ' + esc(fmt(u.exam)) + ' (' + relD(u.exam) + ')' : 'Exam date not set') + (u.optional ? ' \u00b7 one of a choice' : '') + ' \u00b7 ' + done + ' of ' + u.topics.length + ' topics secure' + '</p></div></div>' +
+        (u.uncounted ? '<div class="rd-stale ms-unc" role="alert"><b>Not all counted.</b> ' + u.uncounted + ' marked question part' + (u.uncounted === 1 ? ' is' : 's are') + ' not counted in these topics yet, because what ' + (u.uncounted === 1 ? 'it tests is' : 'they test is') + ' not mapped to ideas yet.</div>' : '') +
+        (note ? '<p class="pf-note">' + esc(note) + '</p>' : '') +
+        '<ul class="ms-list">' + u.topics.map(function (t) { return msTopicHtml(w, u, t, rd.Res); }).join('') + '</ul></div>';
+    });
+  });
+  return h;
+}
+R.mastery = function () {
+  var el = document.getElementById('t-mastery'); if (!el) return;
+  var ws = msKids(); if (!ws.length) { el.innerHTML = ''; return; }
+  enLoad();
+  el.innerHTML = ws.map(function (w) { return (ws.length > 1 ? '<div class="pf-over">' + esc(kidName(w)) + ' \u00b7 Topic mastery</div>' : '') + msChildHtml(w); }).join('');
+};
 
 /* ---------- badges page ---------- */
 R.badges = function () {
@@ -7505,6 +7621,8 @@ app.addEventListener('click', function (ev) {
   if (a === 'qclear') { sset('qf', qf0()); sset('qtext', ''); QMORE = QPAGE; return refresh(); }
   if (a === 'tpsubj') { sset('tpsubj', v); return R.topics(); }
   if (a === 'qmore') { QMORE += 15; var yq = window.scrollY; rQList(); window.scrollTo(0, yq); return; }
+  if (a === 'mssubj') { sset('mssubj', v); return R.mastery(); }
+  if (a === 'msq') { sset('qwho', b.getAttribute('data-w')); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: 'all', why: 'all', chk: b.getAttribute('data-k'), sort: 'paper' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
   if (a === 'qchk') { sset('qwho', 'a'); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: 'all', why: 'all', chk: b.getAttribute('data-k'), sort: 'paper' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
   if (a === 'qchkx') { setQF({ chk: '' }); return refresh(); }
   if (a === 'qfocus') { sset('qwho', v.split(':')[0]); sset('qf', { subj: 'all', paper: 'all', res: 'fix', topic: 'all', why: 'all', chk: '', focus: v, sort: 'lost' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
