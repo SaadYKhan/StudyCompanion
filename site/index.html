@@ -347,6 +347,7 @@ a:hover { color: var(--pf-ivory); }
 .cd-big span { font-size: 13px; color: var(--pf-steel); }
 .cd-table td small { display: block; color: var(--pf-steel); font-size: 13px; }
 .kd-fold { margin: var(--cds-gap-md) 0; }
+.kd-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--cds-gap-md); margin: var(--cds-gap-md) 0; }
 .kd-foldbtn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--pf-ivory); cursor: pointer; background: var(--pf-card); border: 1px solid var(--pf-line); border-radius: var(--pf-radius, 12px); padding: 16px 18px; }
 .kd-foldbtn:hover, .kd-foldbtn:focus-visible { border-color: var(--pf-gold-lo); }
 .kd-foldbtn b { display: block; font-size: 17px; font-weight: 500; } .kd-foldbtn > span > span { font-size: 14px; color: var(--pf-steel-2); }
@@ -1633,8 +1634,8 @@ var SECLAST = {};
    sections and twenty pages. Practice opens as a set of tiles; pages that belong together are shown one after
    another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
 var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'clinic', 'mcq', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'maths', 'ks3', 'alevel', 'formulas']],
-  ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
-var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['ready', 'mastery', 'insights', 'marks', 'badges'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
+  ['progress', 'My progress', ['kprog', 'mastery', 'insights']], ['plan', 'My plan', ['kplan', 'sources']]];
+var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['ready', 'marks', 'badges'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
 var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
   log: 'Study time', dates: 'Dates', sat: 'SAT scores', reading: 'Reading', maths: 'Competitions', alevel: 'AS exams', topics: 'AS and A level topics', puzzles: 'Brain puzzles', sources: 'Where the dates come from' };
 function kidUI() { return !!(VIEW && ACCT && ACCT.linked); }
@@ -1663,7 +1664,7 @@ function setTab(id, push) {
   }
   TABS.forEach(function (t) { document.getElementById('t-' + t[0]).hidden = show.indexOf(t[0]) < 0; });
   if (kid && anchor && KFOLD[id] && KFOLD[id].tabs.indexOf(anchor) >= 0) KEEP[KFOLD[id].k] = true;   // a link to the roadmap or profile opens the fold
-  pageHeads(id, show); applyFold(id, show);
+  pageHeads(id, show); applyFold(id, show); applyLinks(id, show);
   R[id]();
   if (anchor && anchor !== show[0]) setTimeout(function () { var h = document.getElementById('kh-' + anchor); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }, 0);
   if (push) { try { history.replaceState(null, '', location.pathname + location.search + '#' + (anchor || id)); } catch (e) { /* sandboxed */ } }
@@ -1681,8 +1682,20 @@ function applyFold(id, show) {
   bar.innerHTML = '<button class="kd-foldbtn" data-act="kfold" data-v="' + id + '" aria-expanded="' + open + '"><span><b>' + esc(F.t) + '</b><span>' + esc(F.s) + '</span></span><i aria-hidden="true">' + (open ? 'Close' : 'Open') + '</i></button>';
   tabs.forEach(function (t) { document.getElementById('kh-' + t).hidden = !open; document.getElementById('t-' + t).hidden = !open; });
 }
+// Pages of their own in a place, opened from its main page by a link at the top (children only), never stacked into
+// it: Topic mastery and Insights from My progress. Each has a way back.
+var KLINKS = { kprog: [['mastery', 'Every AS topic, and how secure your answers show it is'], ['insights', 'Where your marks go, and what to work on first']] };
+function applyLinks(id, show) {
+  var L = kidUI() && KLINKS[id] ? KLINKS[id].filter(function (x) { return R[x[0]] && tabAllowed(x[0]); }) : [], box = document.getElementById('klinks');
+  if (!L.length) { if (box) box.hidden = true; return; }
+  if (!box) { box = document.createElement('div'); box.id = 'klinks'; box.className = 'kd-links'; }
+  var head = document.getElementById('kh-' + show[0]); head.parentNode.insertBefore(box, head);
+  box.hidden = false;
+  box.innerHTML = L.map(function (x) { return '<button class="kd-foldbtn" data-act="tab" data-tab="' + x[0] + '"><span><b>' + esc(tabLabel(x[0])) + '</b><span>' + esc(x[1]) + '</span></span><i aria-hidden="true">Open</i></button>'; }).join('');
+}
 function kidSubHtml(id, sec, show) {
   var h = '';
+  if (sec[0] === 'progress' && !KCOMBO[id]) h += '<button class="kd-back" data-act="tab" data-tab="kprog">← My progress</button>';
   if (sec[0] === 'practice' && id !== 'phub') h += '<button class="kd-back" data-act="tab" data-tab="phub">← All practice</button>';
   if (sec[0] === 'plan' && !KCOMBO[id]) h += '<button class="kd-back" data-act="tab" data-tab="kplan">← My plan</button>';
   if (show.length > 1) h += '<span class="kd-on">On this page</span>' + show.map(function (t) { return '<button data-act="kjump" data-v="' + t + '">' + esc(tabLabel(t)) + '</button>'; }).join('');

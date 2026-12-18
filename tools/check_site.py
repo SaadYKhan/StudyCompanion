@@ -1182,15 +1182,19 @@ try:
         # what MK sees: the page appears under My progress once switched on
         pg.select_option('[data-act="view"]', 'a'); pg.wait_for_timeout(300)
         pg.click('#tabs [data-sec][data-tabs~="kprog"]'); pg.wait_for_timeout(300)
-        if not pg.locator('#t-insights').is_visible() or 'Show it to MK' in pg.inner_text('#t-insights') or 'Hide it from MK' in pg.inner_text('#t-insights'):
-            fails.append(tag + 'switched on, MK should see Insights under My progress, without the parent\'s switch')
+        if pg.locator('#t-insights').is_visible() or not pg.locator('#klinks [data-tab="insights"]').count():
+            fails.append(tag + 'switched on, Insights should be a page of its own, linked from the top of My progress, not part of it')
+        else:
+            pg.click('#klinks [data-tab="insights"]'); pg.wait_for_timeout(300)
+            if not pg.locator('#t-insights').is_visible() or pg.locator('#t-ready').is_visible() or 'Show it to MK' in pg.inner_text('#t-insights') or 'Hide it from MK' in pg.inner_text('#t-insights') or '← My progress' not in pg.inner_text('#subtabs'):
+                fails.append(tag + 'MK\'s Insights page should stand alone, with a way back to My progress and without the parent\'s switch')
         pg.select_option('[data-act="view"]', ''); pg.wait_for_timeout(200)
         go(pg, 'insights'); pg.wait_for_timeout(200)
         pg.click('#t-insights [data-act="enshow"]'); pg.wait_for_timeout(300)
         pg.select_option('[data-act="view"]', 'a'); pg.wait_for_timeout(300)
         pg.click('#tabs [data-sec][data-tabs~="kprog"]'); pg.wait_for_timeout(300)
-        if pg.locator('#t-insights').is_visible():
-            fails.append(tag + 'switched off, MK should not see Insights')
+        if pg.locator('#t-insights').is_visible() or pg.locator('#klinks [data-tab="insights"]').count():
+            fails.append(tag + 'switched off, MK should not see Insights or a link to it')
         ctx.close()
         # a phone: the page fits
         ctx = br.new_context(viewport={'width': 390, 'height': 860}); pg = ctx.new_page()
@@ -1257,10 +1261,19 @@ try:
         # what MK sees: Topic mastery straight away, under My progress; Insights only once switched on
         pg.select_option('[data-act="view"]', 'a'); pg.wait_for_timeout(300)
         pg.click('#tabs [data-sec][data-tabs~="kprog"]'); pg.wait_for_timeout(400)
-        if not pg.locator('#t-mastery').is_visible() or not pg.locator('#t-mastery .ms-row').count():
-            fails.append(tag + 'MK should see Topic mastery under My progress straight away')
-        elif 'Your rating:' not in pg.inner_text('#t-mastery'):
-            fails.append(tag + 'in her own view it should say "Your rating"')
+        if pg.locator('#t-mastery').is_visible() or pg.locator('#subtabs [data-act="kjump"][data-v="mastery"]').count():
+            fails.append(tag + 'Topic mastery should be a page of its own, not part of My progress')
+        if not pg.locator('#klinks [data-tab="mastery"]').count() or pg.locator('#klinks [data-tab="mastery"]').bounding_box()['y'] > pg.locator('#kh-ready').bounding_box()['y']:
+            fails.append(tag + 'My progress should open with a link to Topic mastery')
+        else:
+            pg.click('#klinks [data-tab="mastery"]'); pg.wait_for_timeout(400)
+            if not pg.locator('#t-mastery').is_visible() or not pg.locator('#t-mastery .ms-row').count() or pg.locator('#t-ready').is_visible():
+                fails.append(tag + 'MK should see Topic mastery as a page of its own straight away')
+            elif 'Your rating:' not in pg.inner_text('#t-mastery') or '← My progress' not in pg.inner_text('#subtabs'):
+                fails.append(tag + 'in her own view it should say "Your rating", with a way back to My progress')
+            pg.click('#subtabs .kd-back'); pg.wait_for_timeout(300)
+            if not pg.locator('#t-ready').is_visible() or pg.locator('#t-mastery').is_visible():
+                fails.append(tag + '← My progress should go back to My progress')
         if pg.locator('#t-insights').is_visible():
             fails.append(tag + 'Insights should still wait for the parent\'s switch')
         fails.extend(tag + e for e in errs)
