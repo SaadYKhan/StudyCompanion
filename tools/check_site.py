@@ -658,7 +658,7 @@ try:
                 # key notes, marked by hand (no tutor to check answers): flips, grades, re-queues a missed card, saves, survives a reload
                 store['no_tutor'] = True; pg.reload(); pg.wait_for_timeout(500)
                 go(pg, 'notes'); pg.wait_for_timeout(300)
-                if '210' not in pg.inner_text('#t-notes') or 'Mark-scheme phrases' not in pg.inner_text('#t-notes'):
+                if '219' not in pg.inner_text('#t-notes') or 'Mark-scheme phrases' not in pg.inner_text('#t-notes'):
                     fails.append('key notes: card total missing')
                 pg.click('[data-act="ntu"][data-v="WST01"]'); pg.wait_for_timeout(150)
                 if '37' not in pg.inner_text('#ntDeckLine'):
@@ -700,8 +700,8 @@ try:
                 if not any(c.startswith('Projectiles') for c in chips) or any(c.startswith(('Forces5', 'Motion1', 'Energy1')) or c in ('Forces', 'Motion', 'Energy') for c in chips):
                     fails.append('key notes: topic buttons wrong: ' + ' | '.join(chips))
                 pg.click('.nt-chip[data-v="Projectiles"]'); pg.wait_for_timeout(150)
-                if 'This selection: 5 cards' not in pg.inner_text('#ntDeckLine'):
-                    fails.append('key notes: picking a topic should give its 5 cards: ' + pg.inner_text('#ntDeckLine'))
+                if 'This selection: 7 cards' not in pg.inner_text('#ntDeckLine'):
+                    fails.append('key notes: picking a topic should give its 7 cards: ' + pg.inner_text('#ntDeckLine'))
                 pg.click('.nt-chip[data-v="all"]'); pg.wait_for_timeout(150)
                 pg.click('[data-act="ntstart"][data-v="10"]'); pg.wait_for_timeout(200)
                 if not pg.locator('#ntAns').count() or pg.locator('#ntA').count() or 'Verify' not in pg.inner_text('#ntCard'):

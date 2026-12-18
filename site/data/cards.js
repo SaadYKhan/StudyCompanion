@@ -10,7 +10,7 @@
    The Physics and Maths papers come with a formula list, so those cards test when to use a formula,
    definitions and traps rather than memorising equations. Chemistry gives only a periodic table. */
 (typeof window !== "undefined" ? window : globalThis).CARDS = {   // the API reads the same cards to check answers
-  updated: "2026-12-17",
+  updated: "2026-12-18",
   units: [
     { u: "WPH11", n: "Physics Unit 1", s: "Physics" },
     { u: "WCH11", n: "Chemistry Unit 1", s: "Chemistry" },
@@ -21,7 +21,7 @@
     /* ---------------- Physics Unit 1: Mechanics and Materials ---------------- */
     { id: "p01", u: "WPH11", t: "Motion and graphs", k: "mine", sp: ["1", "2", "3"], src: "Physics Oct 2024 Q3",
       q: "Displacement–time graph: how do you find the AVERAGE velocity?", a: "Total displacement ÷ total time. (The gradient at one point is the instantaneous velocity; the area under a displacement–time graph means nothing.)" },
-    { id: "p02", u: "WPH11", t: "Motion and graphs", k: "mine", sp: ["1", "2", "3"], src: "Physics June 2022 Q8; Oct 2024 Q19(b)",
+    { id: "p02", u: "WPH11", t: "Motion and graphs", k: "mine", sp: ["1", "2", "3"], src: "Physics June 2022 Q8; Oct 2024 Q19(b); Jan 2025 Q8",
       q: "Velocity–time graph: what do the gradient and the area give?", a: "Gradient = acceleration (Δv ÷ Δt). Area = displacement. Area below the time axis is negative: displacement = area above − area below; distance = area above + area below." },
     { id: "p03", u: "WPH11", t: "Motion and graphs", k: "know", sp: ["1", "2", "3"], fixed: "2026-12-17",
       q: "When can you use the equations for uniformly accelerated motion (the suvat equations)?", a: "Only when the acceleration is uniform (constant), for motion in one dimension (a straight line)." },
@@ -93,8 +93,8 @@
       q: "Elastic vs plastic deformation.", a: "Elastic: returns to its original length when the force is removed. Plastic: permanent deformation; it does not return." },
     { id: "p38", u: "WPH11", t: "Materials", k: "mine", sp: ["29", "30"], src: "Physics June 2021 Q9",
       q: "Order of the points on a stress–strain curve for a ductile metal.", a: "Limit of proportionality → elastic limit → yield point → breaking stress (where it fractures)." },
-    { id: "p39", u: "WPH11", t: "Materials", k: "mine", sp: ["28", "30", "32"], src: "Physics June 2022 Q4",
-      q: "Stress–strain graph: what are the gradient and the area?", a: "Gradient of the straight (Hooke's law) part = Young modulus, E = stress ÷ strain. Elastic strain energy comes from the area under a FORCE–EXTENSION graph, not this one." },
+    { id: "p39", u: "WPH11", t: "Materials", k: "mine", sp: ["28", "30", "32"], fixed: "2026-12-18", src: "Physics June 2022 Q4; Jan 2025 Q17(b)(ii)",
+      q: "Stress–strain graph: what are the gradient and the area?", a: "Gradient of the straight (Hooke's law) part = Young modulus, E = stress ÷ strain. Area = energy stored per unit VOLUME, because stress × strain = (F ÷ A) × (Δx ÷ x) = FΔx ÷ V. So energy stored = area × volume (A × x). The area under a FORCE–EXTENSION graph gives the energy directly." },
     { id: "p40", u: "WPH11", t: "Materials", k: "know", sp: ["32"],
       q: "Force–extension graph: what is the area?", a: "The work done = elastic strain energy stored: ½FΔx = ½kΔx² in the straight-line region." },
     { id: "p42", u: "WPH11", t: "Materials", k: "mine", sp: ["27"], src: "Physics Oct 2024 Q18(b)",
@@ -383,7 +383,7 @@
       q: "A skydiver falls at terminal velocity. Where does the gravitational potential energy he loses go?", a: "All of it into work done against air resistance, because his kinetic energy is constant. While still speeding up: GPE lost = KE gained + work done against air resistance." },
     { id: "p61", u: "WPH11", t: "Newton's laws", k: "mine", sp: ["9"], src: "Physics June 2025 Q20(d)",
       q: "A skydiver opens his parachute. How do the forces change his acceleration?", a: "Air resistance becomes greater than weight → resultant force upwards → he decelerates. As he slows, air resistance falls → the deceleration decreases → until air resistance = weight → zero resultant force and zero acceleration (a new, lower terminal velocity). Weight never changes." },
-    { id: "p62", u: "WPH11", t: "Forces and vectors", k: "mine", sp: ["5", "9"], src: "Physics June 2025 Q8 and Q18(b)",
+    { id: "p62", u: "WPH11", t: "Forces and vectors", k: "mine", sp: ["5", "9"], src: "Physics June 2025 Q8 and Q18(b); Jan 2025 Q12",
       q: "A box on a slope at angle θ, or a ball on a string pulled to angle θ from the vertical: the part of the weight along the motion?", a: "mg sin θ (for the string, θ is measured from the vertical). So a box sliding at constant speed has friction F = W sin θ, and a released pendulum starts with a = g sin θ. mg cos θ acts into the slope or along the string." },
     { id: "p63", u: "WPH11", t: "Exam technique", k: "mine", sp: ["1"], fixed: "2026-12-17", src: "Physics June 2025 Q13 and Q20(a)",
       q: "'Deduce whether…' using the equations for uniformly accelerated motion: the trap.", a: "Don't put in the value you are testing (like a = 9.81) and get it back. Use the data given (here s, u and t) to calculate the quantity, then compare it with the limit, then write the conclusion. Watch the signs: up positive means g = −9.81 m s⁻²." },
@@ -392,6 +392,24 @@
     { id: "p65", u: "WPH11", t: "Forces and vectors", k: "mine", sp: ["6", "8"], src: "Physics June 2025 Q5 and Q7",
       q: "Forces W, T₁ and T₂ act on an object in equilibrium. The vector equation? And how do you combine forces at right angles?", a: "W + T₁ + T₂ = 0: they form a closed triangle. Combine forces along the same line first (15 000 N down − 14 500 N up = 500 N down), then use Pythagoras with the perpendicular force: √(500² + 200²). Never subtract the squares." },
     { id: "p66", u: "WPH11", t: "Projectiles", k: "mine", sp: ["7"], src: "Physics June 2025 Q3",
-      q: "Two balls roll off the same table at different speeds (and with different masses). Which lands first?", a: "Neither (with air resistance negligible): the time to fall depends only on the height, because the vertical motion starts at 0 m s⁻¹ with acceleration g. The faster ball lands further away, not later." }
+      q: "Two balls roll off the same table at different speeds (and with different masses). Which lands first?", a: "Neither (with air resistance negligible): the time to fall depends only on the height, because the vertical motion starts at 0 m s⁻¹ with acceleration g. The faster ball lands further away, not later." },
+    { id: "p67", u: "WPH11", t: "Motion and graphs", k: "mine", sp: ["2", "3"], src: "Physics Jan 2025 Q5",
+      q: "Acceleration–time graph: what does the area under it give?", a: "The CHANGE IN VELOCITY (Δv), because (m s⁻²) × s = m s⁻¹. Displacement is the area under a velocity–time graph. Multiply the axis units to check." },
+    { id: "p68", u: "WPH11", t: "Newton's laws", k: "mine", sp: ["8", "9"], src: "Physics Jan 2025 Q9",
+      q: "An object moves UP through a fluid and accelerates upwards. Upthrust U up, weight W down. The equation for the drag D?", a: "Drag opposes the motion, so it acts DOWN, with the weight. Up as positive: U − W − D = ma, so D = U − W − ma. Put every force in with its sign before rearranging." },
+    { id: "p69", u: "WPH11", t: "Newton's laws", k: "mine", sp: ["9", "10"], src: "Physics Jan 2025 Q13(b)",
+      q: "A resistive force is proportional to a vehicle's weight. How does a heavy truck's deceleration compare with a light car's?", a: "The SAME. F = k × mg and F = ma, so ma = kmg and a = kg: the mass cancels. Only when the force is the same for both does the heavier one decelerate less." },
+    { id: "p70", u: "WPH11", t: "Work, energy and power", k: "mine", sp: ["17", "19"], src: "Physics Jan 2025 Q15(a)",
+      q: "Water flows 350 m down a pipe at 55° to the horizontal. Which distance goes into ΔEgrav = mgΔh?", a: "The VERTICAL drop: Δh = 350 × sin 55° = 287 m. Gravity does work only over the vertical distance, not along the pipe. And never cross out working that is right: replaced working is not marked." },
+    { id: "p71", u: "WPH11", t: "Work, energy and power", k: "mine", sp: ["22"], src: "Physics Jan 2025 Q15(b)",
+      q: "Total power input 350.8 MW, power wasted 256 MW. Efficiency?", a: "Useful = 350.8 − 256 = 94.8 MW. Efficiency = useful ÷ TOTAL INPUT = 94.8 ÷ 350.8 = 0.27 (27%). Never divide by the wasted power; an efficiency is never more than 1." },
+    { id: "p72", u: "WPH11", t: "Fluids", k: "mine", sp: ["9", "24"], src: "Physics Jan 2025 Q18(b)",
+      q: "A crane lifts a submerged object out of the water at constant speed. How does the cable tension change?", a: "Constant speed, so resultant force zero: tension = weight − upthrust. Less water is displaced as it rises, so the upthrust falls and the tension INCREASES. Fully out of the water, tension = weight." },
+    { id: "p73", u: "WPH11", t: "Projectiles", k: "mine", sp: ["5", "7"], src: "Physics Jan 2025 Q19(a)(i)–(ii)",
+      q: "A projectile launched at speed u, angle θ, from a height passes over a point a known horizontal distance away. Time to get there, and its height there?", a: "Time = horizontal distance ÷ u cos θ (no horizontal acceleration). Then vertically: s = (u sin θ)t − ½gt². Height above the ground = s + the launch height. Never use the full u, or a height, in place of a component." },
+    { id: "p74", u: "WPH11", t: "Projectiles", k: "mine", sp: ["5", "7"], src: "Physics Jan 2025 Q19(b)",
+      q: "Same launch speed, larger angle: why does the horizontal distance rise to a maximum and then fall?", a: "A larger angle raises the vertical component (u sin θ), so the time in the air increases, but lowers the horizontal component (u cos θ). Distance = time × horizontal velocity: one factor rises while the other falls, so the product has a maximum." },
+    { id: "p75", u: "WPH11", t: "Fluids", k: "mine", sp: ["24", "25"], src: "Physics Jan 2025 Q20(b)(ii)",
+      q: "A larger sphere of the same material falls through the same oil. Is its terminal velocity bigger or smaller, and why?", a: "Bigger. Drag ∝ r (Stokes' law: F = 6πηrv), but weight and upthrust ∝ r³ (volume). So weight − upthrust grows by a greater factor than the drag at a given speed, and the sphere must go faster before drag balances it. Say 'by a greater factor'." }
   ]
 };

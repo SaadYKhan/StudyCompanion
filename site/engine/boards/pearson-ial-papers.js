@@ -55,6 +55,21 @@
       'Q19(a)(i)': 'rec:state p.stokes', 'Q19(a)(ii)': 'calc:deduce p.terminal / p.stokes b.geom',
       'Q19(b)(i)': 'graph:explain p.mgraph', 'Q19(b)(ii)': 'graph:determine p.mgraph / b.grad'
     } },
+    // Physics Unit 1, January 2025
+    P78474A: { unit: 'WPH11', series: '2025-01', q: {
+      'Q1': 'mc p.stress', 'Q2': 'mc p.terminal / p.n2', 'Q3': 'mc p.sv', 'Q4': 'mc p.fxgraph', 'Q5': 'mc p.mgraph',
+      'Q6': 'mc p.hooke / b.ratio', 'Q7': 'mc p.cpg / p.suvat', 'Q8': 'mc p.mgraph / b.grad', 'Q9': 'mc p.n2 / p.fbd p.upthrust',
+      'Q10': 'mc p.equil / p.resolve',
+      'Q11': 'calc:calculate p.n2', 'Q12': 'calc:calculate p.suvat / p.resolve',
+      'Q13(a)': 'calc:calculate p.work / p.energy', 'Q13(b)': 'exp:explain p.n2 / p.weight',
+      'Q14(a)': 'rec:state p.n3', 'Q14(b)': 'calc:deduce p.mom',
+      'Q15(a)': 'calc:show p.energy / p.density p.power b.trig', 'Q15(b)': 'calc:calculate p.eff / p.power',
+      'Q16(a)': 'rec:state p.equil', 'Q16(b)': 'calc:deduce p.moment / p.equil',
+      'Q17(a)': 'calc:calculate p.stress', 'Q17(b)(i)': 'graph:determine p.stress / p.ssgraph b.geom', 'Q17(b)(ii)': 'exp:explain p.elastic / p.ssgraph',
+      'Q18(a)': 'draw:determine p.resultant', 'Q18(b)': 'ext:explain p.upthrust / p.n2 p.fbd',
+      'Q19(a)(i)': 'calc:show p.proj / p.resolve', 'Q19(a)(ii)': 'calc:determine p.proj / p.suvat p.resolve', 'Q19(b)': 'exp:explain p.proj / p.resolve',
+      'Q20(a)': 'exp:explain p.terminal / p.n2', 'Q20(b)(i)': 'calc:calculate p.stokes / p.suvat', 'Q20(b)(ii)': 'exp:explain p.terminal / p.stokes p.upthrust'
+    } },
     // Physics Unit 1, June 2025
     P78753A: { unit: 'WPH11', series: '2025-06', q: {
       'Q1': 'mc p.upthrust', 'Q2': 'mc p.equil', 'Q3': 'mc p.proj', 'Q4': 'mc p.n3', 'Q5': 'mc p.resolve / p.equil', 'Q6': 'mc p.mgraph',
