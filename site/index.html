@@ -500,6 +500,20 @@ a:hover { color: var(--pf-ivory); }
 .rd-checks .pos { color: var(--pf-ok); } .rd-checks .warn { color: var(--pf-warn); }
 .rd-stale { border-left: 3px solid var(--pf-gold-hi); color: var(--pf-ivory); margin-bottom: var(--cds-gap-md); }
 .rd-how p, .rd-how li { color: var(--pf-steel-2); font-size: 14px; max-width: 62rem; } .rd-how summary { cursor: pointer; color: var(--pf-ivory); }
+.en-group h2 { margin-bottom: var(--cds-gap-md); }
+.en-list { display: grid; gap: var(--cds-gap-lg); }
+.en-item + .en-item { border-top: 1px solid var(--pf-line); padding-top: var(--cds-gap-lg); }
+.en-item h3 { margin: 0 0 4px; color: var(--pf-ivory); font-size: var(--fs-3); font-weight: 600; }
+.en-item p { margin: 0 0 6px; color: var(--pf-steel-2); font-size: 14px; line-height: 1.55; max-width: 70ch; }
+.en-ev { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; padding: 0; list-style: none; }
+.en-ev li { font-size: 13px; color: var(--pf-steel-2); border: 1px solid var(--pf-line-2); border-radius: var(--pf-radius-sm); padding: 2px 8px; }
+.en-meta { font-size: 13px; color: var(--pf-steel); } .en-item .en-meta { display: block; max-width: 70ch; line-height: 1.5; }
+.en-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.en-show { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: var(--cds-gap-md); } .en-show p { margin: 0; color: var(--pf-steel-2); }
+.en-ideas { margin-top: var(--cds-gap-lg); } .en-ideas > summary { cursor: pointer; font-size: 13.5px; color: var(--pf-steel-2); padding: 4px 0; }
+.en-band.secure { color: var(--pf-ok); } .en-band.shaky { color: var(--pf-warn); } .en-band.weak { color: var(--pf-bad); } .en-band.none { color: var(--pf-placeholder); }
+.en-cov td, .en-table td { font-size: 13.5px; }
+.pf-tab .en-group, .pf-tab .en-how { margin-bottom: var(--cds-gap-md); }
 .rd-evl { margin: 6px 0 10px; padding-left: 1.2rem; } .rd-evl b { color: var(--pf-ivory); font-weight: 500; display: inline-block; min-width: 2.8rem; }
 /* Concept clinic */
 .cl-intro p { color: var(--pf-steel-2); max-width: 62rem; margin: 0; } .cl-intro p + p { margin-top: 6px; }
@@ -1305,6 +1319,7 @@ ol.ap-list li::before { counter-increment: ap; content: counter(ap); color: var(
   <section class="pf-tab" id="t-sources" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-family" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-ready" role="tabpanel" hidden></section>
+  <section class="pf-tab" id="t-insights" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-clinic" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-marks" role="tabpanel" hidden></section>
   <section class="pf-tab" id="t-profile" role="tabpanel" hidden></section>
@@ -1587,11 +1602,11 @@ function rHead() {
 
 /* ---------- tabs ---------- */
 var TABS = [['today', 'Today'], ['overview', 'Big picture'], ['notes', 'Flashcards'], ['qlog', 'Question log'], ['mcq', 'Multiple choice'], ['clinic', 'Concept clinic'], ['potd', 'Daily problem'], ['puzzles', 'Puzzles'], ['satm', 'SAT maths'], ['psatm', 'PSAT maths'], ['mock', 'Mock exams'], ['maths', 'Maths'], ['ks3', 'Topic map'], ['alevel', 'A Level'], ['formulas', 'Formulas & practicals'],
-  ['ready', 'Exam readiness'], ['marks', 'Where marks are lost'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
+  ['ready', 'Exam readiness'], ['insights', 'Insights'], ['marks', 'Where marks are lost'], ['fixed', 'Mistakes fixed'], ['badges', 'Badges'], ['log', 'Study log'], ['sat', 'SAT'], ['reading', 'Reading & reports'], ['roadmap', 'Roadmap'], ['dates', 'Key dates'], ['apps', 'Applications'], ['profile', 'Profile'], ['sources', 'Sources'],
   ['report', 'Weekly report'], ['family', 'Family'], ['phub', 'Practice'], ['kset', 'Reminders'], ['topics', 'Topics']];
 // Five places to go, each with a few pages: kept short so nothing feels like too much.
 var SECTIONS = [['home', 'Today', ['today', 'overview']], ['practice', 'Practice', ['notes', 'qlog', 'mcq', 'clinic', 'potd', 'puzzles', 'satm', 'psatm', 'mock', 'maths', 'ks3', 'alevel', 'topics', 'formulas']],
-  ['progress', 'Progress', ['ready', 'marks', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
+  ['progress', 'Progress', ['ready', 'insights', 'marks', 'fixed', 'badges', 'log', 'sat', 'reading']], ['plan', 'Plan', ['roadmap', 'dates', 'apps', 'profile', 'sources']], ['family', 'Family', ['report', 'family']]];
 var SEC_ICON = { home: '<path d="M12 4.5 4 11v8.5h5.5v-5h5v5H20V11z"/>', practice: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', plan: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.6c3 .1 5 2.3 5 5.4"/>' };
 var SECLAST = {};
 /* The children's layout (a child signed in, or a parent viewing "exactly what X sees"): four places instead of five
@@ -1599,7 +1614,7 @@ var SECLAST = {};
    another on a single page (KCOMBO), each under its own heading. The parent's family view keeps the full layout. */
 var KSECTIONS = [['home', 'Today', ['today']], ['practice', 'Practice', ['phub', 'kfix', 'clinic', 'mcq', 'topics', 'notes', 'potd', 'puzzles', 'satm', 'psatm', 'maths', 'ks3', 'alevel', 'formulas']],
   ['progress', 'My progress', ['kprog']], ['plan', 'My plan', ['kplan', 'sources']]];
-var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['ready', 'marks', 'badges'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
+var KCOMBO = { kfix: ['qlog', 'fixed'], kprog: ['ready', 'insights', 'marks', 'badges'], kplan: ['dates', 'roadmap', 'apps', 'profile', 'kset'] };
 var KLABEL = { kfix: 'Fix my mistakes', kprog: 'My progress', kplan: 'My plan', phub: 'Practice', fixed: 'How many you have fixed', qlog: 'Your questions', mock: 'Practice papers',
   log: 'Study time', dates: 'Dates', sat: 'SAT scores', reading: 'Reading', maths: 'Competitions', alevel: 'AS exams', topics: 'AS and A level topics', puzzles: 'Brain puzzles', sources: 'Where the dates come from' };
 function kidUI() { return !!(VIEW && ACCT && ACCT.linked); }
@@ -3510,7 +3525,7 @@ var TAB_WHO = { ready: 'a', clinic: 'a', alevel: 'a', topics: 'a', notes: 'a', s
 
 function kids() { if (VIEW) return [VIEW]; return ['a', 'b'].filter(function (w) { return !ACCT || STU[w]; }); }
 function canSee(w) { return kids().indexOf(w) >= 0; }
-function tabAllowed(id) { if (id === 'phub' || KCOMBO[id]) return kidUI(); if (id === 'kset') return kidUI() && (PUSH.state === 'on' || PUSH.state === 'blocked'); if (id === 'family' || id === 'report') return IS_PARENT && !VIEW; if (id === 'apps') return kids().some(appsAllowed); if (id === 'mock') return kids().length === 1 && !kidUI(); /* children sit papers on paper and send them for marking */ return !TAB_WHO[id] || canSee(TAB_WHO[id]); }
+function tabAllowed(id) { if (id === 'insights') return enKids().length > 0; if (id === 'phub' || KCOMBO[id]) return kidUI(); if (id === 'kset') return kidUI() && (PUSH.state === 'on' || PUSH.state === 'blocked'); if (id === 'family' || id === 'report') return IS_PARENT && !VIEW; if (id === 'apps') return kids().some(appsAllowed); if (id === 'mock') return kids().length === 1 && !kidUI(); /* children sit papers on paper and send them for marking */ return !TAB_WHO[id] || canSee(TAB_WHO[id]); }
 function logWho() { if (VIEW) return VIEW; var w = sget('logwho', 'a'); return canSee(w) ? w : (kids()[0] || 'a'); }
 function renderTabs() {
   document.body.classList.toggle('kid', kidUI());
@@ -3938,7 +3953,7 @@ function pracLoad(w) {
   return L;
 }
 function pracRerender() { var mk = document.getElementById('t-marks'); if (mk && !mk.hidden && R.marks) R.marks(); famRerender();
-  ['today', 'overview', 'report', 'ready'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
+  ['today', 'overview', 'report', 'ready', 'insights'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); var t = sget('tab', ''); if (document.getElementById('qList')) { var y = window.scrollY; rQList(); var h = document.getElementById('pracSum'); if (h) h.outerHTML = pracSummaryHtml(qStu()); window.scrollTo(0, y); } }
 // The child's own results on practice questions from one mistake (a parent trying one out does not count).
 function pracFor(q) {
   var L = pracList(qWho(q)); if (!L) return null;
@@ -5130,7 +5145,7 @@ function mcqLoad(w) {
   }
   return L;
 }
-function mcqRerender() { ['mcq', 'phub', 'ready'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); }
+function mcqRerender() { ['mcq', 'phub', 'ready', 'insights'].forEach(function (t) { var el = document.getElementById('t-' + t); if (el && !el.hidden && R[t]) R[t](); }); }
 function mcqItems(L) { var out = []; L.papers.forEach(function (p) { p.items.forEach(function (it) { out.push({ p: p, it: it }); }); }); return out; }
 // Each question's counted answers (the first each day) and where it stands.
 function mcqState(L) {
@@ -5774,6 +5789,165 @@ R.ready = function () {
   el.innerHTML = h;
   rdHover(el);
 };
+
+/* ---------- Insights: the study engine (site/engine/), no AI ----------
+   The engine's files load only when this page opens. It runs on what the page already has: the marked papers
+   (QL), her practice question results (pracLoad), multiple choice answers (mcqLoad), flash cards (ntState) and her
+   own topic ratings (topicState), plus what she is entered for, from the database (GET /api/engine). Parents always
+   see the page; a child sees it once a parent switches it on (PUT /api/engine/show). */
+var EN = { st: 'idle' }, ENGL = {};
+var EN_FILES = ['engine/ideas.js', 'engine/boards/pearson-ial.js', 'engine/boards/pearson-ial-papers.js', 'engine/engine.js'];
+var EN_BAND = { secure: 'Secure', shaky: 'Shaky', weak: 'Weak', none: '\u2014' };
+var EN_STR = { strong: 'Strong evidence', some: 'Some evidence', early: 'Early: one paper or few answers' };
+var EN_TAB = { notes: 'Flashcards', topics: 'AS and A level topics', clinic: 'Concept clinic' };
+// The children whose Insights this person sees: a set-up in the database, and for a child (or "exactly what X sees")
+// the parent's switch.
+function enKids() { return kids().filter(function (w) { var s = STU[w]; return !!(s && s.engine > 0 && ((IS_PARENT && !kidUI()) || s.insights)); }); }
+function enLoad() {
+  if (EN.st !== 'idle') return;
+  EN.st = 'loading';
+  var i = 0;
+  (function next() {
+    if (i >= EN_FILES.length) { EN.st = window.SC_ENGINE ? 'ready' : 'error'; return enRerender(); }
+    var sc = document.createElement('script'); sc.src = EN_FILES[i++]; sc.onload = next;
+    sc.onerror = function () { EN.st = 'error'; enRerender(); };
+    document.head.appendChild(sc);
+  })();
+}
+function enSetup(w) {
+  var s = STU[w]; if (!s) return null;
+  var L = ENGL[s.id];
+  if (!L) {
+    L = ENGL[s.id] = { loading: true, units: [], show: false };
+    api('GET', '/api/engine?studentId=' + encodeURIComponent(s.id)).then(function (r) { L.units = r.units || []; L.show = !!r.show; L.loading = false; enRerender(); },
+      function () { L.loading = false; L.err = true; enRerender(); });
+  }
+  return L;
+}
+function enRerender() { var el = document.getElementById('t-insights'); if (el && !el.hidden && R.insights) R.insights(); }
+// What the engine needs, from what the page already has. Ids are the database's question ids (qDbRef), as practice
+// questions name their source.
+function enInput(w, units) {
+  var byRef = {}, pos = {}, qs = [];
+  stuQs(w).forEach(function (q) { if (q.p !== 'mine' && QL.papers[q.p]) (pos[q.p] = pos[q.p] || []).push(q); });
+  Object.keys(pos).forEach(function (code) {
+    var P = QL.papers[code], list = pos[code];
+    list.forEach(function (q, i) {
+      var ref = qDbRef(q); byRef[ref] = q;
+      qs.push({ id: ref, paper: code, ref: P.code, unit: P.unit, subj: P.subj, label: P.label, kind: P.kind || 'paper', added: utcToDubaiDay(P.added) || TODAY,
+        q: q.q, pos: i, n: list.length, m: q.m, x: q.x, w: q.w || [], topic: q.t, also: q.also || [], pr: q.pr, sec: q.s });
+    });
+  });
+  var PL = pracLoad(w), ML = mcqLoad(w), prac = [], mcq = [];
+  if (PL && !PL.loading && !PL.err) PL.rows.forEach(function (r) {
+    var a = r.attempt; if (!a || a.by !== 'student' || !byRef[r.source]) return;
+    prac.push({ source: r.source, date: utcToDubaiDay(a.at) || TODAY, marks: a.marks, max: a.max, fresh: !(r.retryOf && r.retrySame) });
+  });
+  if (ML && !ML.loading && !ML.err) {
+    var code = {}, seen = {};
+    ML.papers.forEach(function (p) { p.items.forEach(function (it) { code[it.id] = { p: p.code, q: it.q }; }); });
+    ML.attempts.forEach(function (a) {
+      var c = code[a[0]]; if (!c) return;
+      var q = null; stuQs(w).some(function (x) { if (x.p === c.p && x.q === c.q) { q = x; return true; } return false; });
+      if (!q) return;
+      var d = utcToDubaiDay(a[3]) || TODAY, k = qDbRef(q) + '|' + d; if (seen[k]) return; seen[k] = 1;   // the first answer each day
+      mcq.push({ qid: qDbRef(q), date: d, right: !!a[2] });
+    });
+  }
+  // flash cards and topic ratings belong to the child who owns those saved kinds
+  var cards = [], rated = {}, names = {};
+  if (OWNER.cards === w) { var st = ntState(); CD.forEach(function (c) { var s = st[c.id]; if (s && s.n) cards.push({ id: c.id, u: c.u, sp: c.sp || [], h: s.h || '', b: s.b || 0, n: s.n, r: s.r || 0, last: s.l || TODAY }); }); }
+  if (OWNER.topics === w) { var ts = topicState(); Object.keys(ts).forEach(function (k) { rated[k] = ts[k]; }); }
+  ((D.alevel || {}).as || []).forEach(function (u) { u.topics.forEach(function (t, i) { names[u.code + ':' + i] = t; }); });
+  return { asOf: TODAY, board: (units[0] && units[0].board) || 'pearson-ial', units: units.map(function (u) { return { unit: u.unit, exam: u.exam, optional: u.optional }; }),
+    questions: qs, practice: prac, mcq: mcq, cards: cards, rated: rated, ratedNames: names, byRef: byRef };
+}
+function enEvLabel(e) { var l = e.label.split(' \u00b7 '); return (l.length > 1 ? l.slice(1).join(' \u00b7 ') : l[0]); }
+function enActs(w, x, byRef) {
+  var b = [];
+  (x.act || []).forEach(function (a) {
+    var q = a.ref && byRef[a.ref];
+    if (a.a === 'prac' && q && tutorOn(w)) b.push('<button class="pf-btn ghost" data-act="pracnew" data-k="' + esc(qid(q)) + '">Practise one</button>');
+    if (a.a === 'topic' && q && q.t) b.push('<button class="sc-qlink" data-act="mkgo" data-w="' + w + '" data-k="' + esc(q.t) + '">See the questions</button>');
+    if (a.a === 'tab' && EN_TAB[a.tab] && R[a.tab] && tabAllowed(a.tab)) b.push('<button class="sc-qlink" data-act="tab" data-tab="' + a.tab + '">' + esc(EN_TAB[a.tab]) + '</button>');
+  });
+  if ((x.k === 'focus' || x.k === 'root') && (x.s === 'Physics' || x.s === 'Chemistry') && R.clinic && tabAllowed('clinic')) b.push('<button class="sc-qlink" data-act="tab" data-tab="clinic">Concept clinic</button>');
+  return b.length ? '<div class="en-acts">' + b.join('') + '</div>' : '';
+}
+function enItemHtml(w, x, byRef) {
+  return '<article class="en-item en-' + x.k + '"><h3>' + esc(x.t) + '</h3><p>' + esc(x.b) + '</p>' +
+    ((x.ev || []).length ? '<ul class="en-ev" aria-label="The questions behind it">' + x.ev.map(function (e) { return '<li>' + esc(enEvLabel(e)) + ' \u00b7 ' + e.m + ' of ' + e.x + '</li>'; }).join('') + '</ul>' : '') +
+    '<div class="en-meta">' + esc(EN_STR[x.str] || '') + (x.fix ? '. ' + esc(x.fix) : '') + '</div>' + enActs(w, x, byRef) + '</article>';
+}
+function enIdeasHtml(Res, subj, entered) {
+  var rows = Object.keys(Res.ideas).map(function (k) { return Res.ideas[k]; }).filter(function (o) {
+    if (o.s !== subj) return false;
+    if (o.k === 'idea') return !o.unit || entered.indexOf(o.unit) >= 0 || o.know.n > 0 || o.apply.n > 0;
+    return o.know.n > 0 || o.apply.n > 0;
+  });
+  if (!rows.length) return '';
+  rows.sort(function (a, b) { return (b.lost - a.lost) || (a.a < b.a ? -1 : a.a > b.a ? 1 : 0); });
+  var cell = function (m) { return '<td class="nw"><span class="en-band ' + m.band + '">' + EN_BAND[m.band] + '</span></td>'; };
+  return '<details class="en-ideas" data-keep="en:' + subj + '"' + (KEEP['en:' + subj] ? ' open' : '') + '><summary>' + esc(subj) + ': every idea (' + rows.length + ')</summary>' +
+    '<div class="pf-scroll"><table class="pf-table en-table"><thead><tr><th>Idea</th><th>Understands</th><th>Applies</th><th>Retains</th><th class="r">Marks lost a paper</th></tr></thead><tbody>' +
+    rows.map(function (o) { return '<tr><td>' + esc(o.n) + (o.notyet ? ' <span class="en-meta">(not taught yet on ' + o.notyet + ' part' + (o.notyet === 1 ? '' : 's') + ')</span>' : '') + '</td>' + cell(o.know) + cell(o.apply) + cell(o.retain) + '<td class="r">' + (o.lost ? o.lost.toFixed(1) : '') + '</td></tr>'; }).join('') +
+    '</tbody></table></div></details>';
+}
+function enChildHtml(w) {
+  var nm = kidName(w), E = enSetup(w), PL = pracLoad(w), ML = mcqLoad(w), h = '', miss = [];
+  if (EN.st === 'error') return '<div class="pf-card rd-stale" role="alert"><b>Insights could not load.</b> Reload the page to try again.</div>';
+  if (E && E.err) return '<div class="pf-card rd-stale" role="alert"><b>Not up to date.</b> What ' + esc(nm) + ' is entered for did not load. Reload the page to try again.</div>';
+  if (EN.st !== 'ready' || !E || E.loading || (PL && PL.loading) || (ML && ML.loading)) return '<p class="pf-note en-wait">Working out the insights\u2026</p>';
+  if (PL && PL.err) miss.push('practice question results'); if (ML && ML.err) miss.push('multiple choice answers');
+  var I = enInput(w, E.units), Res;
+  try { Res = SC_ENGINE.run(I); } catch (e) { return '<div class="pf-card rd-stale" role="alert"><b>Insights could not be worked out.</b> Reload the page to try again.</div>'; }
+  if (miss.length) h += '<div class="pf-card rd-stale" role="alert"><b>Not up to date.</b> The ' + esc(miss.join(' and ')) + ' did not load, so they are left out below. Reload the page to try again.</div>';
+  // the parent's switch
+  if (IS_PARENT && !kidUI()) h += '<div class="pf-card en-show"><p>' + (STU[w].insights ? esc(nm) + ' sees this page under My progress.' : 'Only parents see this page for now. ' + esc(nm) + ' sees it once you switch it on.') + '</p>' +
+    '<button class="pf-btn ghost" data-act="enshow" data-w="' + w + '" data-v="' + (STU[w].insights ? 0 : 1) + '">' + (STU[w].insights ? 'Hide it from ' : 'Show it to ') + esc(nm) + '</button></div>';
+  var papers = Object.keys(Res.papers), latest = papers.reduce(function (a, k) { var d = Res.papers[k].added; return d > a ? d : a; }, '');
+  h += '<div class="pf-card"><p class="pf-note">Worked out in code from the marked papers, practice questions, multiple choice and flash cards: no AI. Each point shows the questions behind it and how much evidence it rests on. ' +
+    'From ' + Res.parts + ' marked question parts on ' + papers.length + ' paper' + (papers.length === 1 ? '' : 's') + (latest ? ', the latest added ' + esc(fmt(latest)) : '') + '.</p>' +
+    (Res.unindexed.length ? '<p class="pf-note en-unidx">' + Res.unindexed.length + ' marked part' + (Res.unindexed.length === 1 ? ' is' : 's are') + ' not in the paper index yet, so ' + (Res.unindexed.length === 1 ? 'it counts' : 'they count') + ' through the question\u2019s topic, which is less precise.</p>' : '');
+  // the units entered for
+  var entered = Res.coverage.map(function (c) { return c.unit; });
+  if (Res.coverage.length) h += '<h3 class="mk-h3">Units for the exams</h3><div class="pf-scroll"><table class="pf-table en-cov"><thead><tr><th>Unit</th><th>Exam</th><th>Ideas with enough evidence</th></tr></thead><tbody>' +
+    Res.coverage.map(function (c) {
+      return '<tr><td>' + esc(c.unit + ' ' + c.name) + (c.optional ? ' <span class="en-meta">(one of a choice)</span>' : '') + '</td><td class="nw">' + (c.exam ? esc(fmtS(c.exam)) : '') + '</td><td>' +
+        (c.mapped ? c.known + ' of ' + c.ideas + (c.known ? '' : ': no marked work yet') : 'Not mapped to ideas yet') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  h += '</div>';
+  // the insights, by subject
+  var order = ['Physics', 'Chemistry', 'Maths', 'Skills', 'All'], groups = {};
+  Res.insights.forEach(function (x) { var g = x.s === 'Skills' || x.s === 'All' ? 'Across subjects' : x.s; (groups[g] = groups[g] || []).push(x); });
+  var gs = Object.keys(groups).sort(function (a, b) { var ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); });
+  if (!gs.length) h += '<div class="pf-empty">Insights start once a paper is marked question by question.</div>';
+  gs.forEach(function (g) {
+    h += '<div class="pf-card en-group"><h2>' + esc(g) + '</h2><div class="en-list">' + groups[g].map(function (x) { return enItemHtml(w, x, I.byRef); }).join('') + '</div>' +
+      (g !== 'Across subjects' ? enIdeasHtml(Res, g, entered) : '') + '</div>';
+  });
+  // how it works, and how well it has predicted
+  var chk = Res.check || [], gain = chk.reduce(function (a, c) { return a + c.auc - c.aucSize; }, 0) / (chk.length || 1);
+  h += '<details class="pf-card rd-how en-how" data-keep="en:how"' + (KEEP['en:how'] ? ' open' : '') + '><summary>How it is worked out, and how well it predicts</summary>' +
+    '<p>Every marked question part counts as evidence on the ideas it tests, from an index of each paper\u2019s questions kept with the site (no question text, only what each part tests). Lost marks are shared out over the kinds of mistake: a gap in the idea, or a blank early in the paper, counts against the idea; mark-scheme wording and an unfinished answer count half; a misread a quarter; and arithmetic, units and counting slips count against those skills instead, so a slip never makes an idea look weak. Practice questions count almost as much as exam questions, multiple choice redone less (the answer has been seen), and each flash card answer a little. Evidence halves in weight every 90 days, and a miss followed by successes on two later days counts half.</p>' +
+    '<p><b>Understands</b> comes from multiple choice, short facts and flash cards; <b>Applies</b> from the other exam questions and practice questions; <b>Retains</b> from the same question right again a week or more after it was first right, and from flash cards that held. A dash means not enough evidence yet.</p>' +
+    (chk.length ? '<p>Each paper added later checks the engine as it stood the day before:</p><ul class="rd-evl">' + chk.map(function (c) {
+      return '<li>' + esc(c.label) + ': rating each part by its ideas and its size, the part that lost marks was rated harder ' + Math.round(c.auc * 10) + ' times in 10; by size alone ' + Math.round(c.aucSize * 10) + ' in 10 (chance: 5 in 10).</li>';
+    }).join('') + '</ul><p>' + (gain < 0.05 ? 'So far the idea ratings add nothing to the size of the question when predicting a new paper, so read them as a summary of past answers, not a forecast. Every new paper tests them again.' : 'So far the idea ratings predict a new paper better than the size of the question alone.') + '</p>' : '<p>Once a paper is added after earlier ones, the engine is checked against it here.</p>') +
+    '</details>';
+  return h;
+}
+R.insights = function () {
+  var el = document.getElementById('t-insights'); if (!el) return;
+  var ws = enKids(); if (!ws.length) { el.innerHTML = ''; return; }
+  enLoad();
+  el.innerHTML = ws.map(function (w) { return (ws.length > 1 ? '<div class="pf-over">' + esc(kidName(w)) + ' \u00b7 Insights</div>' : '') + enChildHtml(w); }).join('');
+};
+function enShow(w, v) {
+  var s = STU[w]; if (!s || !IS_PARENT) return;
+  api('PUT', '/api/engine/show', { studentId: s.id, show: !!v }).then(function (r) { s.insights = !!r.show; if (ENGL[s.id]) ENGL[s.id].show = s.insights; R.insights(); },
+    function () { var el = document.getElementById('t-insights'); if (el) el.insertAdjacentHTML('afterbegin', '<div class="pf-card rd-stale" role="alert"><b>Not saved.</b> The switch could not be changed. Try again.</div>'); });
+}
 
 /* ---------- badges page ---------- */
 R.badges = function () {
@@ -7286,6 +7460,7 @@ app.addEventListener('click', function (ev) {
   if (a === 'tab') { setTab(b.getAttribute('data-tab'), true); if (kidUI()) window.scrollTo(0, 0); return; }
   if (a === 'retryboot') return boot();
   if (a === 'profedit') { var pw = b.getAttribute('data-w'); PROFOPEN[pw] = !PROFOPEN[pw]; PROFMSG[pw] = ''; return R.profile(); }
+  if (a === 'enshow') return enShow(b.getAttribute('data-w'), b.getAttribute('data-v') === '1');
   if (a === 'mkgo') { sset('qwho', b.getAttribute('data-w')); sset('qf', { subj: 'all', paper: 'all', res: 'fix', topic: b.getAttribute('data-k'), why: 'all', chk: '', sort: 'lost' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }
   if (a === 'mkjump') { var mj = document.getElementById('mk-' + v); if (mj && mj.scrollIntoView) mj.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (a === 'goaltopic') { sset('qwho', b.getAttribute('data-w')); sset('qf', { subj: 'all', paper: 'all', res: 'all', topic: b.getAttribute('data-k'), why: 'all', chk: '', sort: 'paper' }); sset('qtext', ''); setTab('qlog', true); window.scrollTo(0, 0); return; }

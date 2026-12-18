@@ -1056,6 +1056,35 @@ try {
     await setChat(parent, { studentId: "s1", enabled: false });
     check("clinic: a child needs the tutor switched on", (await cnew(mk, { studentId: "s1", subject: "Physics", topic: "mat", name: "Materials" })).body.error === "chat_off");
   }
+
+  // ---- the study engine (Insights): what a child is entered for, from the database; parents switch the page on for the child ----
+  {
+    const parent = await token({ email: "parent@test.local" }), kid = await token({ email: "kid@test.local" }), other = await token({ email: "other@test.local" });
+    const q = (sql) => JSON.parse(d1(["--json", "--command", sql]).toString())[0].results;
+    const putShow = (tok, body) => call("/api/engine/show", tok, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    let g = await call("/api/engine?studentId=s1", parent);
+    check("engine: a child with no set-up has no units, and the page is not shown to her", g.status === 200 && Array.isArray(g.body.units) && g.body.units.length === 0 && g.body.show === false);
+    d1(["--command", [
+      "INSERT INTO enrolments (id, student_id, board, unit, series, exam_date, optional) VALUES ('en1','s1','pearson-ial','WPH11','2027-06','2027-05-07',0),('en2','s1','pearson-ial','WST01','2027-06','2027-05-07',1),('en3','s1','pearson-ial','WCH11','2027-06','2027-05-05',0),('en4','s1','pearson-ial','WMA11','2026-06',NULL,0)",
+      "UPDATE enrolments SET status = 'dropped' WHERE id = 'en4'",
+    ].join("; ")]);
+    g = await call("/api/engine?studentId=s1", parent);
+    check("engine: her units come from the database, earliest exam first, without dropped ones", g.status === 200 && g.body.units.map((u) => u.unit).join() === "WCH11,WPH11,WST01" &&
+      g.body.units[2].optional === true && g.body.units[0].board === "pearson-ial" && g.body.units[0].exam === "2027-05-05", JSON.stringify(g.body));
+    let me = (await call("/api/me", parent)).body.students.find((x) => x.id === "s1");
+    check("engine: /api/me says how many units she is entered for, and that she does not see Insights yet", me.engine === 3 && me.insights === false, JSON.stringify(me));
+    check("engine: a child cannot switch Insights on for herself", (await putShow(kid, { studentId: "s2", show: true })).status === 403);
+    check("engine: another family cannot read her set-up", (await call("/api/engine?studentId=s1", other)).status === 404);
+    check("engine: another family's parent cannot switch it", (await putShow(other, { studentId: "s1", show: true })).status === 403);
+    const on = await putShow(parent, { studentId: "s1", show: true });
+    me = (await call("/api/me", parent)).body.students.find((x) => x.id === "s1");
+    const au = q("SELECT detail FROM audit_log WHERE action = 'insights_shown' ORDER BY id DESC LIMIT 1")[0];
+    check("engine: a parent switches Insights on for the child, and it is audited", on.status === 200 && on.body.show === true && me.insights === true && au && JSON.parse(au.detail).show === true);
+    check("engine: the switch is shown with her set-up", (await call("/api/engine?studentId=s1", parent)).body.show === true);
+    await putShow(parent, { studentId: "s1", show: false });
+    check("engine: and off again", (await call("/api/me", parent)).body.students.find((x) => x.id === "s1").insights === false);
+    check("engine: the engine's files are served to the page", (await fetch(base + "/engine/engine.js")).status === 200 && (await fetch(base + "/engine/boards/pearson-ial-papers.js")).status === 200);
+  }
 } finally {
   dev.kill();
   fakeClaude.close();

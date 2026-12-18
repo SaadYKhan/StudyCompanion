@@ -22,6 +22,7 @@
 //   GET  /api/push/key, POST /api/push/subscribe | unsubscribe | test   reminders on a device (see push.js)
 //   GET  /api/mcq?studentId=, POST /api/mcq/answer, GET /mcq/<image>   multiple choice practice (see mcq.js)
 //   GET  /api/clinic?studentId=, POST /api/clinic/new | /next   the concept clinic: a lesson per topic, then questions (see clinic.js)
+//   GET  /api/engine?studentId=, PUT /api/engine/show   what a child is entered for, and whether she sees Insights (see engine.js)
 
 import legacy from "./legacy.json";
 import * as chat from "./chat.js";
@@ -33,6 +34,7 @@ import * as usage from "./usage.js";
 import * as reports from "./reports.js";
 import * as mcq from "./mcq.js";
 import * as clinic from "./clinic.js";
+import * as engine from "./engine.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
@@ -90,6 +92,7 @@ export default {
       if (path === "/api/mcq" || path === "/api/mcq/answer") { const r = await mcq.route(env, who, request, path, url); if (r) return r; }
       if (path === "/api/clinic" || path.startsWith("/api/clinic/")) { const r = await clinic.route(env, who, request, path, url); if (r) return r; }
       if (path === "/api/photos" || path.startsWith("/api/photos/")) { const r = await photos.route(env, who, request, path, url); if (r) return r; }
+      if (path === "/api/engine" || path.startsWith("/api/engine/")) { const r = await engine.route(env, who, request, path, url); if (r) return r; }
 
       if (path === "/api/chat" && method === "POST") return chat.send(env, who, request);
       if (path === "/api/chat/threads" && method === "GET") return chat.threads(env, who, url);
@@ -217,6 +220,7 @@ async function me(env, ident) {
   const chatOn = {}, puzzleOn = {};
   for (const s of students) { const set = await chat.settingsFor(env, s.id); chatOn[s.id] = !!set.enabled; puzzleOn[s.id] = !!set.puzzle_help; }
   const online = students.reduce((n, s) => n + ((byStudent[s.id] || {}).questions || 0), 0);
+  const eng = await engine.summary(env, ids);
 
   return {
     signedIn: true,
@@ -230,6 +234,8 @@ async function me(env, ident) {
       updated: (byStudent[s.id] || {}).updated || null,
       chat: chatOn[s.id],
       puzzleHelp: puzzleOn[s.id],
+      engine: (eng[s.id] || {}).units || 0,      // units entered for the study engine (Insights)
+      insights: !!(eng[s.id] || {}).show,        // the child sees Insights (parents always do)
     })),
     chatConfigured: !!env.ANTHROPIC_API_KEY,
     legacy: { questions: legacy.q.length, updated: legacy.updated, needed: isParent && online < legacy.q.length },

@@ -108,7 +108,8 @@ def install_api(pg, role='parent', student='s_zk'):
 
     def me():
         return {'signedIn': True, 'linked': True, 'isParent': role == 'parent', 'user': {'name': 'SYK' if role == 'parent' else None, 'email': 'x@test.local'},
-                'students': [dict(KIDS[k], role=role, papers=0, questions=0, chat=st['chat'][k]['enabled'], puzzleHelp=st['chat'][k]['puzzle_help']) for k in visible],
+                'students': [dict(KIDS[k], role=role, papers=0, questions=0, chat=st['chat'][k]['enabled'], puzzleHelp=st['chat'][k]['puzzle_help'],
+                                  engine=len(st.get('en_units', {}).get(k, [])), insights=st.get('insights', {}).get(k, False)) for k in visible],
                 'legacy': {'questions': 246, 'needed': False}, 'chatConfigured': not st.get('no_tutor')}
 
     def data():
@@ -136,6 +137,14 @@ def install_api(pg, role='parent', student='s_zk'):
             if sid not in visible: st['forbidden'].append(path); out, code = {'error': 'not_your_child'}, 403
             else: st['progress'][sid][kind] = json.loads(req.post_data)['value']; st['puts'].append(path); out = {'ok': True}
         elif path == 'api/family' and role == 'parent': out = family()
+        elif path == 'api/engine' and req.method == 'GET':
+            sid = re.search(r'studentId=([\w-]+)', req.url).group(1)
+            if sid not in visible: out, code = {'error': 'not_found'}, 404
+            else: out = {'units': st.get('en_units', {}).get(sid, []), 'show': st.get('insights', {}).get(sid, False)}
+        elif path == 'api/engine/show' and req.method == 'PUT':
+            b = json.loads(req.post_data or '{}'); st.setdefault('en_puts', []).append(b)
+            if role != 'parent' or b.get('studentId') not in visible: out, code = {'error': 'parents_only'}, 403
+            else: st.setdefault('insights', {})[b['studentId']] = bool(b.get('show')); out = {'ok': True, 'show': bool(b.get('show'))}
         elif path == 'api/practice/new' and req.method == 'POST':
             b = json.loads(req.post_data or '{}'); st['prac_new'].append(b)
             sid = b.get('studentId')
@@ -1116,6 +1125,85 @@ try:
         if errs: fails.append('exam readiness (MK): ' + '; '.join(errs[:3]))
         ctx.close()
 
+        # ---- Insights: the study engine (no AI) on the same evidence; parents see it, and switch it on for the child ----
+        EN_UNITS = [{'board': 'pearson-ial', 'unit': u, 'series': '2027-06', 'exam': d, 'optional': o, 'status': 'planned'}
+                    for u, d, o in (('WCH11', '2027-05-05', False), ('WPH11', '2027-05-07', False), ('WST01', '2027-05-07', True), ('WMA12', '2027-05-11', False))]
+        ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+        rst = install_api(pg, 'parent'); tag = 'insights: '
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(200)
+        if pg.locator('#subtabs [data-tab="insights"]').count():
+            fails.append(tag + 'a child with no set-up in the database should have no Insights page')
+        ctx.close()
+        ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page()
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+        rst = rd_setup(pg, 'parent'); rst['en_units'] = {'s_mk': EN_UNITS}
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        pg.click('#tabs [data-sec="progress"]'); pg.wait_for_timeout(200)
+        subs = [b.get_attribute('data-tab') for b in pg.locator('#subtabs [data-tab]').all()]
+        if subs[:2] != ['ready', 'insights']:
+            fails.append(tag + 'Insights should come straight after Exam readiness in Progress: ' + str(subs))
+        go(pg, 'insights')
+        try: pg.wait_for_selector('#t-insights .en-item', timeout=8000)
+        except Exception: fails.append(tag + 'the insights should be worked out on the page: ' + pg.inner_text('#t-insights')[:300])
+        txt = pg.inner_text('#t-insights')
+        if 'no AI' not in txt or 'WPH11' not in txt or 'Not mapped to ideas yet' not in txt or 'one of a choice' not in txt:
+            fails.append(tag + 'the page should say it uses no AI and list the units she is entered for, from the database: ' + txt[:400])
+        if not pg.locator('#t-insights .en-item .en-ev li').count() or not re.search(r'(Strong|Some) evidence|Early: one paper', txt):
+            fails.append(tag + 'each insight should name the questions behind it and how much evidence it rests on')
+        if 'Physics' not in [h.inner_text() for h in pg.locator('#t-insights .en-group h2').all()]:
+            fails.append(tag + 'insights should be grouped by subject')
+        pg.click('#t-insights details.en-ideas > summary >> nth=0'); pg.wait_for_timeout(120)
+        if pg.locator('#t-insights details.en-ideas[open] tbody tr').count() < 5 or 'Understands' not in pg.inner_text('#t-insights details.en-ideas[open]'):
+            fails.append(tag + 'every idea should be listed, folded, with its three measures')
+        if 'How it is worked out' not in txt or pg.locator('#t-insights details.en-how').count() != 1:
+            fails.append(tag + 'how it is worked out (and how well it predicts) should be folded at the end')
+        if 'Show it to MK' not in txt:
+            fails.append(tag + 'a parent should see the switch that shows the page to MK')
+        pg.click('#t-insights [data-act="enshow"]'); pg.wait_for_timeout(300)
+        if not rst.get('en_puts') or rst['en_puts'][-1] != {'studentId': 's_mk', 'show': True} or 'Hide it from MK' not in pg.inner_text('#t-insights'):
+            fails.append(tag + 'switching it on should save and say so: ' + json.dumps(rst.get('en_puts')))
+        bad = pg.evaluate("""() => { var caps = 0, small = [];
+          document.querySelectorAll('#t-insights *').forEach(function (el) {
+            if (!el.offsetParent) return;
+            var cs = getComputedStyle(el); if (cs.textTransform === 'uppercase') caps++;
+            var own = Array.from(el.childNodes).some(function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+            if (own && parseFloat(cs.fontSize) < 12.9 && small.length < 3) small.push(el.className + ' ' + cs.fontSize); });
+          return [caps, small]; }""")
+        if bad[0] or bad[1]:
+            fails.append(tag + f'design rules: {bad[0]} in capitals, small text {bad[1]}')
+        # Exam readiness and the other Progress pages are unchanged by it
+        go(pg, 'ready'); pg.wait_for_timeout(300)
+        if not pg.locator('#t-ready .rd-subj').count():
+            fails.append(tag + 'Exam readiness should still show as before')
+        # what MK sees: the page appears under My progress once switched on
+        pg.select_option('[data-act="view"]', 'a'); pg.wait_for_timeout(300)
+        pg.click('#tabs [data-sec][data-tabs~="kprog"]'); pg.wait_for_timeout(300)
+        if not pg.locator('#t-insights').is_visible() or 'Show it to MK' in pg.inner_text('#t-insights') or 'Hide it from MK' in pg.inner_text('#t-insights'):
+            fails.append(tag + 'switched on, MK should see Insights under My progress, without the parent\'s switch')
+        pg.select_option('[data-act="view"]', ''); pg.wait_for_timeout(200)
+        go(pg, 'insights'); pg.wait_for_timeout(200)
+        pg.click('#t-insights [data-act="enshow"]'); pg.wait_for_timeout(300)
+        pg.select_option('[data-act="view"]', 'a'); pg.wait_for_timeout(300)
+        pg.click('#tabs [data-sec][data-tabs~="kprog"]'); pg.wait_for_timeout(300)
+        if pg.locator('#t-insights').is_visible():
+            fails.append(tag + 'switched off, MK should not see Insights')
+        ctx.close()
+        # a phone: the page fits
+        ctx = br.new_context(viewport={'width': 390, 'height': 860}); pg = ctx.new_page()
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        rst = rd_setup(pg, 'parent'); rst['en_units'] = {'s_mk': EN_UNITS}
+        pg.goto(f'http://127.0.0.1:{port}/?today=2026-12-16', wait_until='networkidle'); pg.wait_for_selector('#tabs [data-sec]')
+        go(pg, 'insights')
+        try: pg.wait_for_selector('#t-insights .en-item', timeout=8000)
+        except Exception: fails.append(tag + 'phone: the insights should show')
+        if pg.evaluate("document.documentElement.scrollWidth") > 392:
+            fails.append(tag + 'phone: the page should not scroll sideways')
+        fails.extend(tag + e for e in errs)
+        ctx.close()
         # ---- profile and roadmap: built from each child's profile; its dates flow into Key dates ----
         ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
